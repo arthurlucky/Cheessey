@@ -15,9 +15,7 @@
     </style>
 
     <style name="Theme.Cheessey.Loader" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="android:windowFullscreen">true</item>
-        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@color/gray_dark</item>
         <item name="android:navigationBarColor">@color/gray_dark</item>
         <item name="android:windowBackground">@color/chessy_window</item>
     </style>
