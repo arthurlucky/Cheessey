@@ -30,10 +30,6 @@ public final class ChessyCrash {
         Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
             boolean guest = comesFromChessy(throwable);
             Cheessey.e((guest ? "chessy crash [guest] on " : "chessy crash [host] on ") + thread.getName(), throwable);
-            Context hostApplication = hostContext == null ? null : hostContext.get();
-            if (hostApplication != null) {
-                ChessyStages.emitThrowable(hostApplication, guest ? "crash guest" : "crash host", throwable);
-            }
             if (!guest && previous != null) {
                 previous.uncaughtException(thread, throwable);
             }

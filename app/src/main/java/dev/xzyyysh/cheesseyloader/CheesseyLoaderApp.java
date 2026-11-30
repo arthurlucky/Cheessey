@@ -20,7 +20,6 @@ public class CheesseyLoaderApp extends Application {
         Cheessey.i("application started in " + processName);
 
         if (processName != null && processName.endsWith(CHESSY_PROCESS_SUFFIX)) {
-            Cheessey.attachConsole(this);
             CheesseyAds.start();
             // CheesseyNet.start();
 

@@ -41,7 +41,6 @@ public final class ChessyBoot {
             if (status != ChessySupport.Status.READY) {
                 String reason = ChessySupport.describe(status, source, chessy);
                 Cheessey.e("chessy not supported: " + reason);
-                ChessyStages.emit(host, "failed", reason);
                 return false;
             }
 
@@ -49,7 +48,6 @@ public final class ChessyBoot {
 
             ChessyDex dex = ChessyDex.create(host, paths, source);
             if (dex == null) {
-                ChessyStages.emit(host, "failed", "classloader unavailable");
                 return false;
             }
 
@@ -59,7 +57,6 @@ public final class ChessyBoot {
             ChessyApplication application = ChessyApplication.create(context, dex.getClassLoader(),
                     chessy.getApplicationClassName());
             if (application == null) {
-                ChessyStages.emit(host, "failed", "application instantiation failed");
                 return false;
             }
 
@@ -78,7 +75,6 @@ public final class ChessyBoot {
             return true;
         } catch (Throwable throwable) {
             Cheessey.e("chessy boot failed", throwable);
-            ChessyStages.emitThrowable(host, "crash boot", throwable);
             return false;
         }
     }

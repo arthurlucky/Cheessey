@@ -4,7 +4,6 @@ import android.content.ContentProvider;
 import android.content.Context;
 import android.content.pm.ProviderInfo;
 import dev.xzyyysh.chessengine.Cheessey;
-import dev.xzyyysh.chessengine.boot.ChessyStages;
 import java.lang.reflect.Method;
 import java.util.List;
 
@@ -74,7 +73,6 @@ public final class ChessyProviders {
             return true;
         } catch (Throwable throwable) {
             Cheessey.e("providers failed " + info.name, throwable);
-            ChessyStages.emitThrowable(context, "provider " + simpleName(info.name), throwable);
             return false;
         }
     }

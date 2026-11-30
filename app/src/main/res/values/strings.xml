@@ -7,7 +7,4 @@
     <string name="unsupported_abi">Chess must be the arm64-v8a build</string>
     <string name="unsupported_device">Device must be arm64-v8a</string>
     <string name="not_installed">Chess is not installed</string>
-    <string name="copy_log">Copy log</string>
-    <string name="copied">Log copied</string>
-    <string name="nothing_to_copy">Nothing to copy yet</string>
 </resources>
