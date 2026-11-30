@@ -7,4 +7,15 @@
     <string name="unsupported_abi">Chess must be the arm64-v8a build</string>
     <string name="unsupported_device">Device must be arm64-v8a</string>
     <string name="not_installed">Chess is not installed</string>
+    <string name="tab_main">Main</string>
+    <string name="tab_settings">Settings</string>
+    <string name="app_data">App Data</string>
+    <string name="app_data_loading">Calculating…</string>
+    <string name="app_data_size">%1$s MB</string>
+    <string name="app_data_clear">Clear</string>
+    <string name="app_data_clear_title">Clear app data?</string>
+    <string name="app_data_clear_message">This deletes everything the app stored, including the guest game data.</string>
+    <string name="app_data_cleared">App data cleared</string>
+    <string name="settings_hint">"Nothing else to see ig :/"</string>
+    <string name="settings_ascii">"   /\\_/\\\n  ( o.o )\n   > ^ &lt;"</string>
 </resources>

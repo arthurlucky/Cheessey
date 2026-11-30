@@ -1,0 +1,232 @@
+package dev.xzyyysh.cheesseyloader;
+
+import android.content.BroadcastReceiver;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import dev.xzyyysh.chessengine.Cheessey;
+import dev.xzyyysh.chessengine.ChessyConfig;
+import dev.xzyyysh.chessengine.loader.ChessyPackage;
+import dev.xzyyysh.chessengine.loader.ChessySource;
+import dev.xzyyysh.chessengine.loader.ChessySupport;
+import dev.xzyyysh.chessengine.storage.CheesseyPaths;
+
+public class MainFragment extends Fragment {
+
+    private static final String TAG = "MainFragment";
+    private static final long OVERLAY_BOOT_GRACE_MS = 10000L;
+    private static final long OVERLAY_LAUNCH_TIMEOUT_MS = 25000L;
+    private static final long RGB_STEP_MS = 60L;
+    private static final long LAUNCHER_FINISH_MS = 400L;
+
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable overlayFallback = this::showSplashOverlay;
+    private final Runnable rgbTick = new Runnable() {
+        @Override
+        public void run() {
+            hue = (hue + 4f) % 360f;
+            paintTitle();
+            handler.postDelayed(this, RGB_STEP_MS);
+        }
+    };
+    private final BroadcastReceiver bootFinished = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            Cheessey.i(TAG + " guest boot finished");
+            handler.removeCallbacks(overlayFallback);
+            handler.postDelayed(overlayFallback, OVERLAY_BOOT_GRACE_MS);
+        }
+    };
+    private final BroadcastReceiver activityReady = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            Cheessey.i(TAG + " guest activity ready");
+            showSplashOverlay();
+        }
+    };
+
+    private TextView loaderTitle;
+    private TextView loaderVersion;
+    private Button launchButton;
+    private float hue;
+    private boolean overlayShown;
+    private boolean checking;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_main, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        loaderTitle = view.findViewById(R.id.loader_title);
+        loaderVersion = view.findViewById(R.id.loader_version);
+        launchButton = view.findViewById(R.id.launch_button);
+
+        loaderVersion.setText(String.format(Locale.US, "v%s (%d)",
+                BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
+        launchButton.setEnabled(!checking);
+        launchButton.setText(checking ? R.string.checking : R.string.launch);
+        launchButton.setOnClickListener(clicked -> startChessyCheck());
+        paintTitle();
+        Cheessey.i(TAG + " created, device abi=" + ChessySource.deviceAbi());
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        ContextCompat.registerReceiver(requireContext(), bootFinished,
+                new IntentFilter(ChessyConfig.ACTION_BOOT_FINISHED), ContextCompat.RECEIVER_NOT_EXPORTED);
+        ContextCompat.registerReceiver(requireContext(), activityReady,
+                new IntentFilter(ChessyConfig.ACTION_ACTIVITY_READY), ContextCompat.RECEIVER_NOT_EXPORTED);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        handler.post(rgbTick);
+    }
+
+    @Override
+    public void onPause() {
+        handler.removeCallbacks(rgbTick);
+        super.onPause();
+    }
+
+    @Override
+    public void onStop() {
+        try {
+            requireContext().unregisterReceiver(bootFinished);
+        } catch (Throwable ignored) {
+        }
+        try {
+            requireContext().unregisterReceiver(activityReady);
+        } catch (Throwable ignored) {
+        }
+        super.onStop();
+    }
+
+    @Override
+    public void onDestroy() {
+        handler.removeCallbacks(overlayFallback);
+        handler.removeCallbacks(rgbTick);
+        executor.shutdownNow();
+        super.onDestroy();
+    }
+
+    private void paintTitle() {
+        if (loaderTitle == null) {
+            return;
+        }
+        String label = getString(R.string.loader_title);
+        SpannableString title = new SpannableString(label);
+        int accent = label.lastIndexOf(' ') + 1;
+        if (accent > 0 && accent < label.length()) {
+            int color = Color.HSVToColor(new float[]{hue, 0.72f, 1f});
+            title.setSpan(new ForegroundColorSpan(color), accent, label.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        loaderTitle.setText(title);
+    }
+
+    private void startChessyCheck() {
+        checking = true;
+        launchButton.setEnabled(false);
+        launchButton.setText(R.string.checking);
+        Cheessey.i(TAG + " checking chessy");
+
+        executor.execute(() -> {
+            Context context = requireContext().getApplicationContext();
+            CheessyPaths paths = CheesseyPaths.of(context);
+            ChessySource source = ChessySource.resolve(context, paths);
+            ChessyPackage chessy = ChessyPackage.readLight(context.getPackageManager(), source);
+            handler.post(() -> finishChessyCheck(source, chessy));
+        });
+    }
+
+    private void finishChessyCheck(ChessySource source, ChessyPackage chessy) {
+        checking = false;
+        if (launchButton == null) {
+            return;
+        }
+        launchButton.setText(R.string.launch);
+        launchButton.setEnabled(true);
+
+        ChessySupport.Status status = ChessySupport.evaluate(source, chessy);
+        if (status != ChessySupport.Status.READY) {
+            Cheessey.e(TAG + " " + ChessySupport.describe(status, source, chessy));
+            Toast.makeText(requireContext(), message(status), Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        Cheessey.i(TAG + " chessy ready: " + chessy.getPackageName()
+                + " v" + chessy.getVersionName()
+                + " origin=" + source.getOrigin()
+                + " launcher=" + chessy.getLauncherActivity()
+                + " splits=" + chessy.getSplits());
+        launchChessy();
+    }
+
+    private int message(ChessySupport.Status status) {
+        switch (status) {
+            case DEVICE_ABI:
+                return R.string.unsupported_device;
+            case GUEST_ABI:
+                return R.string.unsupported_abi;
+            case VERSION:
+                return R.string.unsupported_version;
+            default:
+                return R.string.not_installed;
+        }
+    }
+
+    private void launchChessy() {
+        Context context = requireContext();
+        Intent intent = new Intent();
+        intent.setComponent(new ComponentName(context, ChessyConfig.LAUNCHER_ACTIVITY));
+        startActivity(intent);
+        Cheessey.i(TAG + " launching " + ChessyConfig.LAUNCHER_ACTIVITY + " in :chessy");
+        handler.postDelayed(overlayFallback, OVERLAY_LAUNCH_TIMEOUT_MS);
+    }
+
+    private void showSplashOverlay() {
+        if (overlayShown || isRemoving() || !isAdded()) {
+            return;
+        }
+        overlayShown = true;
+        handler.removeCallbacks(overlayFallback);
+        startActivity(new Intent(requireContext(), ChessySplashActivity.class));
+        handler.postDelayed(() -> {
+            if (isAdded()) {
+                requireActivity().finish();
+            }
+        }, LAUNCHER_FINISH_MS);
+    }
+}
