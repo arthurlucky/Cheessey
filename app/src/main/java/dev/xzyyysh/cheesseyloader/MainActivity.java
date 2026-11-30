@@ -1,9 +1,13 @@
 package dev.xzyyysh.cheesseyloader;
 
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -23,6 +27,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        applySystemBarInsets();
 
         mainFragment = fragment(TAG_MAIN);
         settingsFragment = fragment(TAG_SETTINGS);
@@ -43,6 +48,16 @@ public class MainActivity extends AppCompatActivity {
             return true;
         });
         Cheessey.i("shell ready, guest=" + ChessyConfig.PACKAGE_NAME);
+    }
+
+    private void applySystemBarInsets() {
+        View root = findViewById(R.id.shell_root);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
     }
 
     @NonNull
