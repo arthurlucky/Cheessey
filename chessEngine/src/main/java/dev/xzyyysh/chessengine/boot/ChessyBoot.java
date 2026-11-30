@@ -2,6 +2,7 @@ package dev.xzyyysh.chessengine.boot;
 
 import android.app.Application;
 import android.content.Intent;
+
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.ChessyConfig;
 import dev.xzyyysh.chessengine.loader.ChessyDex;
@@ -9,9 +10,11 @@ import dev.xzyyysh.chessengine.loader.ChessyLibraries;
 import dev.xzyyysh.chessengine.loader.ChessyPackage;
 import dev.xzyyysh.chessengine.loader.ChessySource;
 import dev.xzyyysh.chessengine.loader.ChessySupport;
+import dev.xzyyysh.chessengine.engine.ChessyEngine;
 import dev.xzyyysh.chessengine.runtime.ChessyAds;
 import dev.xzyyysh.chessengine.runtime.ChessyApplication;
 import dev.xzyyysh.chessengine.runtime.ChessyContext;
+import dev.xzyyysh.chessengine.runtime.ChessyFlags;
 import dev.xzyyysh.chessengine.runtime.ChessyProviders;
 import dev.xzyyysh.chessengine.runtime.ChessyTelemetry;
 import dev.xzyyysh.chessengine.storage.CheesseyPaths;
@@ -31,6 +34,7 @@ public final class ChessyBoot {
 
         try {
             CheesseyPaths paths = CheesseyPaths.of(host);
+            ChessyEngine.setPaths(paths);
             ChessySource source = ChessySource.resolve(host, paths);
             if (source == null) {
                 return false;
@@ -62,6 +66,8 @@ public final class ChessyBoot {
 
             ChessyActivityThread.patch(context, application.getApplication(), source, chessy, dex.getClassLoader());
             ChessyTelemetry.disable(context, dex.getClassLoader());
+
+            ChessyFlags.apply(dex.getClassLoader());
 
             application.onCreate();
 

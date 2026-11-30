@@ -10,7 +10,8 @@ find_package(shadowhook REQUIRED CONFIG)
 add_library(cheessey SHARED
         core/jni.cpp
         net/ssl.cpp
-        ads/dns.cpp)
+        ads/dns.cpp
+        engine/cee.cpp)
 
 target_include_directories(cheessey PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 

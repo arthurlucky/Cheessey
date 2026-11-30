@@ -41,7 +41,6 @@ public final class ChessyActivityThread {
                 writeResourcePaths(loadedApk, source);
             }
             write(bindData, "appInfo", chessyInfo);
-            write(activityThread, "mInitialApplication", application);
 
             Object instrumentation = read(activityThread, "mInstrumentation");
             if (instrumentation instanceof Instrumentation) {

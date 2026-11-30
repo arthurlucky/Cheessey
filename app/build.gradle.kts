@@ -57,6 +57,7 @@ android {
     packaging {
         jniLibs {
             pickFirsts += "lib/arm64-v8a/libshadowhook.so"
+            useLegacyPackaging = true
         }
     }
 }

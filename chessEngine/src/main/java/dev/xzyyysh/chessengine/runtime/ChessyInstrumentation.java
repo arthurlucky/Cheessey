@@ -18,7 +18,9 @@ import android.view.Window;
 import java.lang.reflect.Field;
 
 import dev.xzyyysh.chessengine.Cheessey;
+import dev.xzyyysh.chessengine.boot.ChessyWatchdog;
 import dev.xzyyysh.chessengine.ChessyConfig;
+import dev.xzyyysh.chessengine.live.ChessyLive;
 import dev.xzyyysh.chessengine.loader.ChessyPackage;
 
 public class ChessyInstrumentation extends Instrumentation {
@@ -92,13 +94,16 @@ public class ChessyInstrumentation extends Instrumentation {
 
     @Override
     public void callActivityOnCreate(Activity activity, Bundle icicle) {
+        ChessyWatchdog.attach(Thread.currentThread());
         prepare(activity);
         base.callActivityOnCreate(activity, icicle);
         watchFirstFrame(activity);
+        ChessyLive.attach(activity);
     }
 
     @Override
     public void callActivityOnCreate(Activity activity, Bundle icicle, PersistableBundle persistentState) {
+        ChessyWatchdog.attach(Thread.currentThread());
         prepare(activity);
         base.callActivityOnCreate(activity, icicle, persistentState);
         watchFirstFrame(activity);
@@ -151,6 +156,7 @@ public class ChessyInstrumentation extends Instrumentation {
 
     @Override
     public void callActivityOnDestroy(Activity activity) {
+        ChessyLive.detach(activity);
         base.callActivityOnDestroy(activity);
     }
 

@@ -17,8 +17,15 @@ public final class ChessyWatchdog {
 
     private static final AtomicLong ticks = new AtomicLong();
     private static volatile boolean started;
+    private static volatile Thread ui;
 
     private ChessyWatchdog() {
+    }
+
+    public static void attach(Thread thread) {
+        if (thread != null && ui == null) {
+            ui = thread;
+        }
     }
 
     public static void start() {
@@ -64,7 +71,11 @@ public final class ChessyWatchdog {
     }
 
     private static void report(long blocked) {
-        Thread main = Looper.getMainLooper().getThread();
+        Thread main = ui != null ? ui : Looper.getMainLooper().getThread();
+        if (main == null || main.getState() == Thread.State.NEW || main == Thread.currentThread()) {
+            Cheessey.w("ui thread stalled " + blocked + "ms");
+            return;
+        }
         StackTraceElement[] frames = main.getStackTrace();
         StringBuilder builder = new StringBuilder("main thread stuck ")
                 .append(blocked).append("ms state=").append(main.getState());

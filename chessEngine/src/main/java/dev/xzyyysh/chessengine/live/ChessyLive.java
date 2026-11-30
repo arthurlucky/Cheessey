@@ -1,0 +1,556 @@
+package dev.xzyyysh.chessengine.live;
+
+import android.app.Activity;
+import android.os.Handler;
+import android.os.Looper;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import dev.xzyyysh.chessengine.CheesseyInit;
+import dev.xzyyysh.chessengine.ChessyConfig;
+import dev.xzyyysh.chessengine.engine.ChessyEngine;
+import dev.xzyyysh.chessengine.engine.ChessyUci;
+import dev.xzyyysh.chessengine.runtime.ChessyFlags;
+import dev.xzyyysh.chessengine.storage.CheesseyPaths;
+
+public final class ChessyLive {
+
+    private static final String BOARD_MODEL = "com.chess.chessboard.vm.CBViewModel";
+    private static final String GAME_CLASS = "com.chess.live.client.game.e";
+    private static final String POSITION_INTERFACE = "com.chess.chessboard.variants.e";
+    private static final String POSITION_PACKAGE = "com.chess.chessboard.variants.";
+    private static final String POSITION_EXT = "com.chess.chessboard.variants.PositionExtKt";
+    private static final String STATE_FLOW = "kotlinx.coroutines.flow.StateFlow";
+    private static final String MOVES_FIELD = "K";
+    private static final String GUEST_PACKAGE = "com.chess";
+    private static final String OBFUSCATED_PACKAGE = "com.google.android.";
+    private static final int MAX_FIELDS = 600;
+    private static final int MAX_REPORTED = 40;
+    private static final int MAX_DEPTH = 3;
+    private static final long SETTLE_MS = 1500L;
+    private static final long POLL_MS = 350L;
+    private static final int DEPTH = 18;
+    private static final int LINES = 1;
+    private static final String BOARD_PATH = "ChessBoardView";
+
+    private static volatile boolean running;
+    private static volatile Activity target;
+    private static volatile Method positionFen;
+    private static final Map<String, String> lastFens = new LinkedHashMap<>();
+    private static String lastMoves;
+    private static long lastTick;
+    private static volatile String pendingFen;
+    private static volatile String submittedFen;
+    private static volatile CheesseyPaths paths;
+    private static String lastInventory;
+
+    private ChessyLive() {
+    }
+
+    public static void attach(Activity activity) {
+        String name = activity.getClass().getName();
+        if (!isGameScreen(name)) {
+            return;
+        }
+        CheesseyInit.i("live attach " + name);
+        ChessyFlags.apply(activity.getClass().getClassLoader());
+        if (paths == null) {
+            paths = resolve(activity);
+        }
+        new Handler(Looper.getMainLooper()).postDelayed(() -> start(activity), SETTLE_MS);
+    }
+
+    public static void detach(Activity activity) {
+        if (target == activity) {
+            CheesseyInit.i("live detach " + activity.getClass().getName());
+            ChessyOverlay.hide(activity);
+            Thread release = new Thread(ChessyUci::stop, "chessy-uci-stop");
+            release.setDaemon(true);
+            release.start();
+            target = null;
+        }
+    }
+
+    private static char turnOf(String fen) {
+        if (fen == null) {
+            return 'w';
+        }
+        String[] parts = fen.split("\\s+");
+        return parts.length > 1 && parts[1].startsWith("b") ? 'b' : 'w';
+    }
+
+    private static android.content.Context application() {
+        Activity activity = target;
+        return activity == null ? null : activity.getApplicationContext();
+    }
+
+    private static CheesseyPaths resolve(Activity activity) {
+        CheesseyPaths known = ChessyEngine.getPaths();
+        if (known != null && library(known) != null) {
+            return known;
+        }
+        try {
+            java.io.File dir = activity.getApplicationContext().getFilesDir();
+            for (int depth = 0; depth < 4 && dir != null; depth++) {
+                java.io.File candidate = new java.io.File(dir, "chessy");
+                CheesseyPaths paths = CheesseyPaths.at(candidate);
+                if (library(paths) != null) {
+                    CheesseyInit.i("live paths resolved " + candidate.getAbsolutePath());
+                    return paths;
+                }
+                dir = dir.getParentFile();
+            }
+        } catch (Throwable throwable) {
+            CheesseyInit.e("live paths failed", throwable);
+        }
+        CheesseyInit.e("live paths unresolved");
+        return null;
+    }
+
+    private static java.io.File library(CheesseyPaths paths) {
+        java.io.File lib = new java.io.File(new java.io.File(paths.getLibDir(), ChessyConfig.REQUIRED_ABI), "libcee.so");
+        return lib.isFile() ? lib : null;
+    }
+
+    private static boolean isGameScreen(String name) {
+        if (!name.contains("Game") || name.contains("SplashActivity")) {
+            return false;
+        }
+        String[] excluded = {"Setup", "NewGame", "GameType", "GameExplorer", "GameCollections",
+                "GameOver", "Games", "GameTime"};
+        for (String exclude : excluded) {
+            if (name.contains(exclude)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void start(Activity activity) {
+        if (target != activity) {
+            lastFens.clear();
+            lastMoves = null;
+            lastInventory = null;
+        }
+        target = activity;
+        if (running) {
+            return;
+        }
+        running = true;
+        Thread thread = new Thread(ChessyLive::loop, "chessy-live");
+        thread.setDaemon(true);
+        thread.start();
+        Thread analyze = new Thread(ChessyLive::analyzeLoop, "chessy-analyze");
+        analyze.setDaemon(true);
+        analyze.start();
+    }
+
+    private static void loop() {
+        while (running) {
+            Activity activity = target;
+            if (activity == null) {
+                pause();
+                continue;
+            }
+            try {
+                Snapshot snapshot = scan(activity);
+                report(snapshot);
+            } catch (Throwable throwable) {
+                CheesseyInit.e("live scan failed", throwable);
+            }
+            pause();
+        }
+    }
+
+    private static String preferred(Snapshot snapshot) {
+        for (Map.Entry<String, String> entry : snapshot.fens.entrySet()) {
+            if (entry.getKey().startsWith(BOARD_PATH)) {
+                return entry.getValue();
+            }
+        }
+        for (Map.Entry<String, String> entry : snapshot.fens.entrySet()) {
+            if (entry.getKey().contains(".state")) {
+                return entry.getValue();
+            }
+        }
+        return snapshot.fens.isEmpty() ? null : snapshot.fens.values().iterator().next();
+    }
+
+    private static void analyzeLoop() {
+        while (running) {
+            String fen = pendingFen;
+            if (fen == null) {
+                pause();
+                continue;
+            }
+            pendingFen = null;
+            CheesseyPaths current = paths;
+            if (current == null) {
+                continue;
+            }
+            long began = System.currentTimeMillis();
+            android.content.Context app = application();
+            ChessyEngine.Analysis analysis = ChessyUci.analyze(app, fen, DEPTH);
+            if (!analysis.ok && !ChessyUci.available(app)) {
+                analysis = ChessyEngine.analyze(current, fen, DEPTH, LINES);
+            }
+            long elapsed = System.currentTimeMillis() - began;
+            CheesseyInit.i("live best=" + analysis.describe() + " ms=" + elapsed + " fen=" + fen);
+            if (analysis.ok) {
+                ChessyOverlay.update(target, analysis.move, analysis.cp, turnOf(fen));
+            } else if (ChessyUci.GAME_OVER.equals(analysis.error)) {
+                ChessyOverlay.clear(target);
+            }
+        }
+    }
+
+    private static void report(Snapshot snapshot) {
+        String live = preferred(snapshot);
+        if (live != null && !live.equals(submittedFen)) {
+            submittedFen = live;
+            pendingFen = live;
+        }
+        for (Map.Entry<String, String> entry : snapshot.fens.entrySet()) {
+            String path = entry.getKey();
+            String fen = entry.getValue();
+            if (!fen.equals(lastFens.get(path))) {
+                lastFens.put(path, fen);
+                CheesseyInit.i("live fen[" + path + "]=" + fen);
+            }
+        }
+        for (String path : new ArrayList<>(lastFens.keySet())) {
+            if (!snapshot.fens.containsKey(path)) {
+                lastFens.remove(path);
+            }
+        }
+        long now = System.currentTimeMillis();
+        if (!snapshot.fens.isEmpty() && now - lastTick > 5000L) {
+            lastTick = now;
+            Map.Entry<String, String> first = snapshot.fens.entrySet().iterator().next();
+            CheesseyInit.i("live tick[" + first.getKey() + "]=" + first.getValue());
+        }
+        if (snapshot.moves != null && !snapshot.moves.equals(lastMoves)) {
+            lastMoves = snapshot.moves;
+            CheesseyInit.i("live moves=" + snapshot.moves);
+        }
+        if (snapshot.fens.isEmpty() && snapshot.moves == null) {
+            String inventory = snapshot.inventory();
+            if (!inventory.equals(lastInventory)) {
+                lastInventory = inventory;
+                CheesseyInit.i("live inventory " + inventory);
+            }
+        }
+    }
+
+    private static final class Snapshot {
+
+        private final Map<String, String> fens = new java.util.LinkedHashMap<>();
+        private String moves;
+        private Object game;
+        private final List<String> positions = new ArrayList<>();
+        private final List<String> chessFields = new ArrayList<>();
+
+        private String inventory() {
+            return "positions=" + positions + " game=" + (game == null ? "-" : game.getClass().getName())
+                    + " fields=" + chessFields;
+        }
+    }
+
+    private static Snapshot scan(Activity activity) {
+        Snapshot snapshot = new Snapshot();
+        IdentityHashMap<Object, Boolean> seen = new IdentityHashMap<>();
+        List<Object> models = viewModels(activity);
+        inspect(activity, "activity", 0, snapshot, seen);
+        for (Object model : models) {
+            inspect(model, model.getClass().getSimpleName(), 0, snapshot, seen);
+        }
+        for (Object view : views(activity)) {
+            inspect(view, view.getClass().getSimpleName(), 0, snapshot, seen);
+        }
+        if (snapshot.game != null) {
+            snapshot.moves = moves(snapshot.game);
+        }
+        return snapshot;
+    }
+
+    private static void inspect(Object value, String label, int depth, Snapshot snapshot, IdentityHashMap<Object, Boolean> seen) {
+        if (value == null || depth > MAX_DEPTH || snapshot.chessFields.size() >= MAX_FIELDS) {
+            return;
+        }
+        if (seen.put(value, Boolean.TRUE) != null) {
+            return;
+        }
+        Object state = flowValue(value);
+        if (state != value && state != null) {
+            inspect(state, label + ">flow", depth, snapshot, seen);
+            return;
+        }
+        if (isBoardModel(value)) {
+            Object boardState = invoke(value, "getState");
+            Object boardPosition = boardState == null ? null : invoke(boardState, "getPosition");
+            if (isPosition(boardPosition)) {
+                snapshot.positions.add(label + ".state:" + boardPosition.getClass().getSimpleName());
+                String stateFen = fen(boardPosition);
+                if (stateFen != null && !snapshot.fens.containsKey(label + ".state")) {
+                    snapshot.fens.put(label + ".state", stateFen);
+                }
+            }
+        }
+        if (isPosition(value)) {
+            snapshot.positions.add(label + ":" + value.getClass().getSimpleName());
+            String fen = fen(value);
+            if (fen != null && !snapshot.fens.containsKey(label)) {
+                snapshot.fens.put(label, fen);
+            }
+            return;
+        }
+        if (GAME_CLASS.equals(value.getClass().getName())) {
+            if (snapshot.game == null) {
+                snapshot.game = value;
+            }
+            return;
+        }
+        String type = value.getClass().getName();
+        if (!type.startsWith(GUEST_PACKAGE) && !type.startsWith(OBFUSCATED_PACKAGE)) {
+            return;
+        }
+        for (Class<?> current = value.getClass(); current != null && current != Object.class; current = current.getSuperclass()) {
+            String owner = current.getName();
+            if (owner.startsWith("android.") || owner.startsWith("java.")) {
+                break;
+            }
+            Field[] declared;
+            try {
+                declared = current.getDeclaredFields();
+            } catch (Throwable throwable) {
+                break;
+            }
+            for (Field field : declared) {
+                Class<?> fieldType = field.getType();
+                if (fieldType.isPrimitive() || fieldType == String.class || fieldType.isArray()) {
+                    continue;
+                }
+                String fieldTypeName = fieldType.getName();
+                if (!fieldTypeName.startsWith(GUEST_PACKAGE)
+                        && !fieldTypeName.startsWith(OBFUSCATED_PACKAGE)
+                        && !fieldTypeName.startsWith("java.util")) {
+                    continue;
+                }
+                if (snapshot.chessFields.size() < MAX_REPORTED && fieldTypeName.startsWith(GUEST_PACKAGE)) {
+                    snapshot.chessFields.add(field.getName() + ":" + fieldType.getSimpleName());
+                }
+                Object inner;
+                try {
+                    field.setAccessible(true);
+                    inner = field.get(value);
+                } catch (Throwable throwable) {
+                    continue;
+                }
+                if (inner == null) {
+                    continue;
+                }
+                inspect(inner, label + "." + field.getName(), depth + 1, snapshot, seen);
+            }
+        }
+    }
+
+    private static boolean isBoardModel(Object value) {
+        for (Class<?> current = value.getClass(); current != null && current != Object.class; current = current.getSuperclass()) {
+            if (BOARD_MODEL.equals(current.getName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Object invoke(Object receiver, String method) {
+        if (receiver == null) {
+            return null;
+        }
+        for (Class<?> current = receiver.getClass(); current != null && current != Object.class; current = current.getSuperclass()) {
+            try {
+                Method found = current.getDeclaredMethod(method);
+                found.setAccessible(true);
+                return found.invoke(receiver);
+            } catch (NoSuchMethodException ignored) {
+                continue;
+            } catch (Throwable throwable) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private static List<Object> views(Activity activity) {
+        List<Object> result = new ArrayList<>();
+        try {
+            android.view.Window window = activity.getWindow();
+            if (window == null) {
+                return result;
+            }
+            collect(window.getDecorView(), result, 0);
+        } catch (Throwable throwable) {
+            CheesseyInit.e("live views failed", throwable);
+        }
+        return result;
+    }
+
+    private static void collect(Object view, List<Object> result, int depth) {
+        if (view == null || depth > 24 || result.size() >= 60) {
+            return;
+        }
+        if (!(view instanceof android.view.View)) {
+            return;
+        }
+        String name = view.getClass().getName();
+        if (name.startsWith(GUEST_PACKAGE)) {
+            result.add(view);
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            int count = group.getChildCount();
+            for (int index = 0; index < count; index++) {
+                collect(group.getChildAt(index), result, depth + 1);
+            }
+        }
+    }
+
+    private static boolean isPosition(Object value) {
+        if (value == null) {
+            return false;
+        }
+        if (value.getClass().getName().startsWith(POSITION_PACKAGE)) {
+            return true;
+        }
+        return implementsInterface(value.getClass(), POSITION_INTERFACE, 0);
+    }
+
+    private static Object flowValue(Object value) {
+        if (!implementsInterface(value.getClass(), STATE_FLOW, 0)) {
+            return value;
+        }
+        try {
+            Method method = value.getClass().getMethod("getValue");
+            method.setAccessible(true);
+            Object inner = method.invoke(value);
+            return inner == null ? value : inner;
+        } catch (Throwable throwable) {
+            return value;
+        }
+    }
+
+    private static boolean implementsInterface(Class<?> type, String name, int depth) {
+        if (type == null || depth > 8) {
+            return false;
+        }
+        for (Class<?> candidate : type.getInterfaces()) {
+            if (name.equals(candidate.getName()) || implementsInterface(candidate, name, depth + 1)) {
+                return true;
+            }
+        }
+        return implementsInterface(type.getSuperclass(), name, depth + 1);
+    }
+
+    private static List<Object> viewModels(Activity activity) {
+        List<Object> result = new ArrayList<>();
+        Object store = call(activity, "getViewModelStore");
+        if (store == null) {
+            return result;
+        }
+        for (Class<?> current = store.getClass(); current != null && current != Object.class; current = current.getSuperclass()) {
+            for (Field field : current.getDeclaredFields()) {
+                if (!Map.class.isAssignableFrom(field.getType())) {
+                    continue;
+                }
+                try {
+                    field.setAccessible(true);
+                    Object map = field.get(store);
+                    if (map instanceof Map) {
+                        Collection<?> values = ((Map<?, ?>) map).values();
+                        for (Object model : values) {
+                            if (model != null) {
+                                result.add(model);
+                            }
+                        }
+                    }
+                } catch (Throwable ignored) {
+                    continue;
+                }
+                if (!result.isEmpty()) {
+                    return result;
+                }
+            }
+        }
+        return result;
+    }
+
+    private static Object call(Object receiver, String method) {
+        for (Class<?> current = receiver.getClass(); current != null && current != Object.class; current = current.getSuperclass()) {
+            try {
+                Method found = current.getDeclaredMethod(method);
+                found.setAccessible(true);
+                return found.invoke(receiver);
+            } catch (NoSuchMethodException ignored) {
+                continue;
+            } catch (Throwable throwable) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private static String fen(Object position) {
+        try {
+            Method method = positionFen;
+            if (method == null) {
+                Class<?> holder = position.getClass().getClassLoader().loadClass(POSITION_EXT);
+                for (Method candidate : holder.getDeclaredMethods()) {
+                    if (candidate.getReturnType() == String.class && candidate.getParameterCount() == 1) {
+                        candidate.setAccessible(true);
+                        method = candidate;
+                        break;
+                    }
+                }
+                positionFen = method;
+            }
+            if (method == null) {
+                return null;
+            }
+            Object value = method.invoke(null, position);
+            return value instanceof String ? (String) value : null;
+        } catch (Throwable throwable) {
+            return null;
+        }
+    }
+
+    private static String moves(Object game) {
+        try {
+            Field field = game.getClass().getDeclaredField(MOVES_FIELD);
+            field.setAccessible(true);
+            Object value = field.get(game);
+            if (value instanceof java.util.concurrent.atomic.AtomicReference) {
+                Object inner = ((java.util.concurrent.atomic.AtomicReference<?>) value).get();
+                return inner instanceof String ? (String) inner : null;
+            }
+            return null;
+        } catch (Throwable throwable) {
+            return null;
+        }
+    }
+
+    private static void pause() {
+        try {
+            Thread.sleep(POLL_MS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            running = false;
+        }
+    }
+}
