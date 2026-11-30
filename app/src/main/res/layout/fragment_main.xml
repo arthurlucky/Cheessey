@@ -18,7 +18,8 @@
             android:id="@+id/loader_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:letterSpacing="0.04"
+            android:fontFamily="@font/walter_turncoat"
+            android:letterSpacing="0.02"
             android:text="@string/loader_title"
             android:textColor="@color/gray_text"
             android:textSize="24sp"
@@ -40,10 +41,11 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="28dp"
         android:backgroundTint="@color/gray_button"
+        android:fontFamily="@font/walter_turncoat"
         android:minHeight="52dp"
         android:text="@string/launch"
         android:textAllCaps="false"
         android:textColor="@color/gray_text"
-        android:textSize="18sp" />
+        android:textSize="20sp" />
 
 </LinearLayout>

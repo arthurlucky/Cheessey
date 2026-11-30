@@ -24,6 +24,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:fontFamily="@font/walter_turncoat"
                 android:text="@string/app_data"
                 android:textColor="@color/gray_text"
                 android:textSize="17sp"
@@ -34,6 +35,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:backgroundTint="@color/gray_button"
+                android:fontFamily="@font/walter_turncoat"
                 android:minWidth="96dp"
                 android:minHeight="40dp"
                 android:paddingStart="18dp"
@@ -41,7 +43,7 @@
                 android:text="@string/app_data_clear"
                 android:textAllCaps="false"
                 android:textColor="@color/gray_text"
-                android:textSize="14sp" />
+                android:textSize="16sp" />
 
         </LinearLayout>
 
