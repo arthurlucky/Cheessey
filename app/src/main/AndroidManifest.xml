@@ -4,6 +4,15 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
 
     <queries>
         <package android:name="com.chess" />
@@ -1884,6 +1893,7 @@
             android:name="com.chess.live.service.LiveChessService"
             android:exported="false"
             android:process=":chessy"
+            android:foregroundServiceType="dataSync"
             tools:replace="android:exported">
         </service>
 
@@ -1906,6 +1916,9 @@
             android:exported="false"
             android:process=":chessy"
             tools:replace="android:exported">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
         </service>
 
         <service
@@ -1913,6 +1926,9 @@
             android:exported="false"
             android:process=":chessy"
             tools:replace="android:exported">
+            <intent-filter>
+                <action android:name="com.google.firebase.INSTANCE_ID_EVENT" />
+            </intent-filter>
         </service>
 
         <service
@@ -1970,9 +1986,13 @@
 
         <receiver
             android:name="com.chess.utils.android.phonenumbers.SmsCodeBroadcastReceiver"
-            android:exported="false"
+            android:exported="true"
+            android:permission="com.google.android.gms.auth.api.phone.permission.SEND"
             android:process=":chessy"
             tools:replace="android:exported">
+            <intent-filter>
+                <action android:name="com.google.android.gms.auth.api.phone.SMS_RETRIEVED" />
+            </intent-filter>
         </receiver>
 
         <service
@@ -2014,9 +2034,13 @@
 
         <receiver
             android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver"
-            android:exported="false"
+            android:exported="true"
+            android:permission="com.google.android.c2dm.permission.SEND"
             android:process=":chessy"
             tools:replace="android:exported">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+            </intent-filter>
             <meta-data
                 android:name="com.google.android.gms.cloudmessaging.FINISHED_AFTER_HANDLED"
                 android:value="true" />
@@ -2026,7 +2050,11 @@
             android:name="com.google.firebase.messaging.FirebaseMessagingService"
             android:exported="false"
             android:process=":chessy"
+            android:directBootAware="true"
             tools:replace="android:exported">
+            <intent-filter android:priority="-500">
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
         </service>
 
         <service
@@ -2322,23 +2350,6 @@
         <meta-data
             android:name="com.google.android.gms.version"
             android:value="12451000" />
-
-        <provider
-            android:name="androidx.startup.InitializationProvider"
-            android:authorities="${applicationId}.androidx-startup"
-            android:exported="false"
-            android:multiprocess="true"
-            android:process=":chessy">
-            <meta-data
-                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-                android:value="androidx.startup" />
-            <meta-data
-                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-                android:value="androidx.startup" />
-            <meta-data
-                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
-                android:value="androidx.startup" />
-        </provider>
 
     </application>
 
