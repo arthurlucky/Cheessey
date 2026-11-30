@@ -6,6 +6,7 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -63,7 +64,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void applyNavigationInsets() {
         View root = findViewById(R.id.shell_root);
-        root.setOnApplyWindowInsetsListener((view, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
             view.setPadding(0, 0, 0, bars.bottom);
             return insets;
