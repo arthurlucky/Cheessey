@@ -22,7 +22,7 @@ public class CheesseyLoaderApp extends Application {
         if (processName != null && processName.endsWith(CHESSY_PROCESS_SUFFIX)) {
             Cheessey.attachConsole(this);
             CheesseyAds.start();
-            CheesseyNet.start();
+            // CheesseyNet.start();
 
             Cheessey.i("booting chessy in " + ChessyConfig.PACKAGE_NAME);
             boolean booted = ChessyBoot.boot(this);
