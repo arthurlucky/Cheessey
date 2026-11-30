@@ -164,7 +164,7 @@ public class MainFragment extends Fragment {
 
         executor.execute(() -> {
             Context context = requireContext().getApplicationContext();
-            CheessyPaths paths = CheesseyPaths.of(context);
+            CheesseyPaths paths = CheesseyPaths.of(context);
             ChessySource source = ChessySource.resolve(context, paths);
             ChessyPackage chessy = ChessyPackage.readLight(context.getPackageManager(), source);
             handler.post(() -> finishChessyCheck(source, chessy));
