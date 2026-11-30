@@ -1,4 +1,4 @@
-package dev.xzyyysh.cheesseyloader;
+package dev.xzyyysh.cheesseyloader.shell;
 
 import android.content.Context;
 

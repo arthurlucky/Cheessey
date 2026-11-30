@@ -1,4 +1,4 @@
-package dev.xzyyysh.cheesseyloader;
+package dev.xzyyysh.cheesseyloader.shell;
 
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -28,6 +28,9 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import dev.xzyyysh.cheesseyloader.BuildConfig;
+import dev.xzyyysh.cheesseyloader.R;
+import dev.xzyyysh.cheesseyloader.splash.ChessySplashActivity;
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.ChessyConfig;
 import dev.xzyyysh.chessengine.loader.ChessyPackage;

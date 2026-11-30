@@ -14,7 +14,7 @@
     <string name="app_data_size">%1$s MB</string>
     <string name="app_data_clear">Clear</string>
     <string name="app_data_clear_title">Clear app data?</string>
-    <string name="app_data_clear_message">This deletes everything the app stored, including the guest game data.</string>
+    <string name="app_data_clear_message">This deletes everything the app stored, including the game data.</string>
     <string name="app_data_cleared">App data cleared</string>
     <string name="settings_hint">"Nothing else to see ig :/"</string>
     <string name="settings_ascii">"   /\\_/\\\n  ( o.o )\n   > ^ &lt;"</string>

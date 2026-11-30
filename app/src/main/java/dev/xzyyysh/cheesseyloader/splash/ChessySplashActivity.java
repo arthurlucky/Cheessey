@@ -1,4 +1,4 @@
-package dev.xzyyysh.cheesseyloader;
+package dev.xzyyysh.cheesseyloader.splash;
 
 import android.app.Activity;
 import android.content.BroadcastReceiver;
@@ -13,6 +13,7 @@ import android.widget.ImageView;
 
 import androidx.core.content.ContextCompat;
 
+import dev.xzyyysh.cheesseyloader.R;
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.ChessyConfig;
 

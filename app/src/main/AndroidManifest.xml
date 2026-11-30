@@ -30,7 +30,7 @@
         android:theme="@style/Theme.Cheessey.Splash">
 
     <activity
-        android:name=".MainActivity"
+        android:name=".shell.MainActivity"
         android:exported="true"
         android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode|density|fontScale|locale|layoutDirection"
         android:theme="@style/Theme.Cheessey.Loader">
@@ -2342,7 +2342,7 @@
     <!-- chessy-components:end -->
 
     <activity
-        android:name=".ChessySplashActivity"
+        android:name=".splash.ChessySplashActivity"
         android:exported="false"
         android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
         android:theme="@style/Theme.Cheessey.Splash" />

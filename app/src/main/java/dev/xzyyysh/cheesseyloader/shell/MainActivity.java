@@ -1,4 +1,4 @@
-package dev.xzyyysh.cheesseyloader;
+package dev.xzyyysh.cheesseyloader.shell;
 
 import android.os.Bundle;
 import android.view.View;
@@ -11,6 +11,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+
+import dev.xzyyysh.cheesseyloader.R;
 
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.ChessyConfig;

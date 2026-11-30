@@ -1,4 +1,4 @@
-package dev.xzyyysh.cheesseyloader;
+package dev.xzyyysh.cheesseyloader.shell;
 
 import android.os.Bundle;
 import android.os.Handler;
@@ -14,6 +14,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+
+import dev.xzyyysh.cheesseyloader.R;
 
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
