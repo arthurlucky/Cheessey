@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/chessy_splash_frame">
+    <target android:name="knight" android:animation="@animator/chessy_splash_knight" />
+    <target android:name="rook" android:animation="@animator/chessy_splash_rook" />
+    <target android:name="pawn" android:animation="@animator/chessy_splash_pawn" />
+</animated-vector>

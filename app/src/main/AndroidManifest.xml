@@ -1,0 +1,2345 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <queries>
+        <package android:name="com.chess" />
+    </queries>
+
+    <application
+        android:name=".CheesseyLoaderApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Cheessey.Splash">
+
+    <activity
+        android:name=".MainActivity"
+        android:exported="true"
+        android:theme="@style/Theme.Cheessey.Loader">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity>
+
+    <!-- chessy-components:begin -->
+
+        <activity
+            android:name="com.chess.splash.SplashActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Splash"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.home.HomeActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="default-url"
+                android:value="https://www.chess.com" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.lessons.course.LessonCourseActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.play.invite.ui.PlayInviteActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.lessons.challenge.LessonChallengesActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.lessons.video.LessonVideoActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.lessons.challenge.LessonChallengesActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.puzzles.rated.RatedPuzzlesGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.puzzles.learning.section.LearningSectionActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.puzzles.battle.section.BattleSectionActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.puzzles.rush.section.RushSectionActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.puzzles.rush.game.RushPuzzlesGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.puzzles.review.ReviewPuzzlesActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.puzzles.rush.recent.RecentRushReviewActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.puzzles.review.ReviewPuzzlesActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.puzzles.learning.game.LearningPuzzlesGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.puzzles.recent.RecentPuzzlesActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.puzzles.battle.PuzzlesBattleGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.puzzles.battle.section.BattleSectionActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.puzzles.daily.NewDailyPuzzleActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.leaderboard.LeaderboardActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.daily.DailyGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.daily.games.DailyGamesActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.daily.challenge.DailyOutgoingChallengeActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.realchess.ui.game.RealGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.live.archive.ArchivedLiveGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.newgame.NewGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.gamesetup.GameTypeActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.gamesetup.GameTimeActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.odds.OddsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.customgame.CustomGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.customgame.CustomGameSimpleActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.finishedgames.FinishedGamesActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.welcome.impl.authentication.login.AnyFactorLoginActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.welcome.impl.SignupActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.notifications.ui.NotificationsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.finishedgames.ArchiveSearchActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.facebook.FacebookActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.facebook.CustomTabActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.awards.AwardsOverviewActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.awards.AwardsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.today.TodayActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.news.NewsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.news.item.NewsItemCommentsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.news.item.NewsItemCommentsActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.news.comment.NewsCommentEditActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.news.item.NewsItemCommentsActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.forums.add.AddForumTopicActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.forums.ForumsActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.forums.ForumsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.forums.comments.ForumTopicCommentsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.forums.ForumsActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.advstats.AdvStatsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.stats.StatsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.stats.compare.CompareActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.chesstv.ChessTvActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.reportbug.ui.ReportBugActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.endgames.home.EndgamesHomeActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.endgames.themes.EndgameThemesActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.endgames.setup.EndgameSetupActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.endgames.practice.EndgamePracticeGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.endgames.challenge.EndgameChallengeGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.practice.PracticeSectionActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.practice.play.PracticePlayGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.vision.VisionActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.solo.SoloChessSetupActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.solo.practice.SoloChessPracticeActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.solo.SoloChessSetupActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.solo.challenge.SoloChessChallengeActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.solo.SoloChessSetupActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.passandplay.PassAndPlayActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.connect.friends.FriendsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.connect.friends.facebook.ui.FacebookFriendsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.connect.friends.contacts.ui.SearchContactsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.connect.friends.play.PlayFriendActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.connect.friends.FriendsActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.messages.MessagesActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.messages.thread.MessageThreadActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.messages.MessagesActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.messages.compose.ComposeMessageActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.messages.MessagesActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.articles.ArticlesActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.articles.item.ArticleCommentsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.articles.ArticlesActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.articles.comment.ArticlesCommentEditActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.articles.item.ArticleCommentsActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.more.videos.VideosActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.more.videos.VideosActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.more.videos.details.VideoDetailsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.more.videos.VideosActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.more.videos.details.FullScreenVideoActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.more.videos.details.VideoDetailsActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.more.videos.comment.VideosCommentEditActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.more.videos.details.VideoDetailsActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.SettingsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.account.AccountSettingsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.settings.SettingsActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.deletion.AccountDeletionActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.settings.account.AccountSettingsActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.explorer.GameExplorerActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.more.themes.settings.ThemeSettingsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.more.tournaments.TournamentsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.diagrams.game.DiagramGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.diagrams.puzzle.DiagramPuzzleActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".features.news.NewsActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.more.watch.WatchActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.analysis.selfengineless.AnalysisSelfEnginelessActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.activityfeed.createpost.CreatePostActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.activityfeed.details.ActivityFeedItemDetailsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.analysis.standalone.menu.StandaloneAnalysisMenuActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.reactnativeapps.CoursesReactNativeActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.reactnativeapps.ClubsReactNativeActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.reactnativeapps.EventsReactNativeActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.reactnativeapps.OpeningsReactNativeActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.reactnativeapps.FamilyReactNativeActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.reactnativeapps.YearInChessReactNativeActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.analysis.standalone.StandaloneAnalysisActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.analysis.standalonev2.StandaloneAnalysisActivityV2"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.more.tournaments.live.home.LiveTournamentHomeActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.realchess.ui.wait.WaitGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.realchess.ui.wait.LiveGameSeekV6Activity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.waitgame.daily.DailyGameSeekActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.notes.NotesActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.streak.StreakActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.membership.MembershipActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.lessons.LessonsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.ads.interstitials.internal.nativ.NativeInterstitialActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.ads.interstitials.internal.introductory.IntroductoryInterstitialActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.ads.interstitials.internal.video.gopremium.VideoInterstitialGoPremiumActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.ads.interstitials.internal.video.noads.VideoInterstitialNoAdsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.ads.interstitials.internal.thirdblade.noads.InterstitialThirdBladeNoAdsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.profile.UserProfileActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.conditionalmoves.ConditionalMovesActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.connectedboards.ConnectedBoardGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.connectedboards.ConnectedBoardPreparationActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.connect.friends.userfriends.UserFriendsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.connect.friends.contacts.ui.SyncContactsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.guidedcoachgame.GuidedCoachGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.flair.FlairSelectionActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.profile.EditProfileActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.language.LanguageSettingsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.password.ChangePasswordActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.changeusername.ChangeUsernameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.phone.PhoneNumberSettingsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.coach.CoachSettingsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.v6home.V6HomeSettingsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.coach.SelectCoachActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.social.SocialSettingsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.extrasecurity.ExtraSecurityActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.connectedaccounts.ConnectedAccountsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.settings.play.PlaySettingsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.home.more.FeatureWebViewActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.paywall.PaywallActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.versusbots.groups.BotGameSetupActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.versusbots.coach.CoachGameSetupActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.versusbots.game.BotGameActivityV2"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.versusbots.archive.ArchivedBotGameActivityV2"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.paywall.prepaid.PrepaidPlanActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.paywall.noads.NoAdsPlanActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.paywall.checkout.CheckoutActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.chess.home.HomeActivity" />
+        </activity>
+
+        <activity
+            android:name="com.chess.features.freetrialtimeline.FreeTrialTimelineActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.gamereview.v2.GameReviewActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.gamesetup.CustomPositionActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.train.TrainGameActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.webview.WebViewActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.gamecollections.GameCollectionsActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.captcha.CaptchaActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.features.weeklyreport.WeeklyReportActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.chess.share.CustomShareSheetActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="androidx.credentials.playservices.HiddenActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="androidx.credentials.playservices.IdentityCredentialApiHiddenActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.google.mlkit.vision.codescanner.internal.GmsBarcodeScanningDelegateActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="io.intercom.android.sdk.lightbox.LightBoxActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="io.intercom.android.sdk.post.IntercomPostActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="io.intercom.android.sdk.activities.IntercomNoteActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="io.intercom.android.sdk.activities.IntercomSheetActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="io.intercom.android.sdk.activities.IntercomCarouselActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="io.intercom.android.sdk.helpcenter.articles.IntercomArticleActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="io.intercom.android.sdk.survey.ui.IntercomSurveyActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="io.intercom.android.sdk.helpcenter.search.IntercomArticleSearchActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="io.intercom.android.sdk.m5.IntercomRootActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="io.intercom.android.sdk.m5.bubble.IntercomBubbleActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.android.billingclient.api.ProxyBillingActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.android.billingclient.api.ProxyBillingActivityV2"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="org.prebid.mobile.rendering.views.browser.AdBrowserActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.inmobi.ads.rendering.InMobiAdActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.inmobi.ads.rendering.InMobiInAppBrowserActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="io.intercom.android.sdk.ui.preview.ui.IntercomPreviewActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="androidx.glance.appwidget.action.ActionTrampolineActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="androidx.glance.appwidget.action.InvisibleActionTrampolineActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.google.android.gms.ads.AdActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.google.android.gms.ads.OutOfContextTestingActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.google.android.gms.ads.NotificationHandlerActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.facebook.CustomTabMainActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.vungle.ads.internal.ui.VungleActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.jakewharton.processphoenix.PhoenixActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.google.android.play.core.common.PlayCoreDialogWrapperActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.amazon.aps.ads.activity.ApsInterstitialActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <activity
+            android:name="com.amazon.device.ads.DTBInterstitialActivity"
+            android:exported="false"
+            android:process=":chessy"
+            android:configChanges="fontScale|density|smallestScreenSize|screenSize|uiMode|screenLayout|orientation|navigation|keyboardHidden|keyboard|touchscreen|locale|mnc|mcc"
+            android:theme="@style/Theme.Cheessey.Loader"
+            tools:replace="android:exported">
+        </activity>
+
+        <service
+            android:name="com.chess.live.service.LiveChessService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <receiver
+            android:name="com.chess.live.service.TournamentReminderReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="com.chess.features.more.tournaments.live.ArenaTimeWarningReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <service
+            android:name="com.chess.notifications.service.FcmListenerService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <service
+            android:name="com.chess.notifications.service.FirebaseInstanceIdListenerService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:exported="false"
+            android:process=":chessy"
+            android:enabled="false"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
+        <receiver
+            android:name="com.chess.widgets.play.SmallPlayWidgetReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="com.chess.widgets.play.LargePlayWidgetReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="com.chess.widgets.streak.SmallStreakWidgetReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="com.chess.widgets.streak.LargeStreakWidgetReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="com.chess.widgets.daily.SmallDailyMoveWidgetReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="com.chess.widgets.daily.LargeDailyMoveWidgetReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="com.chess.utils.android.phonenumbers.SmsCodeBroadcastReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <service
+            android:name="androidx.credentials.playservices.CredentialProviderMetadataHolder"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="androidx.credentials.CREDENTIAL_PROVIDER_KEY"
+                android:value="androidx.credentials.playservices.CredentialProviderPlayServicesImpl" />
+        </service>
+
+        <service
+            android:name="com.google.android.gms.auth.api.signin.RevocationBoundService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <service
+            android:name="com.google.mlkit.common.internal.MlKitComponentDiscoveryService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="com.google.firebase.components:com.google.mlkit.vision.common.internal.VisionCommonRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+        </service>
+
+        <service
+            android:name="io.intercom.android.sdk.fcm.IntercomFcmMessengerService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <receiver
+            android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="com.google.android.gms.cloudmessaging.FINISHED_AFTER_HANDLED"
+                android:value="true" />
+        </receiver>
+
+        <service
+            android:name="com.google.firebase.messaging.FirebaseMessagingService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <service
+            android:name="com.google.firebase.components.ComponentDiscoveryService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingKtxRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.inappmessaging.display.FirebaseInAppMessagingDisplayKtxRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.inappmessaging.display.FirebaseInAppMessagingDisplayRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.perf.ktx.FirebasePerfLegacyRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.perf.FirebasePerfKtxRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.perf.FirebasePerfRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.crashlytics.ndk.CrashlyticsNdkRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.crashlytics.FirebaseCrashlyticsKtxRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.crashlytics.CrashlyticsRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.analytics.connector.internal.AnalyticsConnectorRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.sessions.FirebaseSessionsRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.inappmessaging.FirebaseInAppMessagingKtxRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.inappmessaging.FirebaseInAppMessagingRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.remoteconfig.RemoteConfigRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsKtxRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.ktx.FirebaseCommonLegacyRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.abt.component.AbtRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+            <meta-data
+                android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar"
+                android:value="com.google.firebase.components.ComponentRegistrar" />
+        </service>
+
+        <receiver
+            android:name="com.google.android.gms.measurement.AppMeasurementReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <service
+            android:name="com.google.android.gms.measurement.AppMeasurementService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <service
+            android:name="com.google.android.gms.measurement.AppMeasurementJobService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <receiver
+            android:name="androidx.glance.appwidget.action.ActionCallbackBroadcastReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="androidx.glance.appwidget.UnmanagedSessionReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="androidx.glance.appwidget.MyPackageReplacedReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <service
+            android:name="androidx.glance.appwidget.GlanceRemoteViewsService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <service
+            android:name="com.google.android.gms.ads.AdService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <service
+            android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <service
+            android:name="androidx.work.impl.background.systemjob.SystemJobService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <receiver
+            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy"
+            android:exported="false"
+            android:process=":chessy"
+            android:enabled="false"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy"
+            android:exported="false"
+            android:process=":chessy"
+            android:enabled="false"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy"
+            android:exported="false"
+            android:process=":chessy"
+            android:enabled="false"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy"
+            android:exported="false"
+            android:process=":chessy"
+            android:enabled="false"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            android:enabled="false"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="com.facebook.CurrentAccessTokenExpirationBroadcastReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <receiver
+            android:name="com.facebook.AuthenticationTokenManager$CurrentAuthenticationTokenChangedBroadcastReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <service
+            android:name="androidx.room.MultiInstanceInvalidationService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <service
+            android:name="com.google.firebase.sessions.SessionLifecycleService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <service
+            android:name="androidx.core.widget.RemoteViewsCompatService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+            <meta-data
+                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+                android:value="cct" />
+        </service>
+
+        <service
+            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+        <receiver
+            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </receiver>
+
+        <service
+            android:name="com.jakewharton.processphoenix.PhoenixService"
+            android:exported="false"
+            android:process=":chessy"
+            tools:replace="android:exported">
+        </service>
+
+    <!-- chessy-components:end -->
+
+    <activity
+        android:name=".ChessySplashActivity"
+        android:exported="false"
+        android:theme="@style/Theme.Cheessey.Splash" />
+
+
+
+        <meta-data
+            android:name="com.google.android.gms.version"
+            android:value="12451000" />
+
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            android:multiprocess="true"
+            android:process=":chessy">
+            <meta-data
+                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+                android:value="androidx.startup" />
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                android:value="androidx.startup" />
+            <meta-data
+                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+                android:value="androidx.startup" />
+        </provider>
+
+    </application>
+
+</manifest>

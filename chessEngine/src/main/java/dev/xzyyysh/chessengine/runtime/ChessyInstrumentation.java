@@ -1,0 +1,262 @@
+package dev.xzyyysh.chessengine.runtime;
+
+import android.app.Activity;
+import android.app.Application;
+import android.app.Instrumentation;
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.Intent;
+import android.view.ViewTreeObserver;
+import android.content.pm.ActivityInfo;
+import android.content.res.Resources;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Bundle;
+import android.os.PersistableBundle;
+import android.util.TypedValue;
+import android.view.Window;
+
+import java.lang.reflect.Field;
+
+import dev.xzyyysh.chessengine.Cheessey;
+import dev.xzyyysh.chessengine.ChessyConfig;
+import dev.xzyyysh.chessengine.loader.ChessyPackage;
+
+public class ChessyInstrumentation extends Instrumentation {
+
+    private final Instrumentation base;
+    private final ChessyContext chessyContext;
+    private final ChessyPackage chessyPackage;
+
+    private static final String[] STATE_FIELDS = {
+            "mThread", "mAppContext", "mInstrContext", "mComponent",
+            "mUiAutomationConnection", "mMessageQueue", "mProfiler", "mRestrictedProfiler"
+    };
+
+    public ChessyInstrumentation(Instrumentation base, ChessyContext chessyContext, ChessyPackage chessyPackage) {
+        this.base = base;
+        this.chessyContext = chessyContext;
+        this.chessyPackage = chessyPackage;
+        copyState(base);
+    }
+
+    private void copyState(Instrumentation source) {
+        for (String name : STATE_FIELDS) {
+            Class<?> current = Instrumentation.class;
+            while (current != null) {
+                try {
+                    Field field = current.getDeclaredField(name);
+                    field.setAccessible(true);
+                    field.set(this, field.get(source));
+                    break;
+                } catch (NoSuchFieldException ignored) {
+                    current = current.getSuperclass();
+                } catch (Throwable throwable) {
+                    Cheessey.e("cannot copy instrumentation field " + name, throwable);
+                    break;
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onCreate(Bundle arguments) {
+        base.onCreate(arguments);
+    }
+
+    @Override
+    public void start() {
+        base.start();
+    }
+
+    @Override
+    public void callApplicationOnCreate(Application app) {
+        base.callApplicationOnCreate(app);
+    }
+
+    @Override
+    public Application newApplication(ClassLoader cl, String className, Context context) throws InstantiationException, IllegalAccessException, ClassNotFoundException {
+        return base.newApplication(cl, className, context);
+    }
+
+    @Override
+    public Activity newActivity(ClassLoader cl, String className, Intent intent) throws InstantiationException, IllegalAccessException, ClassNotFoundException {
+        Activity activity = base.newActivity(cl, className, intent);
+        Cheessey.i("activity instantiated " + className);
+        if (className != null && className.contains("SplashActivity")) {
+            Intent ready = new Intent(ChessyConfig.ACTION_ACTIVITY_READY);
+            ready.setPackage(chessyContext.getPackageName());
+            chessyContext.sendBroadcast(ready);
+        }
+        return activity;
+    }
+
+    @Override
+    public void callActivityOnCreate(Activity activity, Bundle icicle) {
+        prepare(activity);
+        base.callActivityOnCreate(activity, icicle);
+        watchFirstFrame(activity);
+    }
+
+    @Override
+    public void callActivityOnCreate(Activity activity, Bundle icicle, PersistableBundle persistentState) {
+        prepare(activity);
+        base.callActivityOnCreate(activity, icicle, persistentState);
+        watchFirstFrame(activity);
+    }
+
+    @Override
+    public void callActivityOnPostCreate(Activity activity, Bundle icicle) {
+        base.callActivityOnPostCreate(activity, icicle);
+    }
+
+    @Override
+    public void callActivityOnPostCreate(Activity activity, Bundle icicle, PersistableBundle persistentState) {
+        base.callActivityOnPostCreate(activity, icicle, persistentState);
+    }
+
+    @Override
+    public void callActivityOnRestoreInstanceState(Activity activity, Bundle savedInstanceState) {
+        base.callActivityOnRestoreInstanceState(activity, savedInstanceState);
+    }
+
+    @Override
+    public void callActivityOnRestoreInstanceState(Activity activity, Bundle savedInstanceState, PersistableBundle persistentState) {
+        base.callActivityOnRestoreInstanceState(activity, savedInstanceState, persistentState);
+    }
+
+    @Override
+    public void callActivityOnStart(Activity activity) {
+        base.callActivityOnStart(activity);
+    }
+
+    @Override
+    public void callActivityOnRestart(Activity activity) {
+        base.callActivityOnRestart(activity);
+    }
+
+    @Override
+    public void callActivityOnResume(Activity activity) {
+        base.callActivityOnResume(activity);
+    }
+
+    @Override
+    public void callActivityOnPause(Activity activity) {
+        base.callActivityOnPause(activity);
+    }
+
+    @Override
+    public void callActivityOnStop(Activity activity) {
+        base.callActivityOnStop(activity);
+    }
+
+    @Override
+    public void callActivityOnDestroy(Activity activity) {
+        base.callActivityOnDestroy(activity);
+    }
+
+    @Override
+    public void callActivityOnSaveInstanceState(Activity activity, Bundle outState) {
+        base.callActivityOnSaveInstanceState(activity, outState);
+    }
+
+    @Override
+    public void callActivityOnSaveInstanceState(Activity activity, Bundle outState, PersistableBundle outPersistentState) {
+        base.callActivityOnSaveInstanceState(activity, outState, outPersistentState);
+    }
+
+    @Override
+    public void callActivityOnNewIntent(Activity activity, Intent intent) {
+        base.callActivityOnNewIntent(activity, intent);
+    }
+
+    @Override
+    public void callActivityOnUserLeaving(Activity activity) {
+        base.callActivityOnUserLeaving(activity);
+    }
+
+    private void watchFirstFrame(Activity activity) {
+        if (activity.getClass().getName().contains("SplashActivity")) {
+            return;
+        }
+        activity.getWindow().getDecorView().getViewTreeObserver()
+                .addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+                    @Override
+                    public boolean onPreDraw() {
+                        ViewTreeObserver observer = activity.getWindow().getDecorView().getViewTreeObserver();
+                        if (observer.isAlive()) {
+                            observer.removeOnPreDrawListener(this);
+                        }
+                        Intent intent = new Intent(ChessyConfig.ACTION_FIRST_FRAME);
+                        intent.setPackage(chessyContext.getPackageName());
+                        chessyContext.sendBroadcast(intent);
+                        Cheessey.i("first frame reported for " + activity.getClass().getName());
+                        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                                ChessyProviders::startDeferred, 800L);
+                        return true;
+                    }
+                });
+    }
+
+    private void prepare(Activity activity) {
+        Resources resources = activity.getResources();
+        Cheessey.i("activity resources for " + activity.getClass().getName()
+                + " entries=" + (resources == null ? 0 : 1) + " identity=" + System.identityHashCode(resources));
+
+        ActivityInfo info = chessyPackage.getActivityInfo(activity.getClass().getName());
+        if (info == null || info.theme == 0) {
+            Cheessey.w("no chessy theme for " + activity.getClass().getName());
+            return;
+        }
+
+        try {
+            Resources.Theme theme = resources.newTheme();
+            theme.applyStyle(info.theme, true);
+            writeField(activity, "mTheme", theme);
+            writeField(activity, "mThemeResource", info.theme);
+            applyWindowBackground(activity, theme);
+            Cheessey.i("activity theme applied " + info.theme + " for " + activity.getClass().getName());
+        } catch (Throwable throwable) {
+            Cheessey.e("cannot apply chessy theme " + info.theme, throwable);
+        }
+    }
+
+    private static void applyWindowBackground(Activity activity, Resources.Theme theme) {
+        Window window = activity.getWindow();
+        if (window == null) {
+            return;
+        }
+        TypedValue value = new TypedValue();
+        if (!theme.resolveAttribute(android.R.attr.windowBackground, value, true)) {
+            return;
+        }
+        if (value.resourceId != 0) {
+            if ((value.resourceId >>> 24) != 0x7f) {
+                Cheessey.i("window background kept, framework res " + Integer.toHexString(value.resourceId));
+                return;
+            }
+            window.setBackgroundDrawableResource(value.resourceId);
+            Cheessey.i("window background res " + Integer.toHexString(value.resourceId));
+        } else if (value.type >= TypedValue.TYPE_FIRST_COLOR_INT && value.type <= TypedValue.TYPE_LAST_COLOR_INT) {
+            window.setBackgroundDrawable(new ColorDrawable(value.data));
+            Cheessey.i("window background color " + Integer.toHexString(value.data));
+        }
+    }
+
+    private static boolean writeField(Object target, String name, Object value) {
+        Class<?> current = target.getClass();
+        while (current != null) {
+            try {
+                Field field = current.getDeclaredField(name);
+                field.setAccessible(true);
+                field.set(target, value);
+                return true;
+            } catch (NoSuchFieldException ignored) {
+                current = current.getSuperclass();
+            } catch (Throwable throwable) {
+                Cheessey.e("cannot write " + name, throwable);
+                return false;
+            }
+        }
+        return false;
+    }
+}

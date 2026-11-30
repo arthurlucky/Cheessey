@@ -1,0 +1,37 @@
+# gradle
+.gradle/
+build/
+**/build/
+captures/
+
+# native
+.cxx/
+.externalNativeBuild/
+obj/
+
+# local configuration
+local.properties
+gradle/gradle-daemon-jvm.properties
+
+# ide
+.idea/
+*.iml
+*.hprof
+
+# os
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+logcat*.txt
+
+# artifacts
+*.apk
+*.aab
+*.xapk
+*.apks
+*.jks
+*.keystore
+!keystore/cheessey.jks
+*.zip
