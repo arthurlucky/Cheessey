@@ -15,4 +15,5 @@
     <color name="gray_text">#FFE6E6E6</color>
     <color name="gray_muted">#FF8C8C8C</color>
     <color name="gray_line">#FF3A3A3A</color>
+    <color name="link_blue">#FF64B5F6</color>
 </resources>

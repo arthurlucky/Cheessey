@@ -90,9 +90,8 @@
             android:paddingTop="6dp"
             android:paddingBottom="6dp"
             android:text="@string/source_repo"
-            android:textColor="@color/gray_text"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textColor="@color/link_blue"
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
