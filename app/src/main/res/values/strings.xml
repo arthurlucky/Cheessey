@@ -20,6 +20,12 @@
     <string name="app_data_clear_title">Clear app data?</string>
     <string name="app_data_clear_message">This deletes everything the app stored, including the game data.</string>
     <string name="app_data_cleared">App data cleared</string>
+    <string name="source">Source</string>
+    <string name="source_about">A Chess.com (Android) loader and injector with a cheat menu and Stockfish 12 embedded, for now. Enjoy. Btw, it is open source, so you little nerd can help me with this low level code project.</string>
+    <string name="source_repo">github.com/xzyyysh/Cheessey</string>
+    <string name="source_repo_url">https://github.com/xzyyysh/Cheessey</string>
+    <string name="source_owner">Owner: xzyyysh (alias: f3l1x).</string>
+    <string name="source_repo_missing">No app to open the link</string>
     <string name="settings_hint">"Nothing else to see ig :/"</string>
     <string name="settings_ascii">"   /\\_/\\\n  ( o.o )\n   > ^ &lt;"</string>
 </resources>

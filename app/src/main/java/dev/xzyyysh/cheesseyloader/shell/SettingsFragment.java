@@ -1,5 +1,8 @@
 package dev.xzyyysh.cheesseyloader.shell;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -43,6 +46,7 @@ public class SettingsFragment extends Fragment {
         sizeText = view.findViewById(R.id.app_data_size);
         clearButton = view.findViewById(R.id.app_data_clear);
         clearButton.setOnClickListener(clicked -> confirmClear());
+        view.findViewById(R.id.source_repo).setOnClickListener(clicked -> openRepository());
         refresh();
     }
 
@@ -74,6 +78,15 @@ public class SettingsFragment extends Fragment {
                 }
             });
         });
+    }
+
+    private void openRepository() {
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.source_repo_url)));
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException missing) {
+            Toast.makeText(requireContext(), R.string.source_repo_missing, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void confirmClear() {
