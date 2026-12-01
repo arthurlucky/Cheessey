@@ -3,14 +3,13 @@
     <string name="loader_title">Cheessey Loader</string>
     <string name="launch">Launch</string>
     <string name="checking">Checking...</string>
-    <string name="unsupported_version">Install Chess 4.10.29-googleplay (280131)</string>
+    <string name="unsupported_version">Installed: %1$s (%2$d)\nRequired: %3$s (%4$d)\n\nThis version of Chess is not compatible with Cheessey.</string>
     <string name="unsupported_version_title">Unsupported version</string>
-    <string name="unsupported_version_message">Installed: %1$s (%2$d)\nRequired: %3$s (%4$d)\n\nThis version of Chess is not compatible with Cheessey.</string>
     <string name="unsupported_device_title">Unsupported device</string>
     <string name="unsupported_abi_title">Unsupported build</string>
     <string name="not_installed_title">Chess not installed</string>
-    <string name="unsupported_abi">Chess must be the arm64-v8a build</string>
-    <string name="unsupported_device">Device must be arm64-v8a</string>
+    <string name="unsupported_abi">Chess must be the %1$s build</string>
+    <string name="unsupported_device">Device must be %1$s</string>
     <string name="not_installed">Chess is not installed</string>
     <string name="tab_main">Main</string>
     <string name="tab_settings">Settings</string>

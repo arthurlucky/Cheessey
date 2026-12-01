@@ -201,17 +201,11 @@ public class MainFragment extends Fragment {
         if (!isAdded()) {
             return;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
+        new AlertDialog.Builder(requireContext())
                 .setTitle(title(status))
-                .setPositiveButton(android.R.string.ok, null);
-        if (status == ChessySupport.Status.VERSION) {
-            builder.setMessage(getString(R.string.unsupported_version_message,
-                    chessy.getVersionName(), chessy.getVersionCode(),
-                    ChessyConfig.SUPPORTED_VERSION_NAME, ChessyConfig.SUPPORTED_VERSION_CODE));
-        } else {
-            builder.setMessage(message(status));
-        }
-        builder.show();
+                .setMessage(message(status, chessy))
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private int title(ChessySupport.Status status) {
@@ -227,16 +221,18 @@ public class MainFragment extends Fragment {
         }
     }
 
-    private int message(ChessySupport.Status status) {
+    private CharSequence message(ChessySupport.Status status, ChessyPackage chessy) {
         switch (status) {
             case DEVICE_ABI:
-                return R.string.unsupported_device;
+                return getString(R.string.unsupported_device, ChessyConfig.REQUIRED_ABI);
             case GUEST_ABI:
-                return R.string.unsupported_abi;
+                return getString(R.string.unsupported_abi, ChessyConfig.REQUIRED_ABI);
             case VERSION:
-                return R.string.unsupported_version;
+                return getString(R.string.unsupported_version,
+                        chessy.getVersionName(), chessy.getVersionCode(),
+                        ChessyConfig.SUPPORTED_VERSION_NAME, ChessyConfig.SUPPORTED_VERSION_CODE);
             default:
-                return R.string.not_installed;
+                return getString(R.string.not_installed);
         }
     }
 
