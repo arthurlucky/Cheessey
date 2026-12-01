@@ -8,6 +8,7 @@ import android.os.Bundle;
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.loader.ChessyPackage;
 import dev.xzyyysh.chessengine.loader.ChessySource;
+import dev.xzyyysh.chessengine.runtime.ChessyApplication;
 import dev.xzyyysh.chessengine.runtime.ChessyContext;
 import dev.xzyyysh.chessengine.runtime.ChessyInstrumentation;
 import java.lang.reflect.Field;
@@ -41,6 +42,10 @@ public final class ChessyActivityThread {
                 writeResourcePaths(loadedApk, source);
             }
             write(bindData, "appInfo", chessyInfo);
+
+            if (loadedApk != null) {
+                ChessyApplication.rebase(application, activityThread, loadedApk);
+            }
 
             Object instrumentation = read(activityThread, "mInstrumentation");
             if (instrumentation instanceof Instrumentation) {

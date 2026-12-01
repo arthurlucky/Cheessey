@@ -38,6 +38,48 @@ public final class ChessyApplication {
         method.invoke(application, context);
     }
 
+    public static boolean rebase(Application application, Object activityThread, Object loadedApk) {
+        if (application == null || activityThread == null || loadedApk == null) {
+            return false;
+        }
+        Object context = appContext(activityThread, loadedApk);
+        if (context == null) {
+            Cheessey.e("chessy application keeps wrapper context");
+            return false;
+        }
+        try {
+            attachBaseContext(application, (Context) context);
+            Cheessey.i("chessy application rebased on " + context.getClass().getName());
+            return true;
+        } catch (Throwable throwable) {
+            Cheessey.e("cannot rebase chessy application", throwable);
+            return false;
+        }
+    }
+
+    private static Object appContext(Object activityThread, Object loadedApk) {
+        try {
+            Class<?> type = Class.forName("android.app.ContextImpl");
+            for (Method method : type.getDeclaredMethods()) {
+                if (!"createAppContext".equals(method.getName())) {
+                    continue;
+                }
+                Class<?>[] parameters = method.getParameterTypes();
+                if (parameters.length != 2
+                        || !parameters[0].isInstance(activityThread)
+                        || !parameters[1].isInstance(loadedApk)) {
+                    continue;
+                }
+                method.setAccessible(true);
+                return method.invoke(null, activityThread, loadedApk);
+            }
+            Cheessey.e("ContextImpl.createAppContext(thread, loadedApk) missing");
+        } catch (Throwable throwable) {
+            Cheessey.e("cannot create chessy app context", throwable);
+        }
+        return null;
+    }
+
     public boolean onCreate() {
         try {
             application.onCreate();
