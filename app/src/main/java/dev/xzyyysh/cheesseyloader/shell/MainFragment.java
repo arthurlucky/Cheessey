@@ -17,10 +17,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
@@ -185,7 +185,7 @@ public class MainFragment extends Fragment {
         ChessySupport.Status status = ChessySupport.evaluate(source, chessy);
         if (status != ChessySupport.Status.READY) {
             Cheessey.e(TAG + " " + ChessySupport.describe(status, source, chessy));
-            Toast.makeText(requireContext(), message(status), Toast.LENGTH_LONG).show();
+            showStatus(status, chessy);
             return;
         }
 
@@ -195,6 +195,36 @@ public class MainFragment extends Fragment {
                 + " launcher=" + chessy.getLauncherActivity()
                 + " splits=" + chessy.getSplits());
         launchChessy();
+    }
+
+    private void showStatus(ChessySupport.Status status, ChessyPackage chessy) {
+        if (!isAdded()) {
+            return;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
+                .setTitle(title(status))
+                .setPositiveButton(android.R.string.ok, null);
+        if (status == ChessySupport.Status.VERSION) {
+            builder.setMessage(getString(R.string.unsupported_version_message,
+                    chessy.getVersionName(), chessy.getVersionCode(),
+                    ChessyConfig.SUPPORTED_VERSION_NAME, ChessyConfig.SUPPORTED_VERSION_CODE));
+        } else {
+            builder.setMessage(message(status));
+        }
+        builder.show();
+    }
+
+    private int title(ChessySupport.Status status) {
+        switch (status) {
+            case DEVICE_ABI:
+                return R.string.unsupported_device_title;
+            case GUEST_ABI:
+                return R.string.unsupported_abi_title;
+            case VERSION:
+                return R.string.unsupported_version_title;
+            default:
+                return R.string.not_installed_title;
+        }
     }
 
     private int message(ChessySupport.Status status) {
