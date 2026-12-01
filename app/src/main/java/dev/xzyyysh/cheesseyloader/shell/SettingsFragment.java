@@ -18,6 +18,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
+import dev.xzyyysh.cheesseyloader.BuildConfig;
 import dev.xzyyysh.cheesseyloader.R;
 
 import java.util.Locale;
@@ -47,6 +48,10 @@ public class SettingsFragment extends Fragment {
         clearButton = view.findViewById(R.id.app_data_clear);
         clearButton.setOnClickListener(clicked -> confirmClear());
         view.findViewById(R.id.source_repo).setOnClickListener(clicked -> openRepository());
+        TextView sourceVersion = view.findViewById(R.id.source_version);
+        // fnow hardcoded cuz yes, will add an update checker later
+        sourceVersion.setText(getString(R.string.source_version,
+                BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
         refresh();
     }
 
