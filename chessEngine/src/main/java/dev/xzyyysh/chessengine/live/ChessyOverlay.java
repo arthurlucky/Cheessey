@@ -16,12 +16,12 @@ import android.widget.FrameLayout;
 import java.lang.reflect.Method;
 
 import dev.xzyyysh.chessengine.CheesseyInit;
+import dev.xzyyysh.chessengine.ChessySettings;
 
 public final class ChessyOverlay {
 
     private static final String BOARD_VIEW = "com.chess.chessboard.view.ChessBoardView";
     private static final String TAG = "cheessy-overlay";
-    private static final int ARROW_COLOR = 0xD981B64C;
     private static final int BADGE_COLOR = 0xE6141618;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
@@ -127,7 +127,7 @@ public final class ChessyOverlay {
             setFocusable(false);
             setWillNotDraw(false);
             arrow.setStyle(Paint.Style.FILL);
-            arrow.setColor(ARROW_COLOR);
+            arrow.setColor(ChessySettings.active().arrowColor());
             badge.setColor(BADGE_COLOR);
             text.setColor(Color.WHITE);
             text.setTextAlign(Paint.Align.CENTER);
@@ -165,23 +165,25 @@ public final class ChessyOverlay {
             }
             float cell = size / 8f;
             boolean flip = flipped(board);
+            ChessySettings settings = ChessySettings.active();
+            arrow.setColor(settings.arrowColor());
             int fromColumn = column(uci.charAt(0), flip);
             int fromRow = row(uci.charAt(1), flip);
             int toColumn = column(uci.charAt(2), flip);
             int toRow = row(uci.charAt(3), flip);
             int checkpoint = canvas.save();
             canvas.clipRect(left, top, left + size, top + size);
-            drawArrow(canvas, left, top, cell, fromColumn, fromRow, toColumn, toRow);
+            drawArrow(canvas, left, top, cell, settings.arrowFactor(), fromColumn, fromRow, toColumn, toRow);
             drawBadge(canvas, left, top, cell);
             canvas.restoreToCount(checkpoint);
         }
 
-        private void drawArrow(Canvas canvas, float left, float top, float cell,
+        private void drawArrow(Canvas canvas, float left, float top, float cell, float factor,
                                int fromColumn, int fromRow, int toColumn, int toRow) {
             float headLength = cell / 2.75f;
             float center = cell / 2.0f;
-            float headWidth = cell / 4.0f;
-            float shaft = (cell / 8.0f) * 0.85f;
+            float headWidth = (cell / 4.0f) * factor;
+            float shaft = (cell / 8.0f) * 0.85f * factor;
             int column = fromColumn;
             int row = fromRow;
             if (knight(fromColumn, fromRow, toColumn, toRow)) {

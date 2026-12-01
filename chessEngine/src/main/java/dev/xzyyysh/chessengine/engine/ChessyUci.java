@@ -9,16 +9,17 @@ import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
 import dev.xzyyysh.chessengine.CheesseyInit;
+import dev.xzyyysh.chessengine.ChessySettings;
 
 public final class ChessyUci {
 
     private static final String BINARY = "libstockfish.so";
-    private static final String THREADS = "2";
-    private static final String HASH = "64";
     private static final int START_TIMEOUT_MS = 15_000;
     private static final int HANDSHAKE_TIMEOUT_MS = 20_000;
     private static final int SEARCH_TIMEOUT_MS = 30_000;
@@ -31,6 +32,10 @@ public final class ChessyUci {
     private static Writer input;
     private static volatile String path;
     private static volatile boolean closing;
+    private static int appliedThreads;
+    private static int appliedHash;
+    private static int appliedMultiPv;
+    private static int appliedSkill = -1;
 
     private ChessyUci() {
     }
@@ -47,6 +52,10 @@ public final class ChessyUci {
             process = null;
             input = null;
             closing = false;
+            appliedThreads = 0;
+            appliedHash = 0;
+            appliedMultiPv = 0;
+            appliedSkill = -1;
             LINES.clear();
             File binary = binary(context);
             if (binary == null) {
@@ -74,17 +83,36 @@ public final class ChessyUci {
                 stop();
                 return false;
             }
-            send("setoption name Threads value " + THREADS);
-            send("setoption name Hash value " + HASH);
-            send("setoption name MultiPV value 1");
-            send("isready");
-            if (await(START_TIMEOUT_MS, "readyok") == null) {
+            apply(ChessySettings.active());
+            send("isready");            if (await(START_TIMEOUT_MS, "readyok") == null) {
                 CheesseyInit.e("uci ready failed");
                 stop();
                 return false;
             }
-            CheesseyInit.i("uci ready threads=" + THREADS + " hash=" + HASH);
+            CheesseyInit.i("uci ready threads=" + appliedThreads + " hash=" + appliedHash
+                    + " multipv=" + appliedMultiPv + " skill=" + appliedSkill);
             return true;
+        }
+    }
+
+    private static void apply(ChessySettings settings) {
+        if (settings.threads() != appliedThreads) {
+            send("setoption name Threads value " + settings.threads());
+            appliedThreads = settings.threads();
+        }
+        if (settings.hash() != appliedHash) {
+            send("setoption name Hash value " + settings.hash());
+            appliedHash = settings.hash();
+        }
+        int multiPv = settings.humanize() ? ChessyHuman.LINES : 1;
+        if (multiPv != appliedMultiPv) {
+            send("setoption name MultiPV value " + multiPv);
+            appliedMultiPv = multiPv;
+        }
+        int skill = settings.humanize() ? ChessyHuman.preset(settings.preset()).skill : ChessyHuman.MAX_SKILL;
+        if (skill != appliedSkill) {
+            send("setoption name Skill Level value " + skill);
+            appliedSkill = skill;
         }
     }
 
@@ -123,13 +151,18 @@ public final class ChessyUci {
             if (!start(context)) {
                 return ChessyEngine.Analysis.failed("engine not ready");
             }
+            ChessySettings settings = ChessySettings.active();
+            apply(settings);
+            ChessyHuman.Preset preset = ChessyHuman.preset(settings.preset());
+            int target = settings.humanize() ? ChessyHuman.depth(depth, preset) : depth;
             send("position fen " + full);
-            send("go depth " + depth);
+            send(go(settings, target));
             String best = null;
             String pv = "";
             int cp = 0;
             int mate = 0;
             int reached = 0;
+            Map<Integer, ChessyCandidate> candidates = new LinkedHashMap<>();
             long deadline = System.currentTimeMillis() + SEARCH_TIMEOUT_MS;
             while (System.currentTimeMillis() < deadline) {
                 String line = await(deadline - System.currentTimeMillis(), null);
@@ -143,6 +176,7 @@ public final class ChessyUci {
                         mate = current.mate;
                         reached = current.depth;
                         pv = current.pv;
+                        candidates.put(current.multipv, current.candidate());
                     }
                 } else if (line.startsWith("bestmove")) {
                     String[] parts = line.trim().split("\\s+");
@@ -163,19 +197,44 @@ public final class ChessyUci {
                 CheesseyInit.e("uci search empty fen=" + full);
                 return ChessyEngine.Analysis.failed("no bestmove");
             }
+            ChessyCandidate human = settings.humanize() ? ChessyHuman.choose(preset, candidates) : null;
+            ChessyCandidate pick = human != null ? human : candidates.get(1);
+            if (pick != null && pick.move != null) {
+                CheesseyInit.i("uci best=" + pick.describe() + (human == null ? "" : " human preset=" + preset.name)
+                        + " target=" + target + " pv=" + pick.pv);
+                return ChessyEngine.Analysis.value(pick.move, pick.pv, pick.cp, pick.mate, pick.depth);
+            }
             CheesseyInit.i("uci best=" + best + " cp=" + cp + " mate=" + mate + " depth=" + reached
                     + " pv=" + pv);
             return ChessyEngine.Analysis.value(best, pv, cp, mate, reached);
         }
     }
 
+    private static String go(ChessySettings settings, int target) {
+        StringBuilder command = new StringBuilder("go depth ").append(target);
+        if (settings.humanize()) {
+            int budget = ChessyHuman.time(settings);
+            if (budget > 0) {
+                command.append(" movetime ").append(budget);
+            }
+        }
+        return command.toString();
+    }
+
     private static final class Parsed {
 
         private boolean valid;
+        private int multipv = 1;
         private int depth;
         private int cp;
         private int mate;
         private String pv = "";
+
+        private ChessyCandidate candidate() {
+            int space = pv.indexOf(' ');
+            String move = pv.isEmpty() ? null : (space < 0 ? pv : pv.substring(0, space));
+            return new ChessyCandidate(multipv, move, pv, cp, mate, depth);
+        }
 
         private static Parsed parse(String line) {
             Parsed result = new Parsed();
@@ -183,7 +242,9 @@ public final class ChessyUci {
             int index = 0;
             while (index < tokens.length) {
                 String token = tokens[index];
-                if ("depth".equals(token) && index + 1 < tokens.length) {
+                if ("multipv".equals(token) && index + 1 < tokens.length) {
+                    result.multipv = Math.max(1, number(tokens[index + 1]));
+                } else if ("depth".equals(token) && index + 1 < tokens.length) {
                     result.depth = number(tokens[index + 1]);
                 } else if ("score".equals(token) && index + 2 < tokens.length) {
                     String kind = tokens[index + 1];

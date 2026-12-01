@@ -6,6 +6,7 @@ import android.os.Looper;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.IdentityHashMap;
@@ -15,6 +16,7 @@ import java.util.Map;
 
 import dev.xzyyysh.chessengine.CheesseyInit;
 import dev.xzyyysh.chessengine.ChessyConfig;
+import dev.xzyyysh.chessengine.ChessySettings;
 import dev.xzyyysh.chessengine.engine.ChessyEngine;
 import dev.xzyyysh.chessengine.engine.ChessyUci;
 import dev.xzyyysh.chessengine.runtime.ChessyFlags;
@@ -36,13 +38,13 @@ public final class ChessyLive {
     private static final int MAX_DEPTH = 3;
     private static final long SETTLE_MS = 1500L;
     private static final long POLL_MS = 350L;
-    private static final int DEPTH = 18;
     private static final int LINES = 1;
     private static final String BOARD_PATH = "ChessBoardView";
 
     private static volatile boolean running;
     private static volatile Activity target;
     private static volatile Method positionFen;
+    private static volatile Method[] positionFenMethods;
     private static final Map<String, String> lastFens = new LinkedHashMap<>();
     private static String lastMoves;
     private static long lastTick;
@@ -140,6 +142,10 @@ public final class ChessyLive {
             lastInventory = null;
         }
         target = activity;
+        CheesseyPaths current = paths;
+        if (current != null) {
+            CheesseyInit.i("live settings " + ChessySettings.load(current.getRoot()).describe());
+        }
         if (running) {
             return;
         }
@@ -197,14 +203,19 @@ public final class ChessyLive {
             }
             long began = System.currentTimeMillis();
             android.content.Context app = application();
-            ChessyEngine.Analysis analysis = ChessyUci.analyze(app, fen, DEPTH);
+            ChessySettings settings = ChessySettings.active();
+            ChessyEngine.Analysis analysis = ChessyUci.analyze(app, fen, settings.depth());
             if (!analysis.ok && !ChessyUci.available(app)) {
-                analysis = ChessyEngine.analyze(current, fen, DEPTH, LINES);
+                analysis = ChessyEngine.analyze(current, fen, settings.depth(), LINES);
             }
             long elapsed = System.currentTimeMillis() - began;
             CheesseyInit.i("live best=" + analysis.describe() + " ms=" + elapsed + " fen=" + fen);
             if (analysis.ok) {
-                ChessyOverlay.update(target, analysis.move, analysis.cp, turnOf(fen));
+                if (settings.overlay()) {
+                    ChessyOverlay.update(target, analysis.move, analysis.cp, turnOf(fen));
+                } else {
+                    ChessyOverlay.clear(target);
+                }
             } else if (ChessyUci.GAME_OVER.equals(analysis.error)) {
                 ChessyOverlay.clear(target);
             }
@@ -507,27 +518,83 @@ public final class ChessyLive {
     }
 
     private static String fen(Object position) {
+        Method cached = positionFen;
+        if (cached != null) {
+            String value = apply(cached, position);
+            if (looksFen(value)) {
+                return value;
+            }
+            positionFen = null;
+        }
+        Method[] methods = positionFenMethods;
+        if (methods == null) {
+            methods = fenMethods(position);
+            positionFenMethods = methods;
+        }
+        for (Method candidate : methods) {
+            String value = apply(candidate, position);
+            if (looksFen(value)) {
+                positionFen = candidate;
+                return value;
+            }
+        }
+        return null;
+    }
+
+    private static Method[] fenMethods(Object position) {
+        List<Method> found = new ArrayList<>();
         try {
-            Method method = positionFen;
-            if (method == null) {
-                Class<?> holder = position.getClass().getClassLoader().loadClass(POSITION_EXT);
-                for (Method candidate : holder.getDeclaredMethods()) {
-                    if (candidate.getReturnType() == String.class && candidate.getParameterCount() == 1) {
-                        candidate.setAccessible(true);
-                        method = candidate;
-                        break;
-                    }
+            ClassLoader loader = position.getClass().getClassLoader();
+            for (Method candidate : loader.loadClass(POSITION_EXT).getDeclaredMethods()) {
+                if (!Modifier.isStatic(candidate.getModifiers())
+                        || candidate.getReturnType() != String.class
+                        || candidate.getParameterCount() != 1
+                        || !candidate.getParameterTypes()[0].isInstance(position)) {
+                    continue;
                 }
-                positionFen = method;
+                candidate.setAccessible(true);
+                found.add(candidate);
             }
-            if (method == null) {
-                return null;
-            }
+        } catch (Throwable throwable) {
+            return new Method[0];
+        }
+        found.sort((left, right) -> left.getName().compareTo(right.getName()));
+        return found.toArray(new Method[0]);
+    }
+
+    private static String apply(Method method, Object position) {
+        try {
             Object value = method.invoke(null, position);
             return value instanceof String ? (String) value : null;
         } catch (Throwable throwable) {
             return null;
         }
+    }
+
+    private static boolean looksFen(String value) {
+        if (value == null) {
+            return false;
+        }
+        String[] parts = value.trim().split("\\s+");
+        if (parts.length < 2) {
+            return false;
+        }
+        String[] rows = parts[0].split("/");
+        if (rows.length != 8) {
+            return false;
+        }
+        for (String row : rows) {
+            if (row.isEmpty()) {
+                return false;
+            }
+            for (int index = 0; index < row.length(); index++) {
+                char square = row.charAt(index);
+                if (!Character.isDigit(square) && "pnbrqkPNBRQK".indexOf(square) < 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static String moves(Object game) {
