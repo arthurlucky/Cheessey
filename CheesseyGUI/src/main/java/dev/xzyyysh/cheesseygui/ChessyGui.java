@@ -49,8 +49,8 @@ public final class ChessyGui {
     private static final String PREFS = "chessy_gui";
     private static final String KEY_BUTTON_X = "button_x";
     private static final String KEY_BUTTON_Y = "button_y";
-    private static final String KEY_MENU_X = "menu_x";
-    private static final String KEY_MENU_Y = "menu_y";
+    private static final String KEY_MENU_DX = "menu_dx";
+    private static final String KEY_MENU_DY = "menu_dy";
     private static final int BUTTON_DP = 52;
     private static final int MIN_MENU_DP = 260;
     private static final int MAX_MENU_DP = 380;
@@ -217,15 +217,15 @@ public final class ChessyGui {
         if (overlay == null || menu == null || button == null) {
             return;
         }
-        int[] location = new int[2];
-        button.getLocationInWindow(location);
         int width = menu.getLayoutParams().width;
         int height = menu.getLayoutParams().height;
-        int[] screen = screen(button.getContext());
-        int left = clamp(location[0] + button.getWidth() / 2 - width / 2,
-                dp(button.getContext(), MARGIN_DP), screen[0] - width - dp(button.getContext(), MARGIN_DP));
-        int top = clamp(location[1] + button.getHeight() / 2 - height / 2,
-                dp(button.getContext(), MARGIN_DP), screen[1] - height - dp(button.getContext(), MARGIN_DP));
+        FrameLayout.LayoutParams bp = (FrameLayout.LayoutParams) button.getLayoutParams();
+        int[] area = area(button.getContext());
+        int margin = dp(button.getContext(), MARGIN_DP);
+        int dx = pref(button.getContext()).getInt(KEY_MENU_DX, (bp.width - width) / 2);
+        int dy = pref(button.getContext()).getInt(KEY_MENU_DY, (bp.height - height) / 2);
+        int left = clamp(bp.leftMargin + dx, margin, Math.max(margin, area[0] - width - margin));
+        int top = clamp(bp.topMargin + dy, margin, Math.max(margin, area[1] - height - margin));
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) menu.getLayoutParams();
         params.leftMargin = left;
         params.topMargin = top;
@@ -234,7 +234,8 @@ public final class ChessyGui {
         menu.setVisibility(View.VISIBLE);
         menu.bringToFront();
         open = true;
-        Cheessey.i("gui open " + left + "," + top + " size=" + width);
+        Cheessey.i("gui open button=" + bp.leftMargin + "," + bp.topMargin
+                + " panel=" + left + "," + top + " size=" + width);
         sync(host(button.getContext()), menu);
         MAIN.removeCallbacks(status);
         MAIN.post(status);
@@ -351,13 +352,14 @@ public final class ChessyGui {
     }
 
     private static void saveMenu() {
-        if (menu == null) {
+        if (menu == null || button == null) {
             return;
         }
-        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) menu.getLayoutParams();
+        FrameLayout.LayoutParams mp = (FrameLayout.LayoutParams) menu.getLayoutParams();
+        FrameLayout.LayoutParams bp = (FrameLayout.LayoutParams) button.getLayoutParams();
         pref(menu.getContext()).edit()
-                .putInt(KEY_MENU_X, params.leftMargin)
-                .putInt(KEY_MENU_Y, params.topMargin)
+                .putInt(KEY_MENU_DX, mp.leftMargin - bp.leftMargin)
+                .putInt(KEY_MENU_DY, mp.topMargin - bp.topMargin)
                 .apply();
     }
 
@@ -434,6 +436,13 @@ public final class ChessyGui {
         } catch (Throwable throwable) {
             return false;
         }
+    }
+
+    private static int[] area(Context context) {
+        if (overlay != null && overlay.getWidth() > 0 && overlay.getHeight() > 0) {
+            return new int[]{overlay.getWidth(), overlay.getHeight()};
+        }
+        return screen(context);
     }
 
     private static int[] screen(Context context) {

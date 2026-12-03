@@ -3,5 +3,6 @@
     <style name="ChessyGuiTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:colorAccent">@color/chessy_gui_accent</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
     </style>
 </resources>

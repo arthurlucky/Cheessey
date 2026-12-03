@@ -5,8 +5,8 @@
     android:layout_height="52dp"
     android:background="@drawable/chessy_gui_button_bg"
     android:gravity="center"
-    android:fontFamily="sans-serif-medium"
+    android:fontFamily="@font/chessy_walter"
     android:text="C"
     android:textColor="@color/chessy_gui_accent"
-    android:textSize="20sp"
+    android:textSize="22sp"
     android:textStyle="bold" />
