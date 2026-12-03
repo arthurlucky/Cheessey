@@ -60,6 +60,7 @@ public final class ChessyLive {
     private static volatile int lastMate;
     private static volatile int lastDepth;
     private static volatile boolean analyzing;
+    private static volatile boolean disabledStopped;
 
     private ChessyLive() {
     }
@@ -201,6 +202,7 @@ public final class ChessyLive {
         if (target == activity) {
             CheesseyInit.i("live detach " + activity.getClass().getName());
             gui(activity, false);
+            disabledStopped = false;
             ChessyOverlay.hide(activity);
             Thread release = new Thread(ChessyUci::stop, "chessy-uci-stop");
             release.setDaemon(true);
@@ -333,9 +335,15 @@ public final class ChessyLive {
             ChessySettings settings = ChessySettings.active();
             if (!settings.enabled()) {
                 analyzing = false;
+                if (!disabledStopped) {
+                    disabledStopped = true;
+                    CheesseyInit.i("live engine stopped: disabled");
+                    ChessyUci.stop();
+                }
                 ChessyOverlay.clear(target);
                 continue;
             }
+            disabledStopped = false;
             analyzing = true;
             lastFen = fen;
             lastError = null;
