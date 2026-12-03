@@ -125,6 +125,11 @@ public final class ChessyGui {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         root.setClipChildren(false);
         root.setClipToPadding(false);
+        root.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                MAIN.post(ChessyGui::ensureVisible);
+            }
+        });
 
         View pill = inflater.inflate(R.layout.chessy_gui_button, root, false);
         View panel = inflater.inflate(R.layout.chessy_gui_menu, root, false);
@@ -406,6 +411,48 @@ public final class ChessyGui {
         boolean available = !autoRun;
         analyze.setEnabled(available);
         analyze.setAlpha(available ? 1f : 0.4f);
+        analyze.setBackgroundResource(available
+                ? R.drawable.chessy_gui_green_bg : R.drawable.chessy_gui_secondary_bg);
+        analyze.setTextColor(available ? 0xFF101010 : 0xFF8C8C8C);
+    }
+
+    private static void ensureVisible() {
+        if (overlay == null) {
+            return;
+        }
+        int width = overlay.getWidth();
+        int height = overlay.getHeight();
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        if (button != null && button.getVisibility() == View.VISIBLE) {
+            FrameLayout.LayoutParams bp = (FrameLayout.LayoutParams) button.getLayoutParams();
+            int maxX = Math.max(0, width - bp.width);
+            int maxY = Math.max(0, height - bp.height);
+            int x = clamp(bp.leftMargin, 0, maxX);
+            int y = clamp(bp.topMargin, 0, maxY);
+            if (x != bp.leftMargin || y != bp.topMargin) {
+                bp.leftMargin = x;
+                bp.topMargin = y;
+                button.setLayoutParams(bp);
+                saveButton();
+                Cheessey.i("gui clamped button " + x + "," + y);
+            }
+        }
+        if (open && menu != null) {
+            FrameLayout.LayoutParams mp = (FrameLayout.LayoutParams) menu.getLayoutParams();
+            int maxX = Math.max(0, width - mp.width);
+            int maxY = Math.max(0, height - mp.height);
+            int x = clamp(mp.leftMargin, 0, maxX);
+            int y = clamp(mp.topMargin, 0, maxY);
+            if (x != mp.leftMargin || y != mp.topMargin) {
+                mp.leftMargin = x;
+                mp.topMargin = y;
+                menu.setLayoutParams(mp);
+                saveMenu();
+                Cheessey.i("gui clamped panel " + x + "," + y);
+            }
+        }
     }
 
     private static String guestVersion(Context host) {
