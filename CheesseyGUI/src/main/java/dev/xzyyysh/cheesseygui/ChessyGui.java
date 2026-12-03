@@ -150,7 +150,7 @@ public final class ChessyGui {
         title.setOnTouchListener(new Drag(panel, null, ChessyGui::saveMenu));
 
         TextView footer = panel.findViewById(R.id.chessy_gui_footer);
-        footer.setText("Best chess cheat menu for android! - " + guestVersion(host));
+        footer.setText("Best free Open Source chess cheat menu for android! - " + guestVersion(host));
 
         Switch enable = panel.findViewById(R.id.chessy_gui_enable);
         CheckBox auto = panel.findViewById(R.id.chessy_gui_auto);
@@ -166,6 +166,7 @@ public final class ChessyGui {
         auto.setOnCheckedChangeListener((view, checked) -> {
             ChessySettings settings = ChessySettings.active();
             save(host, settings.enabled(), checked, settings.depth());
+            updateAnalyze(analyze, checked);
         });
         analyze.setOnClickListener(clicked -> ChessyLive.analyzeNow());
         close.setOnClickListener(clicked -> close(host));
@@ -260,10 +261,12 @@ public final class ChessyGui {
         ChessySettings settings = ChessySettings.active();
         Switch enable = panel.findViewById(R.id.chessy_gui_enable);
         CheckBox auto = panel.findViewById(R.id.chessy_gui_auto);
+        Button analyze = panel.findViewById(R.id.chessy_gui_analyze);
         SeekBar depth = panel.findViewById(R.id.chessy_gui_depth);
         TextView depthValue = panel.findViewById(R.id.chessy_gui_depth_value);
         enable.setChecked(settings.enabled());
         auto.setChecked(settings.autoRun());
+        updateAnalyze(analyze, settings.autoRun());
         depth.setProgress(settings.depth() - ChessySettings.MIN_DEPTH);
         depthValue.setText(Integer.toString(settings.depth()));
         refresh();
@@ -396,6 +399,15 @@ public final class ChessyGui {
         return writer.toString();
     }
 
+    private static void updateAnalyze(Button analyze, boolean autoRun) {
+        if (analyze == null) {
+            return;
+        }
+        boolean available = !autoRun;
+        analyze.setEnabled(available);
+        analyze.setAlpha(available ? 1f : 0.4f);
+    }
+
     private static String guestVersion(Context host) {
         try {
             PackageInfo info = host.getPackageManager().getPackageInfo(ChessyConfig.PACKAGE_NAME, 0);
@@ -408,9 +420,9 @@ public final class ChessyGui {
     private static String version(Context host) {
         try {
             PackageInfo info = host.getPackageManager().getPackageInfo(HOST_PACKAGE, 0);
-            return "Cheessey " + info.versionName + " (" + info.versionCode + ").";
+            return "Cheessey " + info.versionName + " (" + info.versionCode + ")";
         } catch (Throwable throwable) {
-            return "Cheessey.";
+            return "Cheessey";
         }
     }
 

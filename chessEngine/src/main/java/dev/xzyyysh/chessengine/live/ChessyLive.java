@@ -65,6 +65,10 @@ public final class ChessyLive {
     }
 
     public static void analyzeNow() {
+        if (ChessySettings.active().autoRun()) {
+            CheesseyInit.i("live analyze ignored: auto analyze enabled");
+            return;
+        }
         String fen = lastFen;
         if (fen == null) {
             Snapshot snapshot = target == null ? null : scan(target);
