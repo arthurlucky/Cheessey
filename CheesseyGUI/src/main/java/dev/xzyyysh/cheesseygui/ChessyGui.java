@@ -2,7 +2,10 @@ package dev.xzyyysh.cheesseygui;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ContextWrapper;
+import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.res.Resources;
@@ -23,8 +26,13 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 
 import androidx.annotation.Keep;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.view.ContextThemeWrapper;
 
+import android.widget.Toast;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.lang.ref.WeakReference;
 
 import dev.xzyyysh.chessengine.ChessySettings;
@@ -52,6 +60,7 @@ public final class ChessyGui {
     private static View button;
     private static View menu;
     private static boolean open;
+    private static boolean announced;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private static final Runnable status = new Runnable() {
@@ -66,6 +75,20 @@ public final class ChessyGui {
     };
 
     private ChessyGui() {
+    }
+
+    public static void attachHome(Activity activity) {
+        try {
+            boolean ok = attach(activity);
+            if (ok && !announced) {
+                announced = true;
+                Toast.makeText(activity, "Cheessey succesfully loaded.", Toast.LENGTH_LONG).show();
+            } else if (!ok) {
+                failure(activity, "Cheessey failed to load", "No host context for ClickGUI.");
+            }
+        } catch (Throwable throwable) {
+            failure(activity, "Cheessey failed to load", stack(throwable));
+        }
     }
 
     public static boolean attach(Activity activity) {
@@ -176,6 +199,7 @@ public final class ChessyGui {
         button = null;
         menu = null;
         attached = null;
+        announced = false;
     }
 
     private static void open() {
@@ -326,6 +350,34 @@ public final class ChessyGui {
 
     private static SharedPreferences pref(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static void failure(Activity activity, String title, String message) {
+        Context context = activity;
+        try {
+            new AlertDialog.Builder(context)
+                    .setTitle(title)
+                    .setMessage(message)
+                    .setPositiveButton("OK", (dialog, which) -> dialog.dismiss())
+                    .setNegativeButton("COPY", (dialog, which) -> copy(context, message))
+                    .show();
+        } catch (Throwable throwable) {
+            Toast.makeText(context, title + ": " + message, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static void copy(Context context, String message) {
+        ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText("Cheessey error", message));
+            Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private static String stack(Throwable throwable) {
+        StringWriter writer = new StringWriter();
+        throwable.printStackTrace(new PrintWriter(writer));
+        return writer.toString();
     }
 
     private static String version(Context host) {
