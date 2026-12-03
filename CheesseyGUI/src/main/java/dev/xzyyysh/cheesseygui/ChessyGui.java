@@ -465,12 +465,8 @@ public final class ChessyGui {
     }
 
     private static String version(Context host) {
-        try {
-            PackageInfo info = host.getPackageManager().getPackageInfo(HOST_PACKAGE, 0);
-            return "Cheessey " + info.versionName + " (" + info.versionCode + ")";
-        } catch (Throwable throwable) {
-            return "Cheessey";
-        }
+        return "Cheessey " + ChessyConfig.LOADER_VERSION_NAME
+                + " (" + ChessyConfig.LOADER_VERSION_CODE + ")";
     }
 
     private static Context host(Context context) {

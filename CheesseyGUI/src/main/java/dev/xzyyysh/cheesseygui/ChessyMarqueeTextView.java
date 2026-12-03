@@ -2,6 +2,7 @@ package dev.xzyyysh.cheesseygui;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Canvas;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.animation.LinearInterpolator;
@@ -11,18 +12,21 @@ import androidx.appcompat.widget.AppCompatTextView;
 public final class ChessyMarqueeTextView extends AppCompatTextView {
 
     private ValueAnimator animator;
-    private int measuredWidth;
+    private int available;
+    private int distance;
+    private float offset;
 
     public ChessyMarqueeTextView(Context context, AttributeSet attrs) {
         super(context, attrs);
         setSingleLine(true);
         setHorizontallyScrolling(true);
+        setEllipsize(null);
     }
 
     @Override
     protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
         super.onSizeChanged(width, height, oldWidth, oldHeight);
-        measuredWidth = width;
+        available = width - getCompoundPaddingLeft() - getCompoundPaddingRight();
         restart();
     }
 
@@ -44,25 +48,44 @@ public final class ChessyMarqueeTextView extends AppCompatTextView {
         super.onDetachedFromWindow();
     }
 
+    @Override
+    protected void onDraw(Canvas canvas) {
+        if (distance <= 0) {
+            super.onDraw(canvas);
+            return;
+        }
+        int save = canvas.save();
+        canvas.translate(-offset, 0f);
+        super.onDraw(canvas);
+        canvas.restoreToCount(save);
+    }
+
     private void restart() {
         stop();
         CharSequence text = getText();
-        if (TextUtils.isEmpty(text) || measuredWidth <= 0) {
+        if (TextUtils.isEmpty(text) || getWidth() <= 0) {
+            distance = 0;
+            offset = 0f;
+            invalidate();
             return;
         }
-        int available = measuredWidth - getCompoundPaddingLeft() - getCompoundPaddingRight();
+        available = getWidth() - getCompoundPaddingLeft() - getCompoundPaddingRight();
         int textWidth = (int) Math.ceil(getPaint().measureText(text.toString()));
-        if (available <= 0 || textWidth <= available) {
-            setScrollX(0);
+        distance = Math.max(0, textWidth - available);
+        offset = 0f;
+        if (distance <= 0) {
+            invalidate();
             return;
         }
-        int distance = textWidth - available;
-        animator = ValueAnimator.ofInt(0, distance);
-        animator.setDuration(Math.max(2200L, distance * 45L));
+        animator = ValueAnimator.ofFloat(0f, distance);
+        animator.setDuration(Math.max(2600L, distance * 55L));
         animator.setRepeatCount(ValueAnimator.INFINITE);
         animator.setRepeatMode(ValueAnimator.REVERSE);
         animator.setInterpolator(new LinearInterpolator());
-        animator.addUpdateListener(animation -> setScrollX((int) animation.getAnimatedValue()));
+        animator.addUpdateListener(animation -> {
+            offset = (float) animation.getAnimatedValue();
+            invalidate();
+        });
         animator.start();
     }
 

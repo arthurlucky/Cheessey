@@ -34,6 +34,7 @@ public final class ChessyBoot {
         }
 
         try {
+            ChessyConfig.captureLoaderVersion(host);
             CheesseyPaths paths = CheesseyPaths.of(host);
             ChessyEngine.setPaths(paths);
             ChessySource source = ChessySource.resolve(host, paths);
