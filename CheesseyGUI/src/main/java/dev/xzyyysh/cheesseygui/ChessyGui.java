@@ -68,23 +68,23 @@ public final class ChessyGui {
     private ChessyGui() {
     }
 
-    public static void attach(Activity activity) {
+    public static boolean attach(Activity activity) {
         if (activity == null) {
-            return;
+            return false;
         }
         Activity current = attached == null ? null : attached.get();
         if (current == activity && overlay != null && overlay.getParent() != null) {
-            return;
+            return true;
         }
         if (current != null && current != activity) {
             detach(current);
         }
         if (!(activity.getWindow().getDecorView() instanceof ViewGroup)) {
-            return;
+            return false;
         }
         Context host = host(activity);
         if (host == null) {
-            return;
+            return false;
         }
         Context themed = new ContextThemeWrapper(host, R.style.ChessyGuiTheme);
         LayoutInflater inflater = LayoutInflater.from(themed);
@@ -104,7 +104,7 @@ public final class ChessyGui {
         root.addView(pill);
         ((ViewGroup) activity.getWindow().getDecorView()).addView(root);
         if (root.getParent() == null) {
-            return;
+            return false;
         }
 
         overlay = root;
@@ -156,6 +156,7 @@ public final class ChessyGui {
         pill.setOnTouchListener(new Drag(pill, ChessyGui::open, ChessyGui::saveButton));
         sync(host, panel);
         positionButton(host);
+        return true;
     }
 
     public static void detach(Activity activity) {

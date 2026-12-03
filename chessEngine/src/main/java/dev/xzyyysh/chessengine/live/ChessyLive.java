@@ -60,6 +60,7 @@ public final class ChessyLive {
     private static volatile int lastMate;
     private static volatile int lastDepth;
     private static volatile boolean analyzing;
+    private static volatile boolean guiAttached;
 
     private ChessyLive() {
     }
@@ -138,12 +139,18 @@ public final class ChessyLive {
         }
     }
 
-    private static void gui(Activity activity, boolean attach) {
+    private static boolean gui(Activity activity, boolean attach) {
         try {
             Class<?> type = Class.forName("dev.xzyyysh.cheesseygui.ChessyGui");
-            type.getMethod(attach ? "attach" : "detach", Activity.class).invoke(null, activity);
+            if (!attach) {
+                type.getMethod("detach", Activity.class).invoke(null, activity);
+                return true;
+            }
+            Object result = type.getMethod("attach", Activity.class).invoke(null, activity);
+            return result instanceof Boolean && (Boolean) result;
         } catch (Throwable throwable) {
             CheesseyInit.e("gui " + (attach ? "attach" : "detach") + " skipped", throwable);
+            return false;
         }
     }
 
@@ -154,7 +161,6 @@ public final class ChessyLive {
         }
         CheesseyInit.i("live attach " + name);
         ChessyFlags.apply(activity.getClass().getClassLoader());
-        gui(activity, true);
         if (paths == null) {
             paths = resolve(activity);
         }
@@ -165,6 +171,7 @@ public final class ChessyLive {
         if (target == activity) {
             CheesseyInit.i("live detach " + activity.getClass().getName());
             gui(activity, false);
+            guiAttached = false;
             ChessyOverlay.hide(activity);
             Thread release = new Thread(ChessyUci::stop, "chessy-uci-stop");
             release.setDaemon(true);
@@ -230,6 +237,7 @@ public final class ChessyLive {
 
     private static void start(Activity activity) {
         if (target != activity) {
+            guiAttached = false;
             lastFens.clear();
             lastMoves = null;
             lastInventory = null;
@@ -338,6 +346,9 @@ public final class ChessyLive {
         String live = preferred(snapshot);
         if (live != null) {
             lastFen = live;
+            if (!guiAttached) {
+                guiAttached = gui(target, true);
+            }
         }
         ChessySettings settings = ChessySettings.active();
         if (live != null && !live.equals(submittedFen) && settings.enabled() && settings.autoRun()) {
