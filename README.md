@@ -35,6 +35,8 @@ A Java launcher for Chess.com (Android) with runtime hooks, a live Stockfish eng
 
 Use the Check button inside Settings, Source to check for new releases. Until a release is published, this shows Up-to-date.
 
+If Launch crashes, report it on [GitHub Issues](https://github.com/xzyyysh/Cheessey/issues). Include your device model, Android version and the Cheessey log.
+
 ## Requirements
 
 ### Device
