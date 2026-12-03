@@ -39,6 +39,7 @@ import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.ChessySettings;
 import dev.xzyyysh.chessengine.engine.ChessyUci;
 import dev.xzyyysh.chessengine.live.ChessyLive;
+import dev.xzyyysh.chessengine.runtime.ChessyContext;
 import dev.xzyyysh.chessengine.storage.CheesseyPaths;
 
 @Keep
@@ -404,6 +405,11 @@ public final class ChessyGui {
     }
 
     private static Context host(Context context) {
+        Context known = ChessyContext.host();
+        if (known != null && isHost(known)) {
+            Cheessey.i("gui using ChessyContext host");
+            return known;
+        }
         Context current = context;
         while (current != null) {
             if (isHost(current)) {

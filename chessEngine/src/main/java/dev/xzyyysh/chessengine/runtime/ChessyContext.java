@@ -20,6 +20,8 @@ public class ChessyContext extends ContextWrapper {
 
     public static final String PREF_PREFIX = "chessy_";
 
+    private static volatile Context hostContext;
+
     private final CheesseyPaths paths;
     private final ApplicationInfo chessyApplicationInfo;
     private final AssetManager chessyAssets;
@@ -29,6 +31,7 @@ public class ChessyContext extends ContextWrapper {
 
     public ChessyContext(Context hostContext, ChessySource source, CheesseyPaths paths, ClassLoader chessyClassLoader) {
         super(hostContext.getApplicationContext());
+        ChessyContext.hostContext = hostContext.getApplicationContext();
         this.paths = paths;
         this.chessyClassLoader = chessyClassLoader;
         this.frameworkPackageName = hostContext.getPackageName();
@@ -106,6 +109,10 @@ public class ChessyContext extends ContextWrapper {
             Cheessey.thrown("cannot read chessy label", throwable);
             return null;
         }
+    }
+
+    public static Context host() {
+        return hostContext;
     }
 
     @Override
