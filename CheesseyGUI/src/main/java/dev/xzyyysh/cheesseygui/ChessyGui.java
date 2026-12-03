@@ -152,7 +152,7 @@ public final class ChessyGui {
 
         TextView title = panel.findViewById(R.id.chessy_gui_title);
         title.setText(version(host));
-        title.setOnTouchListener(new Drag(panel, null, ChessyGui::saveMenu));
+        title.setOnTouchListener(new Drag(panel, null, ChessyGui::saveMenu, null));
 
         TextView footer = panel.findViewById(R.id.chessy_gui_footer);
         footer.setText("Best free Open Source chess cheat menu for android! - " + guestVersion(host));
@@ -193,7 +193,7 @@ public final class ChessyGui {
             }
         });
 
-        pill.setOnTouchListener(new Drag(pill, ChessyGui::open, ChessyGui::saveButton));
+        pill.setOnTouchListener(new Drag(pill, ChessyGui::open, ChessyGui::saveButton, pill));
         sync(host, panel);
         positionButton(host);
         Cheessey.i("gui attached size=" + size);
@@ -541,6 +541,7 @@ public final class ChessyGui {
         private final View target;
         private final Runnable tap;
         private final Runnable save;
+        private final View press;
         private final int slop;
         private float downX;
         private float downY;
@@ -548,10 +549,11 @@ public final class ChessyGui {
         private int startTop;
         private boolean moved;
 
-        private Drag(View target, Runnable tap, Runnable save) {
+        private Drag(View target, Runnable tap, Runnable save, View press) {
             this.target = target;
             this.tap = tap;
             this.save = save;
+            this.press = press;
             this.slop = ViewConfiguration.get(target.getContext()).getScaledTouchSlop();
         }
 
@@ -565,6 +567,10 @@ public final class ChessyGui {
                     startLeft = params.leftMargin;
                     startTop = params.topMargin;
                     moved = false;
+                    if (press != null) {
+                        press.setPressed(true);
+                        press.setAlpha(0.75f);
+                    }
                     return true;
                 case MotionEvent.ACTION_MOVE:
                     float dx = event.getRawX() - downX;
@@ -583,6 +589,10 @@ public final class ChessyGui {
                     return true;
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
+                    if (press != null) {
+                        press.setPressed(false);
+                        press.setAlpha(1f);
+                    }
                     if (moved) {
                         if (save != null) {
                             save.run();
