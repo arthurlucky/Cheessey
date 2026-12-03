@@ -7,19 +7,19 @@ A Java launcher for Chess.com (Android) with runtime hooks, a live Stockfish eng
 
 ## Features
 
-- VA-style loader: runs Chess.com inside an isolated `:chessy` process without copying the guest dex. The guest APK is loaded at runtime.
-- Live FEN pipeline: reads the position directly from the Chess.com board every 350 ms.
-- Stockfish 12 NNUE: local engine with configurable depth, threads and hash, producing the best move, evaluation and principal variation.
-- Board overlay: draws the best-move arrow and evaluation badge using the game board geometry, with configurable color and thickness.
-- Humanization: optional MultiPV and Skill Level presets from `beginner` to `gm` to make the engine play less perfectly.
-- ClickGUI: floating draggable button and 1:1 panel over the guest, with enable, auto-analyze and depth controls, engine stats, RGB title and marquee footer.
-- Persistent guest session: app data, login and preferences survive loader restarts.
-- Firebase, FCM, GMS, Hilt and Crashlytics initialized for the guest.
-- App Data tools: view size and clear the guest data from the loader.
-- Network diagnostics: optional in-process SSL and HPACK capture for debugging.
-- Ads and telemetry blocked: DNS-level blocking and guest telemetry disabled.
-- Update checker: checks GitHub Releases and can download and install the latest APK.
-- Supported guest: Chess.com `4.10.33-googleplay` (`versionCode 280151`), `arm64-v8a`.
+**Launcher**
+
+- Loads Chess.com 4.10.33 (280151) in an isolated `:chessy` process.
+- Keeps the guest session and data between restarts.
+- Blocks ads and telemetry.
+- Includes a built-in update checker.
+
+**Cheat menu**
+
+- Floating ClickGUI with drag and position memory.
+- Stockfish 12 NNUE best move, evaluation and line.
+- Arrow and evaluation overlay on the board.
+- Depth, threads, hash and humanization presets.
 
 ## Get Started
 
