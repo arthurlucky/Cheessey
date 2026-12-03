@@ -34,6 +34,10 @@ public final class ChessyOverlay {
         if (activity == null || uci == null || uci.length() < 4) {
             return;
         }
+        if (!ChessySettings.active().enabled()) {
+            clear(activity);
+            return;
+        }
         MAIN.post(() -> draw(activity, uci, cp, turn, 0));
     }
 
@@ -169,6 +173,10 @@ public final class ChessyOverlay {
 
         @Override
         protected void onDraw(Canvas canvas) {
+            if (!ChessySettings.active().enabled()) {
+                postInvalidateDelayed(250L);
+                return;
+            }
             if (board == null || uci == null || uci.length() < 4 || !board.isShown()
                     || board.getWidth() <= 0 || board.getHeight() <= 0) {
                 postInvalidateDelayed(250L);

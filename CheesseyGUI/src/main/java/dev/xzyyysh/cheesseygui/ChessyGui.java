@@ -343,8 +343,7 @@ public final class ChessyGui {
         } else {
             eval.setText("Eval: idle");
         }
-        line.setText("Best: " + (status.best() == null ? "-" : status.best())
-                + "\n" + (status.line() == null ? "" : status.line()));
+        line.setText("Best: " + (status.best() == null ? "-" : status.best()));
         depth.setText("Depth " + (status.depth() > 0 ? status.depth() : settings.depth())
                 + "  |  threads " + settings.threads() + "  |  hash " + settings.hash());
     }
