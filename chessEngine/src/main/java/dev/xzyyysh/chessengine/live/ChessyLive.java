@@ -165,6 +165,12 @@ public final class ChessyLive {
     public static void attach(Activity activity) {
         String name = activity.getClass().getName();
         if (ChessyConfig.HOME_ACTIVITY.equals(name)) {
+            if (paths == null) {
+                paths = resolve(activity);
+            }
+            if (paths != null) {
+                ChessySettings.load(paths.getRoot());
+            }
             new Handler(Looper.getMainLooper()).postDelayed(() -> guiHome(activity), 800L);
             return;
         }
