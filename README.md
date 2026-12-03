@@ -9,7 +9,7 @@ A Java launcher for Chess.com (Android) with runtime hooks, a live Stockfish eng
 
 **Launcher**
 
-- Loads Chess.com 4.10.33 (280151) in an isolated `:chessy` process.
+- Loads Chess.com 4.10.33 (280151; the supported version may change between loader releases) in an isolated `:chessy` process.
 - Keeps the guest session and data between restarts.
 - Blocks ads and telemetry.
 - Includes a built-in update checker.
