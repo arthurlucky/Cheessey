@@ -85,7 +85,7 @@ public final class ChessyOverlay {
             }
             boolean flip = view.flipped(board);
             boolean puzzle = activity.getClass().getName().contains("puzzle");
-            boolean ours = puzzle || (turn == 'b') == flip;
+            boolean ours = (turn == 'b') == flip;
             CheesseyInit.d("overlay ours=" + ours + " flip=" + flip + " puzzle=" + puzzle
                     + " board=" + board.getWidth() + "x" + board.getHeight());
             view.setMove(board, ours ? uci : null, cp);
