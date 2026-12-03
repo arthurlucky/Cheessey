@@ -409,7 +409,6 @@ public final class ChessyGui {
     private static Context host(Context context) {
         Context known = ChessyContext.host();
         if (known != null && isHost(known)) {
-            Cheessey.i("gui using ChessyContext host");
             return known;
         }
         Context current = context;
