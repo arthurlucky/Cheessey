@@ -123,7 +123,8 @@ public final class ChessyOverlay {
         if (root == null) {
             return;
         }
-        if (BOARD_VIEW.equals(root.getClass().getName())) {
+        String name = root.getClass().getName();
+        if (name.equals(BOARD_VIEW) || name.endsWith(".ChessBoardView")) {
             found.add(root);
             return;
         }
@@ -292,13 +293,16 @@ public final class ChessyOverlay {
             if (board == null) {
                 return false;
             }
-            try {
-                Method method = board.getClass().getMethod("getFlipBoard");
-                Object value = method.invoke(board);
-                return value instanceof Boolean && (Boolean) value;
-            } catch (Throwable throwable) {
-                return false;
+            String[] methods = {"getFlipBoard", "isBoardFlipped", "isFlipped"};
+            for (String name : methods) {
+                try {
+                    Method method = board.getClass().getMethod(name);
+                    Object value = method.invoke(board);
+                    return value instanceof Boolean && (Boolean) value;
+                } catch (Throwable throwable) {
+                }
             }
+            return false;
         }
     }
 }
