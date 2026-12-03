@@ -80,6 +80,11 @@ public final class ChessySettings {
     }
 
     public static ChessySettings load(File root) {
+        File file = file(root);
+        if (file == null || !file.isFile()) {
+            active.save(root);
+            return active;
+        }
         ChessySettings loaded = read(root);
         active = loaded;
         return loaded;
