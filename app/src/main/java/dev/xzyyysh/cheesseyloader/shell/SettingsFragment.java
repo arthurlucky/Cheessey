@@ -20,7 +20,9 @@ import androidx.fragment.app.Fragment;
 
 import dev.xzyyysh.cheesseyloader.BuildConfig;
 import dev.xzyyysh.cheesseyloader.R;
+import dev.xzyyysh.cheesseyloader.update.UpdateChecker;
 
+import java.io.File;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -33,7 +35,9 @@ public class SettingsFragment extends Fragment {
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     private TextView sizeText;
+    private TextView updateText;
     private Button clearButton;
+    private Button checkButton;
 
     @Nullable
     @Override
@@ -45,8 +49,11 @@ public class SettingsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         sizeText = view.findViewById(R.id.app_data_size);
+        updateText = view.findViewById(R.id.source_update);
         clearButton = view.findViewById(R.id.app_data_clear);
+        checkButton = view.findViewById(R.id.source_check);
         clearButton.setOnClickListener(clicked -> confirmClear());
+        checkButton.setOnClickListener(clicked -> checkForUpdates());
         view.findViewById(R.id.source_repo).setOnClickListener(clicked -> openRepository());
         TextView sourceVersion = view.findViewById(R.id.source_version);
         // fnow hardcoded cuz yes, will add an update checker later
@@ -83,6 +90,122 @@ public class SettingsFragment extends Fragment {
                 }
             });
         });
+    }
+
+    private void checkForUpdates() {
+        if (checkButton == null || updateText == null) {
+            return;
+        }
+        checkButton.setEnabled(false);
+        checkButton.setText(R.string.source_checking);
+        updateText.setText(R.string.source_checking);
+        UpdateChecker.checkNow(requireContext(), new UpdateChecker.CheckCallback() {
+            @Override
+            public void onUpdate(UpdateChecker.Info info) {
+                if (!isAdded()) {
+                    return;
+                }
+                checkButton.setText(R.string.source_check);
+                checkButton.setEnabled(true);
+                updateText.setText(getString(R.string.source_update_available, info.version));
+                showUpdateDialog(info);
+            }
+
+            @Override
+            public void onLatest() {
+                if (!isAdded()) {
+                    return;
+                }
+                checkButton.setText(R.string.source_check);
+                checkButton.setEnabled(true);
+                updateText.setText(R.string.source_up_to_date);
+            }
+
+            @Override
+            public void onError(String message) {
+                if (!isAdded()) {
+                    return;
+                }
+                checkButton.setText(R.string.source_check);
+                checkButton.setEnabled(true);
+                updateText.setText(message);
+            }
+        });
+    }
+
+    private void showUpdateDialog(UpdateChecker.Info info) {
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.update_available)
+                .setMessage(getString(R.string.update_release_notes, BuildConfig.VERSION_NAME,
+                        info.version, info.notes))
+                .setNegativeButton(R.string.action_later, (closed, which) -> {
+                    UpdateChecker.dismiss(requireContext(), info);
+                    closed.dismiss();
+                })
+                .setPositiveButton(R.string.action_download, null)
+                .create();
+        dialog.setOnShowListener(shown -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(clicked -> startDownload(dialog, info)));
+        dialog.show();
+    }
+
+    private void startDownload(AlertDialog dialog, UpdateChecker.Info info) {
+        Button download = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        download.setEnabled(false);
+        dialog.setMessage(getString(R.string.update_downloading));
+        UpdateChecker.download(requireContext(), info, new UpdateChecker.DownloadCallback() {
+            @Override
+            public void onProgress(long bytes, long total, long speed) {
+                if (!isAdded() || !dialog.isShowing()) {
+                    return;
+                }
+                String text = total > 0L
+                        ? getString(R.string.update_progress, formatBytes(bytes), formatBytes(total))
+                        : formatBytes(bytes);
+                if (speed > 0L) {
+                    text = getString(R.string.update_progress_speed, formatBytes(bytes),
+                            formatBytes(total), formatSpeed(speed));
+                }
+                dialog.setMessage(text);
+            }
+
+            @Override
+            public void onDone(File file) {
+                if (!isAdded()) {
+                    return;
+                }
+                dialog.dismiss();
+                if (!UpdateChecker.install(requireContext(), file) && updateText != null) {
+                    updateText.setText(R.string.update_no_installer);
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                if (!isAdded()) {
+                    return;
+                }
+                updateText.setText(message);
+                if (dialog.isShowing()) {
+                    dialog.setMessage(message);
+                    download.setEnabled(true);
+                }
+            }
+        });
+    }
+
+    private static String formatBytes(long value) {
+        if (value < 1024L) {
+            return value + " B";
+        }
+        if (value < 1024L * 1024L) {
+            return String.format(Locale.US, "%.1f KB", value / 1024d);
+        }
+        return String.format(Locale.US, "%.1f MB", value / (1024d * 1024d));
+    }
+
+    private static String formatSpeed(long value) {
+        return formatBytes(value) + "/s";
     }
 
     private void openRepository() {
