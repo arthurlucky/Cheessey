@@ -127,7 +127,6 @@ https://github.com/xzyyysh/Cheessey
 - xzyyysh (`f3l1x`) - project owner and developer.
 - [Stockfish 12](https://github.com/official-stockfish/Stockfish) - chess engine, GPL-3.0.
 - [ShadowHook](https://github.com/bytedance/android-inline-hook) - native hooking, Apache-2.0.
-- [Catter](https://github.com/xzyyysh/catter) - update checker and cat glyph reference.
 - [AndroidX AppCompat](https://developer.android.com/jetpack/androidx/releases/appcompat) - Android compatibility, Apache-2.0.
 - [Material Components for Android](https://github.com/material-components/material-components-android) - UI components, Apache-2.0.
 

@@ -35,13 +35,6 @@ Cheessey Loader does not include the Stockfish source tree. If you redistribute 
 - License text: https://www.apache.org/licenses/LICENSE-2.0
 - Used for: UI components and theming
 
-## Catter
-
-- Project: https://github.com/xzyyysh/catter
-- Used as: reference for the update checker and the animated cat glyph
-
-Catter is a separate project. No Catter APK or guest application data is included in this repository.
-
 ## Chess.com
 
 Chess.com, its Android application, its assets, its name and its trademarks are property of Chess.com. Cheessey Loader does not include the Chess.com APK, its dex files or its resources. The user must install Chess.com separately.
