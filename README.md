@@ -1,3 +1,153 @@
 <h1 align="center">Cheessey Loader</h1>
 
-<p align="center">A java launcher based for Chess.com (Android) with possible hooks inside of the app, experimental project.</p>
+<p align="center">A Java launcher for Chess.com (Android) with runtime hooks, a live Stockfish engine and a floating cheat menu.</p>
+
+> [!WARNING]
+> **Experimental project.** This launcher is experimental and is provided as-is. Chess.com updates can change or remove the hooks at any time, and an update can break the loader, the overlay or the engine. Use it at your own risk. This project is not affiliated with, endorsed by or supported by Chess.com.
+
+---
+
+## Features
+
+- **VA-style loader** — runs Chess.com inside an isolated `:chessy` process without copying the guest dex; the guest APK is loaded at runtime.
+- **Live FEN pipeline** — reads the position directly from the Chess.com board every 350 ms.
+- **Stockfish 12 NNUE** — local engine with configurable depth, threads and hash, producing the best move, evaluation and principal variation.
+- **Board overlay** — draws the best-move arrow and evaluation badge using the game's own board geometry, with configurable color and thickness.
+- **Humanization** — optional MultiPV / Skill Level presets (`beginner` to `gm`) to make the engine play less perfectly.
+- **ClickGUI** — floating draggable button and 1:1 panel over the guest, with enable/auto-analyze/depth controls, engine stats, RGB title and marquee footer.
+- **Persistent guest session** — app data, login and preferences survive loader restarts.
+- **Firebase / FCM / GMS / Hilt / Crashlytics** initialized for the guest.
+- **App Data tools** — view size and clear the guest data from the loader.
+- **Network diagnostics** — optional in-process SSL/HPACK capture for debugging.
+- **Ads and telemetry blocked** — DNS-level blocking and guest telemetry disabled.
+- **Update checker** — checks GitHub Releases and can download and install the latest APK.
+- **Supported guest** — Chess.com `4.10.33-googleplay` (`versionCode 280151`), `arm64-v8a`.
+
+---
+
+## Get Started
+
+1. Install the required Chess.com version (`4.10.33-googleplay`, `280151`) on an `arm64-v8a` device.
+2. Download the latest Cheessey Loader APK:
+
+   [**Download the latest release →**](https://github.com/xzyyysh/Cheessey/releases/latest)
+
+3. Install the APK and open **Cheessey Loader**.
+4. Tap **Launch**.
+5. Wait for the guest splash and the floating Cheessey button.
+6. Open the ClickGUI, enable the cheat and choose your depth/preset.
+
+> Use the **Check** button inside **Settings → Source** to check for new releases. Until a release is published, this shows **Up-to-date**.
+
+---
+
+## Requirements
+
+### Device
+
+- Android 9 or newer (`minSdk 28`).
+- `arm64-v8a` device. Other ABIs are not supported.
+- Chess.com Android `4.10.33-googleplay` (`versionCode 280151`) installed.
+- Permission to install APKs from unknown sources (for the update checker).
+
+### Development
+
+- Android Studio with Android SDK Platform 37.
+- JDK 17 or newer.
+- Gradle wrapper included in the repository (Gradle 9.6).
+- Android NDK is only required if you rebuild the native engine or hooks.
+- The Stockfish binary is already versioned at `app/src/main/jniLibs/arm64-v8a/libstockfish.so`.
+
+---
+
+## Build
+
+### Android Studio
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/xzyyysh/Cheessey.git
+   cd Cheessey
+   ```
+
+2. Open the `Cheessey` folder in Android Studio.
+3. Wait for Gradle sync to finish.
+4. Select the `app` configuration and your device.
+5. Click **Run**, or use **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+
+The debug APK is generated at:
+
+```text
+app/build/outputs/apk/debug/app-debug.apk
+```
+
+### Command line
+
+```bash
+git clone https://github.com/xzyyysh/Cheessey.git
+cd Cheessey
+./gradlew :app:assembleDebug
+```
+
+On Windows:
+
+```bat
+gradlew.bat :app:assembleDebug
+```
+
+Install it on a connected device:
+
+```bash
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+### Useful build commands
+
+```bash
+./gradlew :app:compileDebugJavaWithJavac
+./gradlew :app:processDebugManifest
+./gradlew :app:assembleDebug
+```
+
+---
+
+## Contributing
+
+Contributions are welcome. Any help is appreciated:
+
+- Bug reports and device logs.
+- Fixes for new Chess.com versions.
+- Overlay, ClickGUI or UX improvements.
+- Documentation and build tooling.
+- Tests on different devices and Android versions.
+
+Before opening a pull request:
+
+1. Keep changes focused.
+2. Test on a real `arm64-v8a` device when possible.
+3. Include the relevant `Cheessey` logs for runtime issues.
+4. Do not include the guest APK, decompiled guest code or credentials.
+
+Open an issue or a pull request at:
+
+https://github.com/xzyyysh/Cheessey
+
+---
+
+## Credits
+
+- **xzyyysh** (`f3l1x`) — project owner and developer.
+- **Stockfish** — chess engine (GPL-3.0).
+- **ShadowHook** — native hooking (Apache-2.0).
+- **Catter** — update checker and cat glyph reference.
+
+---
+
+## License
+
+The loader source is intended to be released under the **GNU General Public License v3.0** because the project distributes a Stockfish 12 binary, which is GPL-3.0.
+
+This covers the loader, the `:chessEngine` module and the `:CheesseyGUI` module. It does **not** cover Chess.com, its APK, its assets or its trademarks; those remain the property of Chess.com. Third-party components keep their own licenses.
+
+A `LICENSE` file is not included yet. Confirm the license before redistributing or publishing builds.
