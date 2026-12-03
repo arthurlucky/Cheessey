@@ -50,13 +50,18 @@ public final class ChessyMarqueeTextView extends AppCompatTextView {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        if (distance <= 0) {
+        CharSequence text = getText();
+        if (distance <= 0 || TextUtils.isEmpty(text)) {
             super.onDraw(canvas);
             return;
         }
         int save = canvas.save();
         canvas.translate(-offset, 0f);
-        super.onDraw(canvas);
+        android.graphics.Paint paint = getPaint();
+        paint.setColor(getCurrentTextColor());
+        float x = getCompoundPaddingLeft();
+        float y = (getHeight() - paint.ascent() - paint.descent()) * 0.5f;
+        canvas.drawText(text, 0, text.length(), x, y, paint);
         canvas.restoreToCount(save);
     }
 
