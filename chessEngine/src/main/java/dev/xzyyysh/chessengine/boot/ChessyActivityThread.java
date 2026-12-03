@@ -11,6 +11,11 @@ import dev.xzyyysh.chessengine.loader.ChessySource;
 import dev.xzyyysh.chessengine.runtime.ChessyApplication;
 import dev.xzyyysh.chessengine.runtime.ChessyContext;
 import dev.xzyyysh.chessengine.runtime.ChessyInstrumentation;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.lang.reflect.Field;
 
 public final class ChessyActivityThread {
@@ -27,6 +32,8 @@ public final class ChessyActivityThread {
                 Cheessey.e("activity thread bind data missing");
                 return;
             }
+
+            migratePrefs(context);
 
             Object loadedApk = read(bindData, "info");
             ApplicationInfo chessyInfo = context.getApplicationInfo();
@@ -59,6 +66,47 @@ public final class ChessyActivityThread {
                     + " resources=" + (context.getResources() != null));
         } catch (Throwable throwable) {
             Cheessey.e("cannot patch activity thread", throwable);
+        }
+    }
+
+    private static void migratePrefs(ChessyContext context) {
+        try {
+            File prefs = new File(context.getBaseContext().getDataDir(), "shared_prefs");
+            File[] files = prefs.listFiles();
+            if (files == null) {
+                return;
+            }
+            for (File file : files) {
+                String name = file.getName();
+                if (!name.startsWith(ChessyContext.PREF_PREFIX) || !name.endsWith(".xml")) {
+                    continue;
+                }
+                String target = name.substring(ChessyContext.PREF_PREFIX.length());
+                File destination = new File(prefs, target);
+                if (destination.exists()) {
+                    continue;
+                }
+                if (copy(file, destination)) {
+                    Cheessey.i("prefs migrated " + name + " -> " + target);
+                }
+            }
+        } catch (Throwable throwable) {
+            Cheessey.e("cannot migrate prefs", throwable);
+        }
+    }
+
+    private static boolean copy(File source, File destination) {
+        try (InputStream input = new FileInputStream(source);
+             OutputStream output = new FileOutputStream(destination)) {
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                output.write(buffer, 0, read);
+            }
+            return true;
+        } catch (Throwable throwable) {
+            Cheessey.e("cannot copy prefs " + source.getName(), throwable);
+            return false;
         }
     }
 

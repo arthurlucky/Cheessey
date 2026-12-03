@@ -18,7 +18,7 @@ import java.util.List;
 
 public class ChessyContext extends ContextWrapper {
 
-    private static final String PREF_PREFIX = "chessy_";
+    public static final String PREF_PREFIX = "chessy_";
 
     private final CheesseyPaths paths;
     private final ApplicationInfo chessyApplicationInfo;
