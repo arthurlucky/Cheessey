@@ -35,6 +35,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.lang.ref.WeakReference;
 
+import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.ChessySettings;
 import dev.xzyyysh.chessengine.engine.ChessyUci;
 import dev.xzyyysh.chessengine.live.ChessyLive;
@@ -78,15 +79,19 @@ public final class ChessyGui {
     }
 
     public static void attachHome(Activity activity) {
+        Cheessey.i("gui home attach " + (activity == null ? "-" : activity.getClass().getName()));
         try {
             boolean ok = attach(activity);
             if (ok && !announced) {
                 announced = true;
+                Cheessey.i("gui loaded");
                 Toast.makeText(activity, "Cheessey succesfully loaded.", Toast.LENGTH_LONG).show();
             } else if (!ok) {
+                Cheessey.e("gui not attached: no host context");
                 failure(activity, "Cheessey failed to load", "No host context for ClickGUI.");
             }
         } catch (Throwable throwable) {
+            Cheessey.e("gui home failed", throwable);
             failure(activity, "Cheessey failed to load", stack(throwable));
         }
     }
@@ -107,8 +112,11 @@ public final class ChessyGui {
         }
         Context host = host(activity);
         if (host == null) {
+            Cheessey.e("gui host context missing for " + activity.getClass().getName());
             return false;
         }
+        Cheessey.i("gui host=" + host.getClass().getName() + " activity="
+                + activity.getClass().getName());
         Context themed = new ContextThemeWrapper(host, R.style.ChessyGuiTheme);
         LayoutInflater inflater = LayoutInflater.from(themed);
         FrameLayout root = new FrameLayout(host);
@@ -179,6 +187,7 @@ public final class ChessyGui {
         pill.setOnTouchListener(new Drag(pill, ChessyGui::open, ChessyGui::saveButton));
         sync(host, panel);
         positionButton(host);
+        Cheessey.i("gui attached size=" + size);
         return true;
     }
 
@@ -187,6 +196,7 @@ public final class ChessyGui {
         if (current != activity) {
             return;
         }
+        Cheessey.i("gui detach " + (activity == null ? "-" : activity.getClass().getName()));
         MAIN.removeCallbacks(status);
         open = false;
         if (overlay != null) {
@@ -223,6 +233,7 @@ public final class ChessyGui {
         menu.setVisibility(View.VISIBLE);
         menu.bringToFront();
         open = true;
+        Cheessey.i("gui open " + left + "," + top + " size=" + width);
         sync(host(button.getContext()), menu);
         MAIN.removeCallbacks(status);
         MAIN.post(status);
@@ -236,6 +247,7 @@ public final class ChessyGui {
         saveMenu();
         MAIN.removeCallbacks(status);
         open = false;
+        Cheessey.i("gui close");
         menu.setVisibility(View.GONE);
         positionButton(host);
         button.setVisibility(View.VISIBLE);
@@ -353,6 +365,7 @@ public final class ChessyGui {
     }
 
     private static void failure(Activity activity, String title, String message) {
+        Cheessey.e("gui dialog " + title + ": " + message);
         Context context = activity;
         try {
             new AlertDialog.Builder(context)
@@ -370,6 +383,7 @@ public final class ChessyGui {
         ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard != null) {
             clipboard.setPrimaryClip(ClipData.newPlainText("Cheessey error", message));
+            Cheessey.i("gui error copied");
             Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show();
         }
     }
