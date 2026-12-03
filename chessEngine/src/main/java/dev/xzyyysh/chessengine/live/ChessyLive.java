@@ -168,6 +168,9 @@ public final class ChessyLive {
 
     public static void attach(Activity activity) {
         String name = activity.getClass().getName();
+        if (name.contains("SplashActivity")) {
+            return;
+        }
         if (ChessyConfig.HOME_ACTIVITY.equals(name)) {
             if (paths == null) {
                 paths = resolve(activity);
@@ -175,9 +178,10 @@ public final class ChessyLive {
             if (paths != null) {
                 ChessySettings.load(paths.getRoot());
             }
-            new Handler(Looper.getMainLooper()).postDelayed(() -> guiHome(activity), 800L);
+            guiHome(activity);
             return;
         }
+        gui(activity, true);
         if (!isGameScreen(name)) {
             return;
         }
