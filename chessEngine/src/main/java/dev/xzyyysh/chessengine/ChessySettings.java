@@ -31,7 +31,7 @@ public final class ChessySettings {
     private static final String KEY_PRESET = "human_preset";
     private static final String KEY_HUMAN_TIME = "human_time";
 
-    private static final boolean DEFAULT_ENABLED = true;
+    private static final boolean DEFAULT_ENABLED = false;
     private static final boolean DEFAULT_OVERLAY = true;
     private static final boolean DEFAULT_AUTO_RUN = true;
     private static final int DEFAULT_DEPTH = 4;

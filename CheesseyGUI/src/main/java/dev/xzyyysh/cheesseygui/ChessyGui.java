@@ -23,6 +23,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.SeekBar;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import androidx.annotation.Keep;
@@ -36,6 +37,7 @@ import java.io.StringWriter;
 import java.lang.ref.WeakReference;
 
 import dev.xzyyysh.chessengine.Cheessey;
+import dev.xzyyysh.chessengine.ChessyConfig;
 import dev.xzyyysh.chessengine.ChessySettings;
 import dev.xzyyysh.chessengine.engine.ChessyUci;
 import dev.xzyyysh.chessengine.live.ChessyLive;
@@ -149,17 +151,19 @@ public final class ChessyGui {
         title.setText(version(host));
         title.setOnTouchListener(new Drag(panel, null, ChessyGui::saveMenu));
 
-        Button enable = panel.findViewById(R.id.chessy_gui_enable);
+        TextView footer = panel.findViewById(R.id.chessy_gui_footer);
+        footer.setText("Best chess cheat menu for android! - " + guestVersion(host));
+
+        Switch enable = panel.findViewById(R.id.chessy_gui_enable);
         CheckBox auto = panel.findViewById(R.id.chessy_gui_auto);
         Button analyze = panel.findViewById(R.id.chessy_gui_analyze);
         Button close = panel.findViewById(R.id.chessy_gui_close);
         SeekBar depth = panel.findViewById(R.id.chessy_gui_depth);
         TextView depthValue = panel.findViewById(R.id.chessy_gui_depth_value);
 
-        enable.setOnClickListener(clicked -> {
+        enable.setOnCheckedChangeListener((buttonView, checked) -> {
             ChessySettings settings = ChessySettings.active();
-            save(host, !settings.enabled(), settings.autoRun(), settings.depth());
-            sync(host, panel);
+            save(host, checked, settings.autoRun(), settings.depth());
         });
         auto.setOnCheckedChangeListener((view, checked) -> {
             ChessySettings settings = ChessySettings.active();
@@ -258,12 +262,11 @@ public final class ChessyGui {
 
     private static void sync(Context host, View panel) {
         ChessySettings settings = ChessySettings.active();
-        Button enable = panel.findViewById(R.id.chessy_gui_enable);
+        Switch enable = panel.findViewById(R.id.chessy_gui_enable);
         CheckBox auto = panel.findViewById(R.id.chessy_gui_auto);
         SeekBar depth = panel.findViewById(R.id.chessy_gui_depth);
         TextView depthValue = panel.findViewById(R.id.chessy_gui_depth_value);
-        enable.setText(settings.enabled() ? "Cheat enabled" : "Cheat disabled");
-        enable.setTextColor(settings.enabled() ? 0xFF3FB950 : 0xFFF85149);
+        enable.setChecked(settings.enabled());
         auto.setChecked(settings.autoRun());
         depth.setProgress(settings.depth() - ChessySettings.MIN_DEPTH);
         depthValue.setText(Integer.toString(settings.depth()));
@@ -397,12 +400,21 @@ public final class ChessyGui {
         return writer.toString();
     }
 
+    private static String guestVersion(Context host) {
+        try {
+            PackageInfo info = host.getPackageManager().getPackageInfo(ChessyConfig.PACKAGE_NAME, 0);
+            return info.versionName + " (" + info.versionCode + ")";
+        } catch (Throwable throwable) {
+            return ChessyConfig.SUPPORTED_VERSION_NAME + " (" + ChessyConfig.SUPPORTED_VERSION_CODE + ")";
+        }
+    }
+
     private static String version(Context host) {
         try {
             PackageInfo info = host.getPackageManager().getPackageInfo(HOST_PACKAGE, 0);
-            return "Cheessey " + info.versionName + " (" + info.versionCode + ")";
+            return "Cheessey " + info.versionName + " (" + info.versionCode + ").";
         } catch (Throwable throwable) {
-            return "Cheessey";
+            return "Cheessey.";
         }
     }
 
