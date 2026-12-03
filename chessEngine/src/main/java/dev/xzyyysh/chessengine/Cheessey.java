@@ -5,16 +5,25 @@ import android.util.Log;
 public final class Cheessey {
 
     private static final String TAG = "Cheessey";
+    private static final boolean DEBUG = BuildConfig.DEBUG;
 
     private Cheessey() {
     }
 
+    public static boolean debug() {
+        return DEBUG;
+    }
+
     public static void d(String message) {
-        Log.d(TAG, message);
+        if (DEBUG) {
+            Log.d(TAG, message);
+        }
     }
 
     public static void i(String message) {
-        Log.i(TAG, message);
+        if (DEBUG) {
+            Log.i(TAG, message);
+        }
     }
 
     public static void w(String message) {

@@ -12,7 +12,11 @@
 
 #define CHEESSEY_LOG_TAG "CheesseyAds"
 
+#ifdef NDEBUG
+#define CHEESSEY_LOGI(...) ((void)0)
+#else
 #define CHEESSEY_LOGI(...) __android_log_print(ANDROID_LOG_INFO, CHEESSEY_LOG_TAG, __VA_ARGS__)
+#endif
 #define CHEESSEY_LOGE(...) __android_log_print(ANDROID_LOG_ERROR, CHEESSEY_LOG_TAG, __VA_ARGS__)
 
 namespace {

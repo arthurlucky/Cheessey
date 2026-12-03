@@ -6,16 +6,25 @@ public final class CheesseyInit {
 
     private static final String TAG = "CheesseyInit";
     private static final int CHUNK = 3400;
+    private static final boolean DEBUG = BuildConfig.DEBUG;
 
     private CheesseyInit() {
     }
 
+    public static boolean debug() {
+        return DEBUG;
+    }
+
     public static void d(String message) {
-        write(Log.DEBUG, message);
+        if (DEBUG) {
+            write(Log.DEBUG, message);
+        }
     }
 
     public static void i(String message) {
-        write(Log.INFO, message);
+        if (DEBUG) {
+            write(Log.INFO, message);
+        }
     }
 
     public static void w(String message) {
@@ -31,6 +40,9 @@ public final class CheesseyInit {
     }
 
     public static String hex(byte[] data) {
+        if (!DEBUG) {
+            return "";
+        }
         if (data == null) {
             return "null";
         }
