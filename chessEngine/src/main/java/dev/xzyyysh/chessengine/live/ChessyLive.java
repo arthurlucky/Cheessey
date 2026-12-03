@@ -518,6 +518,15 @@ public final class ChessyLive {
     }
 
     private static String fen(Object position) {
+        String base = baseFen(position);
+        if (base == null) {
+            return null;
+        }
+        String enPassant = enPassant(position, base);
+        return enPassant == null ? base : base + " " + enPassant;
+    }
+
+    private static String baseFen(Object position) {
         Method cached = positionFen;
         if (cached != null) {
             String value = apply(cached, position);
@@ -539,6 +548,146 @@ public final class ChessyLive {
             }
         }
         return null;
+    }
+
+    private static String enPassant(Object position, String current) {
+        String[] fields = current.split("\\s+");
+        if (fields.length >= 4) {
+            return null;
+        }
+        Object previous = previousPosition(position, current);
+        if (previous == null) {
+            return null;
+        }
+        String before = baseFen(previous);
+        if (before == null) {
+            return null;
+        }
+        String[] previousFields = before.split("\\s+");
+        if (previousFields.length < 1) {
+            return null;
+        }
+        Map<String, Character> previousBoard = board(previousFields[0]);
+        Map<String, Character> currentBoard = board(fields[0]);
+        String origin = null;
+        String destination = null;
+        for (String square : currentBoard.keySet()) {
+            Character beforePiece = previousBoard.get(square);
+            Character afterPiece = currentBoard.get(square);
+            if (same(beforePiece, afterPiece)) {
+                continue;
+            }
+            if (beforePiece != null && afterPiece == null && origin == null) {
+                origin = square;
+                continue;
+            }
+            if (beforePiece == null && afterPiece != null && destination == null) {
+                destination = square;
+                continue;
+            }
+            return null;
+        }
+        for (String square : previousBoard.keySet()) {
+            if (currentBoard.containsKey(square)) {
+                continue;
+            }
+            if (origin == null) {
+                origin = square;
+            } else {
+                return null;
+            }
+        }
+        if (origin == null || destination == null || origin.length() != 2 || destination.length() != 2) {
+            return null;
+        }
+        Character piece = currentBoard.get(destination);
+        if (piece == null || Character.toLowerCase(piece) != 'p') {
+            return null;
+        }
+        if (origin.charAt(0) != destination.charAt(0)) {
+            return null;
+        }
+        int fromRank = origin.charAt(1) - '0';
+        int toRank = destination.charAt(1) - '0';
+        if (Math.abs(fromRank - toRank) != 2) {
+            return null;
+        }
+        String square = origin.charAt(0) + Integer.toString((fromRank + toRank) / 2);
+        CheesseyInit.d("live ep=" + square + " previous=" + before);
+        return square;
+    }
+
+    private static Object previousPosition(Object position, String current) {
+        try {
+            Method history = position.getClass().getMethod("h");
+            Object value = history.invoke(position);
+            if (!(value instanceof List)) {
+                return null;
+            }
+            List<?> entries = (List<?>) value;
+            for (int index = entries.size() - 1; index >= 0; index--) {
+                Object entry = entries.get(index);
+                if (entry == null) {
+                    continue;
+                }
+                Object candidate = historyPosition(entry);
+                if (candidate == null) {
+                    continue;
+                }
+                String candidateFen = baseFen(candidate);
+                if (candidateFen != null && !candidateFen.equals(current)) {
+                    return candidate;
+                }
+            }
+        } catch (Throwable throwable) {
+            return null;
+        }
+        return null;
+    }
+
+    private static Object historyPosition(Object entry) {
+        for (Class<?> current = entry.getClass(); current != null && current != Object.class; current = current.getSuperclass()) {
+            for (Field field : current.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || field.getType().isPrimitive()) {
+                    continue;
+                }
+                try {
+                    field.setAccessible(true);
+                    Object value = field.get(entry);
+                    if (isPosition(value)) {
+                        return value;
+                    }
+                } catch (Throwable ignored) {
+                    continue;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Map<String, Character> board(String value) {
+        Map<String, Character> squares = new LinkedHashMap<>();
+        int rank = 8;
+        int file = 0;
+        for (int index = 0; index < value.length(); index++) {
+            char symbol = value.charAt(index);
+            if (symbol == '/') {
+                rank--;
+                file = 0;
+                continue;
+            }
+            if (symbol >= '1' && symbol <= '8') {
+                file += symbol - '0';
+                continue;
+            }
+            squares.put((char) ('a' + file) + Integer.toString(rank), symbol);
+            file++;
+        }
+        return squares;
+    }
+
+    private static boolean same(Character left, Character right) {
+        return left == null ? right == null : left.equals(right);
     }
 
     private static Method[] fenMethods(Object position) {
