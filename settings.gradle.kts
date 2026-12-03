@@ -26,3 +26,4 @@ rootProject.name = "Cheessey"
 include(":app")
 include(":chessEngine")
 include(":cheessey")
+include(":CheesseyGUI")

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/chessy_gui_button"
+    android:layout_width="52dp"
+    android:layout_height="52dp"
+    android:background="@drawable/chessy_gui_button_bg"
+    android:gravity="center"
+    android:fontFamily="sans-serif-medium"
+    android:text="C"
+    android:textColor="@color/chessy_gui_accent"
+    android:textSize="20sp"
+    android:textStyle="bold" />

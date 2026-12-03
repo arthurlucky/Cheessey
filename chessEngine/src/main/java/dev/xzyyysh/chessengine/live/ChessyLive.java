@@ -52,8 +52,99 @@ public final class ChessyLive {
     private static volatile String submittedFen;
     private static volatile CheesseyPaths paths;
     private static String lastInventory;
+    private static volatile String lastFen;
+    private static volatile String lastBest;
+    private static volatile String lastLine;
+    private static volatile String lastError;
+    private static volatile int lastCp;
+    private static volatile int lastMate;
+    private static volatile int lastDepth;
+    private static volatile boolean analyzing;
 
     private ChessyLive() {
+    }
+
+    public static void analyzeNow() {
+        String fen = lastFen;
+        if (fen == null) {
+            Snapshot snapshot = target == null ? null : scan(target);
+            fen = snapshot == null ? null : preferred(snapshot);
+        }
+        if (fen == null) {
+            return;
+        }
+        lastFen = fen;
+        pendingFen = fen;
+        CheesseyInit.i("live analyze requested fen=" + fen);
+    }
+
+    public static Status status() {
+        return new Status(lastFen, lastBest, lastLine, lastError, lastCp, lastMate,
+                lastDepth, analyzing);
+    }
+
+    public static final class Status {
+        private final String fen;
+        private final String best;
+        private final String line;
+        private final String error;
+        private final int cp;
+        private final int mate;
+        private final int depth;
+        private final boolean analyzing;
+
+        private Status(String fen, String best, String line, String error, int cp, int mate,
+                       int depth, boolean analyzing) {
+            this.fen = fen;
+            this.best = best;
+            this.line = line;
+            this.error = error;
+            this.cp = cp;
+            this.mate = mate;
+            this.depth = depth;
+            this.analyzing = analyzing;
+        }
+
+        public String fen() {
+            return fen;
+        }
+
+        public String best() {
+            return best;
+        }
+
+        public String line() {
+            return line;
+        }
+
+        public String error() {
+            return error;
+        }
+
+        public int cp() {
+            return cp;
+        }
+
+        public int mate() {
+            return mate;
+        }
+
+        public int depth() {
+            return depth;
+        }
+
+        public boolean analyzing() {
+            return analyzing;
+        }
+    }
+
+    private static void gui(Activity activity, boolean attach) {
+        try {
+            Class<?> type = Class.forName("dev.xzyyysh.cheesseygui.ChessyGui");
+            type.getMethod(attach ? "attach" : "detach", Activity.class).invoke(null, activity);
+        } catch (Throwable throwable) {
+            CheesseyInit.e("gui " + (attach ? "attach" : "detach") + " skipped", throwable);
+        }
     }
 
     public static void attach(Activity activity) {
@@ -63,6 +154,7 @@ public final class ChessyLive {
         }
         CheesseyInit.i("live attach " + name);
         ChessyFlags.apply(activity.getClass().getClassLoader());
+        gui(activity, true);
         if (paths == null) {
             paths = resolve(activity);
         }
@@ -72,6 +164,7 @@ public final class ChessyLive {
     public static void detach(Activity activity) {
         if (target == activity) {
             CheesseyInit.i("live detach " + activity.getClass().getName());
+            gui(activity, false);
             ChessyOverlay.hide(activity);
             Thread release = new Thread(ChessyUci::stop, "chessy-uci-stop");
             release.setDaemon(true);
@@ -201,22 +294,41 @@ public final class ChessyLive {
             if (current == null) {
                 continue;
             }
+            ChessySettings settings = ChessySettings.active();
+            if (!settings.enabled()) {
+                analyzing = false;
+                ChessyOverlay.clear(target);
+                continue;
+            }
+            analyzing = true;
+            lastFen = fen;
+            lastError = null;
             long began = System.currentTimeMillis();
             android.content.Context app = application();
-            ChessySettings settings = ChessySettings.active();
             ChessyEngine.Analysis analysis = ChessyUci.analyze(app, fen, settings.depth());
             if (!analysis.ok && !ChessyUci.available(app)) {
                 analysis = ChessyEngine.analyze(current, fen, settings.depth(), LINES);
             }
             long elapsed = System.currentTimeMillis() - began;
-            CheesseyInit.i("live best=" + analysis.describe() + " ms=" + elapsed + " fen=" + fen);
+            analyzing = false;
+            lastDepth = settings.depth();
             if (analysis.ok) {
+                lastBest = analysis.move;
+                lastCp = analysis.cp;
+                lastMate = analysis.mate;
+                lastLine = analysis.line;
+                lastFen = fen;
+            } else {
+                lastError = analysis.error;
+            }
+            CheesseyInit.i("live best=" + analysis.describe() + " ms=" + elapsed + " fen=" + fen);
+            if (analysis.ok && settings.enabled()) {
                 if (settings.overlay()) {
                     ChessyOverlay.update(target, analysis.move, analysis.cp, turnOf(fen));
                 } else {
                     ChessyOverlay.clear(target);
                 }
-            } else if (ChessyUci.GAME_OVER.equals(analysis.error)) {
+            } else if (!settings.enabled() || ChessyUci.GAME_OVER.equals(analysis.error)) {
                 ChessyOverlay.clear(target);
             }
         }
@@ -224,9 +336,16 @@ public final class ChessyLive {
 
     private static void report(Snapshot snapshot) {
         String live = preferred(snapshot);
-        if (live != null && !live.equals(submittedFen)) {
+        if (live != null) {
+            lastFen = live;
+        }
+        ChessySettings settings = ChessySettings.active();
+        if (live != null && !live.equals(submittedFen) && settings.enabled() && settings.autoRun()) {
             submittedFen = live;
             pendingFen = live;
+        }
+        if (!settings.enabled()) {
+            ChessyOverlay.clear(target);
         }
         for (Map.Entry<String, String> entry : snapshot.fens.entrySet()) {
             String path = entry.getKey();

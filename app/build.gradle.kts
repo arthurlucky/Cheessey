@@ -65,6 +65,7 @@ android {
 dependencies {
     implementation(project(":chessEngine"))
     implementation(project(":cheessey"))
+    implementation(project(":CheesseyGUI"))
     implementation(libs.appcompat)
     implementation(libs.material)
 }

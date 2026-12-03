@@ -19,7 +19,9 @@ public final class ChessySettings {
     public static final int MIN_HUMAN_TIME = 0;
     public static final int MAX_HUMAN_TIME = 8000;
 
+    private static final String KEY_ENABLED = "enabled";
     private static final String KEY_OVERLAY = "overlay";
+    private static final String KEY_AUTO_RUN = "auto_run";
     private static final String KEY_DEPTH = "depth";
     private static final String KEY_THREADS = "threads";
     private static final String KEY_HASH = "hash";
@@ -29,7 +31,9 @@ public final class ChessySettings {
     private static final String KEY_PRESET = "human_preset";
     private static final String KEY_HUMAN_TIME = "human_time";
 
+    private static final boolean DEFAULT_ENABLED = true;
     private static final boolean DEFAULT_OVERLAY = true;
+    private static final boolean DEFAULT_AUTO_RUN = true;
     private static final int DEFAULT_DEPTH = 4;
     private static final int DEFAULT_THREADS = 2;
     private static final int DEFAULT_HASH = 64;
@@ -39,11 +43,14 @@ public final class ChessySettings {
     private static final String DEFAULT_PRESET = "master";
     private static final int DEFAULT_HUMAN_TIME = 0;
 
-    private static volatile ChessySettings active = new ChessySettings(DEFAULT_OVERLAY, DEFAULT_DEPTH,
-            DEFAULT_THREADS, DEFAULT_HASH, DEFAULT_ARROW_COLOR, DEFAULT_ARROW_SCALE, DEFAULT_HUMANIZE,
-            DEFAULT_PRESET, DEFAULT_HUMAN_TIME);
+    private static volatile ChessySettings active = new ChessySettings(DEFAULT_ENABLED,
+            DEFAULT_OVERLAY, DEFAULT_AUTO_RUN, DEFAULT_DEPTH, DEFAULT_THREADS, DEFAULT_HASH,
+            DEFAULT_ARROW_COLOR, DEFAULT_ARROW_SCALE, DEFAULT_HUMANIZE, DEFAULT_PRESET,
+            DEFAULT_HUMAN_TIME);
 
+    private final boolean enabled;
     private final boolean overlay;
+    private final boolean autoRun;
     private final int depth;
     private final int threads;
     private final int hash;
@@ -53,9 +60,12 @@ public final class ChessySettings {
     private final String preset;
     private final int humanTime;
 
-    private ChessySettings(boolean overlay, int depth, int threads, int hash, int arrowColor,
-                           int arrowScale, boolean humanize, String preset, int humanTime) {
+    private ChessySettings(boolean enabled, boolean overlay, boolean autoRun, int depth, int threads,
+                           int hash, int arrowColor, int arrowScale, boolean humanize, String preset,
+                           int humanTime) {
+        this.enabled = enabled;
         this.overlay = overlay;
+        this.autoRun = autoRun;
         this.depth = depth;
         this.threads = threads;
         this.hash = hash;
@@ -70,9 +80,10 @@ public final class ChessySettings {
         return active;
     }
 
-    public static ChessySettings of(boolean overlay, int depth, int threads, int hash, int arrowColor,
-                                    int arrowScale, boolean humanize, String preset, int humanTime) {
-        return new ChessySettings(overlay, clamp(depth, MIN_DEPTH, MAX_DEPTH),
+    public static ChessySettings of(boolean enabled, boolean overlay, boolean autoRun, int depth,
+                                    int threads, int hash, int arrowColor, int arrowScale,
+                                    boolean humanize, String preset, int humanTime) {
+        return new ChessySettings(enabled, overlay, autoRun, clamp(depth, MIN_DEPTH, MAX_DEPTH),
                 clamp(threads, MIN_THREADS, MAX_THREADS), clamp(hash, MIN_HASH, MAX_HASH),
                 arrowColor, clamp(arrowScale, MIN_SCALE, MAX_SCALE), humanize,
                 preset == null ? DEFAULT_PRESET : preset.trim().toLowerCase(),
@@ -103,7 +114,9 @@ public final class ChessySettings {
             return active;
         }
         ChessySettings current = active;
-        return of(flag(properties, KEY_OVERLAY, current.overlay),
+        return of(flag(properties, KEY_ENABLED, current.enabled),
+                flag(properties, KEY_OVERLAY, current.overlay),
+                flag(properties, KEY_AUTO_RUN, current.autoRun),
                 number(properties, KEY_DEPTH, current.depth),
                 number(properties, KEY_THREADS, current.threads),
                 number(properties, KEY_HASH, current.hash),
@@ -125,7 +138,9 @@ public final class ChessySettings {
             return false;
         }
         Properties properties = new Properties();
+        properties.setProperty(KEY_ENABLED, Boolean.toString(enabled));
         properties.setProperty(KEY_OVERLAY, Boolean.toString(overlay));
+        properties.setProperty(KEY_AUTO_RUN, Boolean.toString(autoRun));
         properties.setProperty(KEY_DEPTH, Integer.toString(depth));
         properties.setProperty(KEY_THREADS, Integer.toString(threads));
         properties.setProperty(KEY_HASH, Integer.toString(hash));
@@ -144,8 +159,16 @@ public final class ChessySettings {
         return true;
     }
 
+    public boolean enabled() {
+        return enabled;
+    }
+
     public boolean overlay() {
         return overlay;
+    }
+
+    public boolean autoRun() {
+        return autoRun;
     }
 
     public int depth() {
@@ -185,7 +208,8 @@ public final class ChessySettings {
     }
 
     public String describe() {
-        return "overlay=" + overlay + " depth=" + depth + " threads=" + threads + " hash=" + hash
+        return "enabled=" + enabled + " overlay=" + overlay + " autoRun=" + autoRun
+                + " depth=" + depth + " threads=" + threads + " hash=" + hash
                 + " color=" + Integer.toHexString(arrowColor) + " scale=" + arrowScale
                 + " humanize=" + humanize + " preset=" + preset + " humanTime=" + humanTime;
     }

@@ -1,0 +1,455 @@
+package dev.xzyyysh.cheesseygui;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.res.Resources;
+import android.graphics.Color;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.FrameLayout;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+import androidx.annotation.Keep;
+import androidx.appcompat.view.ContextThemeWrapper;
+
+import java.lang.ref.WeakReference;
+
+import dev.xzyyysh.chessengine.ChessySettings;
+import dev.xzyyysh.chessengine.engine.ChessyUci;
+import dev.xzyyysh.chessengine.live.ChessyLive;
+import dev.xzyyysh.chessengine.storage.CheesseyPaths;
+
+@Keep
+public final class ChessyGui {
+
+    private static final String HOST_PACKAGE = "dev.xzyyysh.cheesseyloader";
+    private static final String PREFS = "chessy_gui";
+    private static final String KEY_BUTTON_X = "button_x";
+    private static final String KEY_BUTTON_Y = "button_y";
+    private static final String KEY_MENU_X = "menu_x";
+    private static final String KEY_MENU_Y = "menu_y";
+    private static final int BUTTON_DP = 52;
+    private static final int MIN_MENU_DP = 260;
+    private static final int MAX_MENU_DP = 380;
+    private static final int MARGIN_DP = 8;
+    private static final long STATUS_MS = 500L;
+
+    private static WeakReference<Activity> attached;
+    private static FrameLayout overlay;
+    private static View button;
+    private static View menu;
+    private static boolean open;
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    private static final Runnable status = new Runnable() {
+        @Override
+        public void run() {
+            if (!open) {
+                return;
+            }
+            refresh();
+            MAIN.postDelayed(this, STATUS_MS);
+        }
+    };
+
+    private ChessyGui() {
+    }
+
+    public static void attach(Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        Activity current = attached == null ? null : attached.get();
+        if (current == activity && overlay != null && overlay.getParent() != null) {
+            return;
+        }
+        if (current != null && current != activity) {
+            detach(current);
+        }
+        if (!(activity.getWindow().getDecorView() instanceof ViewGroup)) {
+            return;
+        }
+        Context host = host(activity);
+        if (host == null) {
+            return;
+        }
+        Context themed = new ContextThemeWrapper(host, R.style.ChessyGuiTheme);
+        LayoutInflater inflater = LayoutInflater.from(themed);
+        FrameLayout root = new FrameLayout(host);
+        root.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.setClipChildren(false);
+        root.setClipToPadding(false);
+
+        View pill = inflater.inflate(R.layout.chessy_gui_button, root, false);
+        View panel = inflater.inflate(R.layout.chessy_gui_menu, root, false);
+        int size = menuSize(host);
+        FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(size, size);
+        panel.setLayoutParams(panelParams);
+        panel.setVisibility(View.GONE);
+        root.addView(panel);
+        root.addView(pill);
+        ((ViewGroup) activity.getWindow().getDecorView()).addView(root);
+        if (root.getParent() == null) {
+            return;
+        }
+
+        overlay = root;
+        button = pill;
+        menu = panel;
+        open = false;
+        attached = new WeakReference<>(activity);
+
+        TextView title = panel.findViewById(R.id.chessy_gui_title);
+        title.setText(version(host));
+        title.setOnTouchListener(new Drag(panel, null, ChessyGui::saveMenu));
+
+        Button enable = panel.findViewById(R.id.chessy_gui_enable);
+        CheckBox auto = panel.findViewById(R.id.chessy_gui_auto);
+        Button analyze = panel.findViewById(R.id.chessy_gui_analyze);
+        Button close = panel.findViewById(R.id.chessy_gui_close);
+        SeekBar depth = panel.findViewById(R.id.chessy_gui_depth);
+        TextView depthValue = panel.findViewById(R.id.chessy_gui_depth_value);
+
+        enable.setOnClickListener(clicked -> {
+            ChessySettings settings = ChessySettings.active();
+            save(host, !settings.enabled(), settings.autoRun(), settings.depth());
+            sync(host, panel);
+        });
+        auto.setOnCheckedChangeListener((view, checked) -> {
+            ChessySettings settings = ChessySettings.active();
+            save(host, settings.enabled(), checked, settings.depth());
+        });
+        analyze.setOnClickListener(clicked -> ChessyLive.analyzeNow());
+        close.setOnClickListener(clicked -> close(host));
+        depth.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                depthValue.setText(Integer.toString(ChessySettings.MIN_DEPTH + progress));
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar bar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) {
+                ChessySettings settings = ChessySettings.active();
+                int value = ChessySettings.MIN_DEPTH + bar.getProgress();
+                save(host, settings.enabled(), settings.autoRun(), value);
+            }
+        });
+
+        pill.setOnTouchListener(new Drag(pill, ChessyGui::open, ChessyGui::saveButton));
+        sync(host, panel);
+        positionButton(host);
+    }
+
+    public static void detach(Activity activity) {
+        Activity current = attached == null ? null : attached.get();
+        if (current != activity) {
+            return;
+        }
+        MAIN.removeCallbacks(status);
+        open = false;
+        if (overlay != null) {
+            ViewGroup parent = (ViewGroup) overlay.getParent();
+            if (parent != null) {
+                parent.removeView(overlay);
+            }
+        }
+        overlay = null;
+        button = null;
+        menu = null;
+        attached = null;
+    }
+
+    private static void open() {
+        if (overlay == null || menu == null || button == null) {
+            return;
+        }
+        int[] location = new int[2];
+        button.getLocationInWindow(location);
+        int width = menu.getLayoutParams().width;
+        int height = menu.getLayoutParams().height;
+        int[] screen = screen(button.getContext());
+        int left = clamp(location[0] + button.getWidth() / 2 - width / 2,
+                dp(button.getContext(), MARGIN_DP), screen[0] - width - dp(button.getContext(), MARGIN_DP));
+        int top = clamp(location[1] + button.getHeight() / 2 - height / 2,
+                dp(button.getContext(), MARGIN_DP), screen[1] - height - dp(button.getContext(), MARGIN_DP));
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) menu.getLayoutParams();
+        params.leftMargin = left;
+        params.topMargin = top;
+        menu.setLayoutParams(params);
+        button.setVisibility(View.GONE);
+        menu.setVisibility(View.VISIBLE);
+        menu.bringToFront();
+        open = true;
+        sync(host(button.getContext()), menu);
+        MAIN.removeCallbacks(status);
+        MAIN.post(status);
+        saveMenu();
+    }
+
+    private static void close(Context host) {
+        if (menu == null || button == null) {
+            return;
+        }
+        saveMenu();
+        MAIN.removeCallbacks(status);
+        open = false;
+        menu.setVisibility(View.GONE);
+        positionButton(host);
+        button.setVisibility(View.VISIBLE);
+        button.bringToFront();
+    }
+
+    private static void sync(Context host, View panel) {
+        ChessySettings settings = ChessySettings.active();
+        Button enable = panel.findViewById(R.id.chessy_gui_enable);
+        CheckBox auto = panel.findViewById(R.id.chessy_gui_auto);
+        SeekBar depth = panel.findViewById(R.id.chessy_gui_depth);
+        TextView depthValue = panel.findViewById(R.id.chessy_gui_depth_value);
+        enable.setText(settings.enabled() ? "Cheat enabled" : "Cheat disabled");
+        enable.setTextColor(settings.enabled() ? 0xFF3FB950 : 0xFFF85149);
+        auto.setChecked(settings.autoRun());
+        depth.setProgress(settings.depth() - ChessySettings.MIN_DEPTH);
+        depthValue.setText(Integer.toString(settings.depth()));
+        refresh();
+    }
+
+    private static void refresh() {
+        if (menu == null || button == null) {
+            return;
+        }
+        Context host = host(button.getContext());
+        if (host == null) {
+            return;
+        }
+        ChessySettings settings = ChessySettings.active();
+        ChessyLive.Status status = ChessyLive.status();
+        TextView engine = menu.findViewById(R.id.chessy_gui_engine);
+        TextView eval = menu.findViewById(R.id.chessy_gui_eval);
+        TextView line = menu.findViewById(R.id.chessy_gui_line);
+        TextView depth = menu.findViewById(R.id.chessy_gui_depth_stat);
+        boolean loaded = ChessyUci.available(host);
+        engine.setText("Engine: " + (loaded ? "Stockfish loaded" : "Stockfish missing")
+                + (settings.enabled() ? "" : "  (disabled)"));
+        if (status.analyzing()) {
+            eval.setText("Eval: analyzing...");
+        } else if (status.best() != null) {
+            eval.setText("Eval: " + evaluation(status) + "  depth " + status.depth());
+        } else if (status.error() != null) {
+            eval.setText("Eval: " + status.error());
+        } else {
+            eval.setText("Eval: idle");
+        }
+        line.setText("Best: " + (status.best() == null ? "-" : status.best())
+                + "\n" + (status.line() == null ? "" : status.line()));
+        depth.setText("Depth " + (status.depth() > 0 ? status.depth() : settings.depth())
+                + "  |  threads " + settings.threads() + "  |  hash " + settings.hash());
+    }
+
+    private static String evaluation(ChessyLive.Status status) {
+        if (status.mate() != 0) {
+            return "M" + status.mate();
+        }
+        int cp = status.cp();
+        int value = Math.abs(cp);
+        String sign = cp < 0 ? "-" : "+";
+        return sign + (value / 100) + "." + String.format(java.util.Locale.US, "%02d", value % 100);
+    }
+
+    private static void save(Context host, boolean enabled, boolean autoRun, int depth) {
+        ChessySettings settings = ChessySettings.active();
+        ChessySettings next = ChessySettings.of(enabled, settings.overlay(), autoRun, depth,
+                settings.threads(), settings.hash(), settings.arrowColor(), settings.arrowScale(),
+                settings.humanize(), settings.preset(), settings.humanTime());
+        next.save(CheesseyPaths.of(host).getRoot());
+    }
+
+    private static void positionButton(Context host) {
+        if (button == null || overlay == null) {
+            return;
+        }
+        SharedPreferences prefs = host.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        int[] screen = screen(host);
+        int size = dp(host, BUTTON_DP);
+        int x = prefs.getInt(KEY_BUTTON_X, screen[0] - size - dp(host, 16));
+        int y = prefs.getInt(KEY_BUTTON_Y, screen[1] / 3);
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) button.getLayoutParams();
+        if (params == null) {
+            params = new FrameLayout.LayoutParams(size, size);
+        }
+        params.width = size;
+        params.height = size;
+        params.leftMargin = clamp(x, 0, Math.max(0, screen[0] - size));
+        params.topMargin = clamp(y, 0, Math.max(0, screen[1] - size));
+        button.setLayoutParams(params);
+    }
+
+    private static void saveButton() {
+        if (button == null) {
+            return;
+        }
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) button.getLayoutParams();
+        pref(button.getContext()).edit()
+                .putInt(KEY_BUTTON_X, params.leftMargin)
+                .putInt(KEY_BUTTON_Y, params.topMargin)
+                .apply();
+    }
+
+    private static void saveMenu() {
+        if (menu == null) {
+            return;
+        }
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) menu.getLayoutParams();
+        pref(menu.getContext()).edit()
+                .putInt(KEY_MENU_X, params.leftMargin)
+                .putInt(KEY_MENU_Y, params.topMargin)
+                .apply();
+    }
+
+    private static SharedPreferences pref(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static String version(Context host) {
+        try {
+            PackageInfo info = host.getPackageManager().getPackageInfo(HOST_PACKAGE, 0);
+            return "Cheessey " + info.versionName + " (" + info.versionCode + ")";
+        } catch (Throwable throwable) {
+            return "Cheessey";
+        }
+    }
+
+    private static Context host(Context context) {
+        Context current = context;
+        while (current != null) {
+            if (isHost(current)) {
+                return current;
+            }
+            if (!(current instanceof ContextWrapper)) {
+                break;
+            }
+            Context base = ((ContextWrapper) current).getBaseContext();
+            if (base == null || base == current) {
+                break;
+            }
+            current = base;
+        }
+        return isHost(context) ? context : null;
+    }
+
+    private static boolean isHost(Context context) {
+        try {
+            String name = context.getResources().getResourceName(R.layout.chessy_gui_menu);
+            return name != null && name.startsWith(HOST_PACKAGE + ":");
+        } catch (Throwable throwable) {
+            return false;
+        }
+    }
+
+    private static int[] screen(Context context) {
+        WindowManager manager = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+        if (manager != null) {
+            android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
+            manager.getDefaultDisplay().getRealMetrics(metrics);
+            return new int[]{metrics.widthPixels, metrics.heightPixels};
+        }
+        Resources resources = context.getResources();
+        return new int[]{resources.getDisplayMetrics().widthPixels,
+                resources.getDisplayMetrics().heightPixels};
+    }
+
+    private static int dp(Context context, int value) {
+        return Math.round(value * context.getResources().getDisplayMetrics().density);
+    }
+
+    private static int clamp(int value, int min, int max) {
+        if (max < min) {
+            return min;
+        }
+        return value < min ? min : (value > max ? max : value);
+    }
+
+    private static int menuSize(Context context) {
+        int[] screen = screen(context);
+        int value = Math.round(Math.min(screen[0], screen[1]) * 0.88f);
+        return clamp(value, dp(context, MIN_MENU_DP), dp(context, MAX_MENU_DP));
+    }
+
+    private static final class Drag implements View.OnTouchListener {
+
+        private final View target;
+        private final Runnable tap;
+        private final Runnable save;
+        private final int slop;
+        private float downX;
+        private float downY;
+        private int startLeft;
+        private int startTop;
+        private boolean moved;
+
+        private Drag(View target, Runnable tap, Runnable save) {
+            this.target = target;
+            this.tap = tap;
+            this.save = save;
+            this.slop = ViewConfiguration.get(target.getContext()).getScaledTouchSlop();
+        }
+
+        @Override
+        public boolean onTouch(View view, MotionEvent event) {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    downX = event.getRawX();
+                    downY = event.getRawY();
+                    FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) target.getLayoutParams();
+                    startLeft = params.leftMargin;
+                    startTop = params.topMargin;
+                    moved = false;
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    float dx = event.getRawX() - downX;
+                    float dy = event.getRawY() - downY;
+                    if (!moved && Math.hypot(dx, dy) < slop) {
+                        return true;
+                    }
+                    moved = true;
+                    FrameLayout.LayoutParams moving = (FrameLayout.LayoutParams) target.getLayoutParams();
+                    int[] screen = screen(target.getContext());
+                    moving.leftMargin = clamp(startLeft + (int) dx, 0,
+                            Math.max(0, screen[0] - moving.width));
+                    moving.topMargin = clamp(startTop + (int) dy, 0,
+                            Math.max(0, screen[1] - moving.height));
+                    target.setLayoutParams(moving);
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    if (moved) {
+                        if (save != null) {
+                            save.run();
+                        }
+                    } else if (event.getActionMasked() == MotionEvent.ACTION_UP && tap != null) {
+                        tap.run();
+                    }
+                    return true;
+                default:
+                    return false;
+            }
+        }
+    }
+}
