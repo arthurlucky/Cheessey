@@ -241,7 +241,6 @@ public final class ChessyGui {
         button = null;
         menu = null;
         attached = null;
-        announced = false;
     }
 
     private static void open() {
