@@ -1,5 +1,8 @@
 package dev.xzyyysh.cheesseyloader.shell;
 
+import android.content.ComponentName;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 
@@ -28,6 +31,11 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (savedInstanceState == null && forward(getIntent())) {
+            return;
+        }
+
         setContentView(R.layout.activity_main);
         applySystemBarInsets();
 
@@ -50,6 +58,32 @@ public class MainActivity extends AppCompatActivity {
             return true;
         });
         Cheessey.i("shell ready, guest=" + ChessyConfig.PACKAGE_NAME);
+    }
+
+    private boolean forward(Intent intent) {
+        if (!external(intent)) {
+            return false;
+        }
+        Intent guest = new Intent(intent);
+        Uri data = intent.getData();
+        guest.setComponent(new ComponentName(this, data == null
+                ? ChessyConfig.LAUNCHER_ACTIVITY : ChessyConfig.HOME_ACTIVITY));
+        guest.setPackage(null);
+        startActivity(guest);
+        Cheessey.i("shell forwarding external intent action=" + intent.getAction() + " data=" + data);
+        finish();
+        return true;
+    }
+
+    private static boolean external(Intent intent) {
+        if (intent == null) {
+            return false;
+        }
+        if (intent.getData() != null || intent.hasExtra(Intent.EXTRA_SHORTCUT_ID)) {
+            return true;
+        }
+        String action = intent.getAction();
+        return action != null && !Intent.ACTION_MAIN.equals(action);
     }
 
     private void applySystemBarInsets() {

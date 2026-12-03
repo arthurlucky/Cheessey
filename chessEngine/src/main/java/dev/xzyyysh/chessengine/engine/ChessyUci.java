@@ -44,6 +44,11 @@ public final class ChessyUci {
         return binary(context) != null;
     }
 
+    private static boolean alive() {
+        Process current = process;
+        return current != null && current.isAlive();
+    }
+
     public static boolean start(Context context) {
         synchronized (LOCK) {
             if (process != null && process.isAlive()) {
@@ -165,7 +170,16 @@ public final class ChessyUci {
             Map<Integer, ChessyCandidate> candidates = new LinkedHashMap<>();
             long deadline = System.currentTimeMillis() + SEARCH_TIMEOUT_MS;
             while (System.currentTimeMillis() < deadline) {
-                String line = await(deadline - System.currentTimeMillis(), null);
+                if (!alive()) {
+                    CheesseyInit.e("uci process lost while searching");
+                    stop();
+                    return ChessyEngine.Analysis.failed("engine lost");
+                }
+                long left = deadline - System.currentTimeMillis();
+                if (left <= 0) {
+                    break;
+                }
+                String line = await(Math.min(left, 250L), null);
                 if (line == null) {
                     break;
                 }
