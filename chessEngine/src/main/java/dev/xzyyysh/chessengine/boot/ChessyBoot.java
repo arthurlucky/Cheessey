@@ -18,6 +18,7 @@ import dev.xzyyysh.chessengine.runtime.ChessyFlags;
 import dev.xzyyysh.chessengine.runtime.ChessyProviders;
 import dev.xzyyysh.chessengine.runtime.ChessyTelemetry;
 import dev.xzyyysh.chessengine.storage.CheesseyPaths;
+import java.io.File;
 
 public final class ChessyBoot {
 
@@ -40,7 +41,8 @@ public final class ChessyBoot {
                 return false;
             }
 
-            ChessyPackage chessy = ChessyPackage.read(host.getPackageManager(), source);
+            ChessyPackage chessy = ChessyPackage.read(host.getPackageManager(), source,
+                    new File(paths.getRoot(), ChessyPackage.CACHE_NAME));
             ChessySupport.Status status = ChessySupport.evaluate(source, chessy);
             if (status != ChessySupport.Status.READY) {
                 String reason = ChessySupport.describe(status, source, chessy);

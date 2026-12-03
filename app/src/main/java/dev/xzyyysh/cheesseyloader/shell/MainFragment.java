@@ -37,6 +37,7 @@ import dev.xzyyysh.chessengine.loader.ChessyPackage;
 import dev.xzyyysh.chessengine.loader.ChessySource;
 import dev.xzyyysh.chessengine.loader.ChessySupport;
 import dev.xzyyysh.chessengine.storage.CheesseyPaths;
+import java.io.File;
 
 public class MainFragment extends Fragment {
 
@@ -169,7 +170,8 @@ public class MainFragment extends Fragment {
             Context context = requireContext().getApplicationContext();
             CheesseyPaths paths = CheesseyPaths.of(context);
             ChessySource source = ChessySource.resolve(context, paths);
-            ChessyPackage chessy = ChessyPackage.readLight(context.getPackageManager(), source);
+            ChessyPackage chessy = ChessyPackage.readLight(context.getPackageManager(), source,
+                    new File(paths.getRoot(), ChessyPackage.CACHE_NAME));
             handler.post(() -> finishChessyCheck(source, chessy));
         });
     }
