@@ -142,6 +142,7 @@ public class ChessyInstrumentation extends Instrumentation {
     @Override
     public void callActivityOnResume(Activity activity) {
         base.callActivityOnResume(activity);
+        ChessyLive.attach(activity);
     }
 
     @Override
