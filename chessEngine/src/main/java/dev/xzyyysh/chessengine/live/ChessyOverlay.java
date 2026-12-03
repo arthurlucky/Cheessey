@@ -14,6 +14,8 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 
 import dev.xzyyysh.chessengine.CheesseyInit;
 import dev.xzyyysh.chessengine.ChessySettings;
@@ -32,7 +34,7 @@ public final class ChessyOverlay {
         if (activity == null || uci == null || uci.length() < 4) {
             return;
         }
-        MAIN.post(() -> draw(activity, uci, cp, turn));
+        MAIN.post(() -> draw(activity, uci, cp, turn, 0));
     }
 
     public static void clear(Activity activity) {
@@ -62,11 +64,14 @@ public final class ChessyOverlay {
         });
     }
 
-    private static void draw(Activity activity, String uci, int cp, char turn) {
+    private static void draw(Activity activity, String uci, int cp, char turn, int attempt) {
         try {
             View board = board(activity.getWindow().getDecorView());
             View root = content(activity);
-            if (!(root instanceof ViewGroup)) {
+            if (!(root instanceof ViewGroup) || board == null) {
+                if (attempt < 20 && !activity.isFinishing()) {
+                    MAIN.postDelayed(() -> draw(activity, uci, cp, turn, attempt + 1), 250L);
+                }
                 return;
             }
             ViewGroup group = (ViewGroup) root;
@@ -79,7 +84,10 @@ public final class ChessyOverlay {
                 group.addView(view, params);
             }
             boolean flip = view.flipped(board);
-            boolean ours = (turn == 'b') == flip;
+            boolean puzzle = activity.getClass().getName().contains("puzzle");
+            boolean ours = puzzle || (turn == 'b') == flip;
+            CheesseyInit.d("overlay ours=" + ours + " flip=" + flip + " puzzle=" + puzzle
+                    + " board=" + board.getWidth() + "x" + board.getHeight());
             view.setMove(board, ours ? uci : null, cp);
         } catch (Throwable throwable) {
             CheesseyInit.e("overlay failed", throwable);
@@ -91,22 +99,40 @@ public final class ChessyOverlay {
     }
 
     private static View board(View root) {
+        List<View> found = new ArrayList<>();
+        boards(root, found);
+        View best = null;
+        int area = 0;
+        for (View view : found) {
+            if (!view.isShown()) {
+                continue;
+            }
+            int size = view.getWidth() * view.getHeight();
+            if (size > area) {
+                area = size;
+                best = view;
+            }
+        }
+        if (best != null) {
+            return best;
+        }
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    private static void boards(View root, List<View> found) {
         if (root == null) {
-            return null;
+            return;
         }
         if (BOARD_VIEW.equals(root.getClass().getName())) {
-            return root;
+            found.add(root);
+            return;
         }
         if (root instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) root;
             for (int index = 0; index < group.getChildCount(); index++) {
-                View found = board(group.getChildAt(index));
-                if (found != null) {
-                    return found;
-                }
+                boards(group.getChildAt(index), found);
             }
         }
-        return null;
     }
 
     private static final class Arrow extends View {
@@ -142,7 +168,9 @@ public final class ChessyOverlay {
 
         @Override
         protected void onDraw(Canvas canvas) {
-            if (board == null || uci == null || uci.length() < 4 || !board.isShown()) {
+            if (board == null || uci == null || uci.length() < 4 || !board.isShown()
+                    || board.getWidth() <= 0 || board.getHeight() <= 0) {
+                postInvalidateDelayed(250L);
                 return;
             }
             int[] anchor = new int[2];
