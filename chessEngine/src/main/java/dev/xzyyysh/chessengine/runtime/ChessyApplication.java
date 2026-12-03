@@ -4,9 +4,23 @@ import android.app.Application;
 import android.content.Context;
 import android.content.ContextWrapper;
 import dev.xzyyysh.chessengine.Cheessey;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
 public final class ChessyApplication {
+
+    private static final Field BASE;
+
+    static {
+        Field base = null;
+        try {
+            base = ContextWrapper.class.getDeclaredField("mBase");
+            base.setAccessible(true);
+        } catch (Throwable throwable) {
+            Cheessey.e("cannot access ContextWrapper.mBase", throwable);
+        }
+        BASE = base;
+    }
 
     private final Application application;
 
@@ -35,6 +49,9 @@ public final class ChessyApplication {
     private static void attachBaseContext(Application application, Context context) throws Exception {
         Method method = ContextWrapper.class.getDeclaredMethod("attachBaseContext", Context.class);
         method.setAccessible(true);
+        if (BASE != null) {
+            BASE.set(application, null);
+        }
         method.invoke(application, context);
     }
 
