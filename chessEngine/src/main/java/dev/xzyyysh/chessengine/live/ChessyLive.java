@@ -335,11 +335,7 @@ public final class ChessyLive {
             ChessySettings settings = ChessySettings.active();
             if (!settings.enabled()) {
                 analyzing = false;
-                if (!disabledStopped) {
-                    disabledStopped = true;
-                    CheesseyInit.i("live engine stopped: disabled");
-                    ChessyUci.stop();
-                }
+                stopEngine("disabled");
                 ChessyOverlay.clear(target);
                 continue;
             }
@@ -366,16 +362,28 @@ public final class ChessyLive {
                 lastError = analysis.error;
             }
             CheesseyInit.i("live best=" + analysis.describe() + " ms=" + elapsed + " fen=" + fen);
-            if (analysis.ok && settings.enabled()) {
-                if (settings.overlay()) {
+            ChessySettings latest = ChessySettings.active();
+            if (analysis.ok && latest.enabled()) {
+                if (latest.overlay()) {
                     ChessyOverlay.update(target, analysis.move, analysis.cp, turnOf(fen));
                 } else {
                     ChessyOverlay.clear(target);
                 }
-            } else if (!settings.enabled() || ChessyUci.GAME_OVER.equals(analysis.error)) {
+            } else if (!latest.enabled() || ChessyUci.GAME_OVER.equals(analysis.error)) {
                 ChessyOverlay.clear(target);
             }
         }
+    }
+
+    private static void stopEngine(String reason) {
+        if (disabledStopped) {
+            return;
+        }
+        disabledStopped = true;
+        CheesseyInit.i("live engine stopped: " + reason);
+        Thread release = new Thread(ChessyUci::stop, "chessy-uci-stop");
+        release.setDaemon(true);
+        release.start();
     }
 
     private static void report(Snapshot snapshot) {
@@ -384,12 +392,18 @@ public final class ChessyLive {
             lastFen = live;
         }
         ChessySettings settings = ChessySettings.active();
+        if (!settings.enabled()) {
+            pendingFen = null;
+            submittedFen = null;
+            analyzing = false;
+            stopEngine("disabled");
+            ChessyOverlay.clear(target);
+        } else {
+            disabledStopped = false;
+        }
         if (live != null && !live.equals(submittedFen) && settings.enabled() && settings.autoRun()) {
             submittedFen = live;
             pendingFen = live;
-        }
-        if (!settings.enabled()) {
-            ChessyOverlay.clear(target);
         }
         for (Map.Entry<String, String> entry : snapshot.fens.entrySet()) {
             String path = entry.getKey();
