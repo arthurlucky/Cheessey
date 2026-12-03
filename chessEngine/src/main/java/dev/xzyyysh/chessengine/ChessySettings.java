@@ -8,7 +8,7 @@ import java.util.Properties;
 public final class ChessySettings {
 
     public static final String FILE_NAME = "settings.properties";
-    public static final int MIN_DEPTH = 8;
+    public static final int MIN_DEPTH = 4;
     public static final int MAX_DEPTH = 26;
     public static final int MIN_THREADS = 1;
     public static final int MAX_THREADS = 8;
@@ -30,7 +30,7 @@ public final class ChessySettings {
     private static final String KEY_HUMAN_TIME = "human_time";
 
     private static final boolean DEFAULT_OVERLAY = true;
-    private static final int DEFAULT_DEPTH = 18;
+    private static final int DEFAULT_DEPTH = 4;
     private static final int DEFAULT_THREADS = 2;
     private static final int DEFAULT_HASH = 64;
     private static final int DEFAULT_ARROW_COLOR = 0xD981B64C;
