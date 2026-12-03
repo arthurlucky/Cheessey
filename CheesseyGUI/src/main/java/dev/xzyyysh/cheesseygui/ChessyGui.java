@@ -51,8 +51,6 @@ public final class ChessyGui {
     private static final String PREFS = "chessy_gui";
     private static final String KEY_BUTTON_X = "button_x";
     private static final String KEY_BUTTON_Y = "button_y";
-    private static final String KEY_MENU_DX = "menu_dx";
-    private static final String KEY_MENU_DY = "menu_dy";
     private static final int BUTTON_DP = 52;
     private static final int MIN_MENU_DP = 260;
     private static final int MAX_MENU_DP = 380;
@@ -226,10 +224,8 @@ public final class ChessyGui {
         FrameLayout.LayoutParams bp = (FrameLayout.LayoutParams) button.getLayoutParams();
         int[] area = area(button.getContext());
         int margin = dp(button.getContext(), MARGIN_DP);
-        int dx = pref(button.getContext()).getInt(KEY_MENU_DX, (bp.width - width) / 2);
-        int dy = pref(button.getContext()).getInt(KEY_MENU_DY, (bp.height - height) / 2);
-        int left = clamp(bp.leftMargin + dx, margin, Math.max(margin, area[0] - width - margin));
-        int top = clamp(bp.topMargin + dy, margin, Math.max(margin, area[1] - height - margin));
+        int left = clamp(bp.leftMargin, margin, Math.max(margin, area[0] - width - margin));
+        int top = clamp(bp.topMargin, margin, Math.max(margin, area[1] - height - margin));
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) menu.getLayoutParams();
         params.leftMargin = left;
         params.topMargin = top;
@@ -360,10 +356,10 @@ public final class ChessyGui {
         }
         FrameLayout.LayoutParams mp = (FrameLayout.LayoutParams) menu.getLayoutParams();
         FrameLayout.LayoutParams bp = (FrameLayout.LayoutParams) button.getLayoutParams();
-        pref(menu.getContext()).edit()
-                .putInt(KEY_MENU_DX, mp.leftMargin - bp.leftMargin)
-                .putInt(KEY_MENU_DY, mp.topMargin - bp.topMargin)
-                .apply();
+        bp.leftMargin = mp.leftMargin;
+        bp.topMargin = mp.topMargin;
+        button.setLayoutParams(bp);
+        saveButton();
     }
 
     private static SharedPreferences pref(Context context) {
