@@ -10,6 +10,9 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.res.Resources;
 import android.graphics.Color;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
@@ -56,14 +59,30 @@ public final class ChessyGui {
     private static final int MAX_MENU_DP = 380;
     private static final int MARGIN_DP = 8;
     private static final long STATUS_MS = 500L;
+    private static final long TITLE_MS = 60L;
 
     private static WeakReference<Activity> attached;
     private static FrameLayout overlay;
     private static View button;
     private static View menu;
+    private static TextView title;
+    private static String titleLabel;
+    private static float hue;
     private static boolean open;
     private static boolean announced;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    private static final Runnable titleTick = new Runnable() {
+        @Override
+        public void run() {
+            if (title == null || !open) {
+                return;
+            }
+            hue = (hue + 4f) % 360f;
+            paintTitle();
+            MAIN.postDelayed(this, TITLE_MS);
+        }
+    };
 
     private static final Runnable status = new Runnable() {
         @Override
@@ -150,8 +169,9 @@ public final class ChessyGui {
         open = false;
         attached = new WeakReference<>(activity);
 
-        TextView title = panel.findViewById(R.id.chessy_gui_title);
-        title.setText(version(host));
+        title = panel.findViewById(R.id.chessy_gui_title);
+        titleLabel = version(host);
+        paintTitle();
         title.setOnTouchListener(new Drag(panel, null, ChessyGui::saveMenu, null));
 
         TextView footer = panel.findViewById(R.id.chessy_gui_footer);
@@ -207,7 +227,10 @@ public final class ChessyGui {
         }
         Cheessey.i("gui detach " + (activity == null ? "-" : activity.getClass().getName()));
         MAIN.removeCallbacks(status);
+        MAIN.removeCallbacks(titleTick);
         open = false;
+        title = null;
+        titleLabel = null;
         if (overlay != null) {
             ViewGroup parent = (ViewGroup) overlay.getParent();
             if (parent != null) {
@@ -240,6 +263,8 @@ public final class ChessyGui {
         menu.setVisibility(View.VISIBLE);
         menu.bringToFront();
         open = true;
+        MAIN.removeCallbacks(titleTick);
+        MAIN.post(titleTick);
         Cheessey.i("gui open button=" + bp.leftMargin + "," + bp.topMargin
                 + " panel=" + left + "," + top + " size=" + width);
         sync(host(button.getContext()), menu);
@@ -254,6 +279,7 @@ public final class ChessyGui {
         }
         saveMenu();
         MAIN.removeCallbacks(status);
+        MAIN.removeCallbacks(titleTick);
         open = false;
         Cheessey.i("gui close");
         menu.setVisibility(View.GONE);
@@ -275,6 +301,20 @@ public final class ChessyGui {
         depth.setProgress(settings.depth() - ChessySettings.MIN_DEPTH);
         depthValue.setText(Integer.toString(settings.depth()));
         refresh();
+    }
+
+    private static void paintTitle() {
+        if (title == null || titleLabel == null) {
+            return;
+        }
+        SpannableString text = new SpannableString(titleLabel);
+        int accent = titleLabel.indexOf(' ') + 1;
+        if (accent > 0 && accent < titleLabel.length()) {
+            int color = Color.HSVToColor(new float[]{hue, 0.72f, 1f});
+            text.setSpan(new ForegroundColorSpan(color), accent, titleLabel.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        title.setText(text);
     }
 
     private static void refresh() {
