@@ -1,9 +1,7 @@
 package dev.xzyyysh.cheesseyloader.shell;
 
 import android.content.ComponentName;
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -53,18 +51,25 @@ public class MainActivity extends AppCompatActivity {
                     .commitNow();
         }
 
-        int tab = tab();
+        int tab = savedInstanceState == null
+                ? R.id.nav_main : savedInstanceState.getInt(KEY_TAB, R.id.nav_main);
         show(tab);
 
         BottomNavigationView nav = findViewById(R.id.shell_nav);
         nav.setSelectedItemId(tab);
         nav.setOnItemSelectedListener(item -> {
-            remember(item.getItemId());
             show(item.getItemId());
             return true;
         });
         ChessyTheme.fadeIn(this);
         Cheessey.i("shell ready, guest=" + ChessyConfig.PACKAGE_NAME);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        BottomNavigationView nav = findViewById(R.id.shell_nav);
+        outState.putInt(KEY_TAB, nav == null ? R.id.nav_main : nav.getSelectedItemId());
     }
 
     private boolean forward(Intent intent) {
@@ -101,19 +106,6 @@ public class MainActivity extends AppCompatActivity {
             view.setPadding(bars.left, bars.top, bars.right, 0);
             return insets;
         });
-    }
-
-    private int tab() {
-        int stored = prefs().getInt(KEY_TAB, R.id.nav_main);
-        return stored == R.id.nav_settings ? stored : R.id.nav_main;
-    }
-
-    private void remember(int itemId) {
-        prefs().edit().putInt(KEY_TAB, itemId).apply();
-    }
-
-    private SharedPreferences prefs() {
-        return getSharedPreferences(ChessyTheme.PREFS, Context.MODE_PRIVATE);
     }
 
     @NonNull
