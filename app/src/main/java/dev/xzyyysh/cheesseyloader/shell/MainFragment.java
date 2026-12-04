@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -202,11 +203,30 @@ public class MainFragment extends Fragment {
         if (!isAdded()) {
             return;
         }
-        new AlertDialog.Builder(requireContext())
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
                 .setTitle(title(status))
                 .setMessage(message(status, chessy))
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
+                .setPositiveButton(android.R.string.ok, null);
+        if (status == ChessySupport.Status.NO_SOURCE) {
+            builder.setNeutralButton(R.string.install, (dialog, which) -> install());
+        }
+        builder.show();
+    }
+
+    private void install() {
+        Context context = requireContext();
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("market://details?id=" + ChessyConfig.PACKAGE_NAME)));
+        } catch (Throwable throwable) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/apps/details?id="
+                                + ChessyConfig.PACKAGE_NAME)));
+            } catch (Throwable ignored) {
+                Cheessey.w(TAG + " no store app for " + ChessyConfig.PACKAGE_NAME);
+            }
+        }
     }
 
     private int title(ChessySupport.Status status) {
