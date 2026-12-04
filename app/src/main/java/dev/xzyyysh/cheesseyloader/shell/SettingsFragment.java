@@ -67,7 +67,7 @@ public class SettingsFragment extends Fragment {
         theme.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View selected, int position, long id) {
-                ChessyTheme.save(requireContext(), ChessyTheme.mode(position));
+                ChessyTheme.saveAndFade(requireActivity(), ChessyTheme.mode(position));
             }
 
             @Override

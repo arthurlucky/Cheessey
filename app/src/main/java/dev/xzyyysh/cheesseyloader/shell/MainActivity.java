@@ -63,6 +63,7 @@ public class MainActivity extends AppCompatActivity {
             show(item.getItemId());
             return true;
         });
+        ChessyTheme.fadeIn(this);
         Cheessey.i("shell ready, guest=" + ChessyConfig.PACKAGE_NAME);
     }
 
