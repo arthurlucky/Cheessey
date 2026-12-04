@@ -65,6 +65,10 @@ public final class ChessyGui {
     private static final String KEY_BUTTON_Y = "button_y";
     private static final String KEY_APPEARANCE = "appearance";
     private static final String KEY_LANGUAGE = "language";
+    private static final String KEY_OPACITY = "opacity";
+    private static final int MIN_OPACITY = 20;
+    private static final int MAX_OPACITY = 100;
+    private static final int DEFAULT_OPACITY = 95;
     private static final String DARK = "dark";
     private static final String LIGHT = "light";
     private static final String ENGLISH = "en";
@@ -253,6 +257,30 @@ public final class ChessyGui {
         appearanceRow.setOnClickListener(clicked -> chooseAppearance(host, appearanceRow));
         View languageRow = panel.findViewById(R.id.chessy_gui_language_row);
         languageRow.setOnClickListener(clicked -> chooseLanguage(host, languageRow));
+
+        SeekBar opacity = panel.findViewById(R.id.chessy_gui_opacity);
+        TextView opacityValue = panel.findViewById(R.id.chessy_gui_opacity_value);
+        opacity.setProgress(opacity(host) - MIN_OPACITY);
+        opacityValue.setText(text(host, R.string.chessy_gui_opacity_value, opacity(host)));
+        opacity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                int value = MIN_OPACITY + progress;
+                opacityValue.setText(text(host, R.string.chessy_gui_opacity_value, value));
+                applyOpacity(value);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar bar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) {
+                pref(host).edit()
+                        .putInt(KEY_OPACITY, MIN_OPACITY + bar.getProgress()).apply();
+            }
+        });
+        applyOpacity(opacity(host));
         labels(host);
         depth.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
@@ -426,6 +454,27 @@ public final class ChessyGui {
         if (language != null) {
             language.setText(R.string.chessy_gui_english);
         }
+    }
+
+    private static void applyOpacity(int percent) {
+        if (menu == null) {
+            return;
+        }
+        Drawable background = menu.getBackground();
+        if (background == null) {
+            return;
+        }
+        int alpha = Math.round(255f * percent / 100f);
+        background.mutate().setAlpha(clamp(alpha, 0, 255));
+    }
+
+    private static int opacity(Context context) {
+        Context host = host(context);
+        if (host == null) {
+            return DEFAULT_OPACITY;
+        }
+        int value = pref(host).getInt(KEY_OPACITY, DEFAULT_OPACITY);
+        return clamp(value, MIN_OPACITY, MAX_OPACITY);
     }
 
     private static String appearance(Context context) {

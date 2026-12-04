@@ -7,7 +7,7 @@
     <color name="chessy_gui_green_pressed">#FF2F9140</color>
     <color name="chessy_gui_red">#F85149</color>
     <color name="chessy_gui_line">#3A3A3A</color>
-    <color name="chessy_gui_panel">#F2121212</color>
+    <color name="chessy_gui_panel">#FF121212</color>
     <color name="chessy_gui_card">#FF1E1E1E</color>
     <color name="chessy_gui_button">#FF4A4A4A</color>
     <color name="chessy_gui_button_pressed">#FF2B2B2B</color>
@@ -19,7 +19,7 @@
     <color name="chessy_gui_accent_light_pressed">#FF166328</color>
     <color name="chessy_gui_red_light">#FFC62828</color>
     <color name="chessy_gui_line_light">#FFDDDDDD</color>
-    <color name="chessy_gui_panel_light">#F2F7F7F7</color>
+    <color name="chessy_gui_panel_light">#FFF7F7F7</color>
     <color name="chessy_gui_card_light">#F7FFFFFF</color>
     <color name="chessy_gui_button_light">#FFEAEAEA</color>
     <color name="chessy_gui_button_pressed_light">#FFD8D8D8</color>
