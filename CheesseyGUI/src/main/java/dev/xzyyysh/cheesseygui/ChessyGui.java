@@ -40,6 +40,7 @@ import java.io.StringWriter;
 import java.lang.ref.WeakReference;
 
 import dev.xzyyysh.chessengine.Cheessey;
+import dev.xzyyysh.chessengine.CheesseyInit;
 import dev.xzyyysh.chessengine.ChessyConfig;
 import dev.xzyyysh.chessengine.ChessySettings;
 import dev.xzyyysh.chessengine.engine.ChessyHuman;
@@ -208,7 +209,17 @@ public final class ChessyGui {
         });
         presetPrev.setOnClickListener(clicked -> shiftPreset(host, panel, -1));
         presetNext.setOnClickListener(clicked -> shiftPreset(host, panel, 1));
-        analyze.setOnClickListener(clicked -> ChessyLive.analyzeNow());
+        analyze.setOnClickListener(clicked -> {
+            if (!ChessySettings.active().enabled()) {
+                note(host, "first, enable the cheat buddy.");
+                return;
+            }
+            if (!ChessyLive.inGame()) {
+                note(host, "no game found to analyze.");
+                return;
+            }
+            ChessyLive.analyzeNow();
+        });
         close.setOnClickListener(clicked -> close(host));
         depth.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
@@ -388,6 +399,11 @@ public final class ChessyGui {
                 settings.threads(), settings.hash(), settings.arrowColor(), settings.arrowScale(),
                 humanize, preset, settings.humanTime());
         next.save(CheesseyPaths.of(host).getRoot());
+    }
+
+    private static void note(Context host, String message) {
+        CheesseyInit.i("gui note " + message);
+        Toast.makeText(host, message, Toast.LENGTH_SHORT).show();
     }
 
     private static void warmUp(Context host) {

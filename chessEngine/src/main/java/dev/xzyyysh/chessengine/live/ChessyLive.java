@@ -83,6 +83,10 @@ public final class ChessyLive {
         CheesseyInit.i("live analyze requested fen=" + fen);
     }
 
+    public static boolean inGame() {
+        return target != null;
+    }
+
     public static Status status() {
         return new Status(lastFen, lastBest, lastLine, lastError, lastCp, lastMate,
                 lastDepth, analyzing);
