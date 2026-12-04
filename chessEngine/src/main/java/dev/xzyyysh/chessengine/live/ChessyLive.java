@@ -186,10 +186,10 @@ public final class ChessyLive {
             guiHome(activity);
             return;
         }
-        gui(activity, true);
         if (!isGameScreen(name)) {
             return;
         }
+        gui(activity, true);
         CheesseyInit.i("live attach " + name);
         ChessyFlags.apply(activity.getClass().getClassLoader());
         if (paths == null) {

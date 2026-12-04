@@ -23,6 +23,8 @@
     </style>
 
     <style name="Theme.Cheessey.Splash" parent="Theme.Cheessey.Loader">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowBackground">@color/chessy_splash_background</item>
         <item name="android:windowSplashScreenBackground">@color/chessy_splash_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/chessy_splash</item>

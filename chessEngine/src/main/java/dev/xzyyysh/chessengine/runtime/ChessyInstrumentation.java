@@ -99,7 +99,6 @@ public class ChessyInstrumentation extends Instrumentation {
         ChessyWatchdog.attach(Thread.currentThread());
         prepare(activity);
         base.callActivityOnCreate(activity, icicle);
-        applyBars(activity);
         watchFirstFrame(activity);
         ChessyLive.attach(activity);
     }
@@ -109,7 +108,6 @@ public class ChessyInstrumentation extends Instrumentation {
         ChessyWatchdog.attach(Thread.currentThread());
         prepare(activity);
         base.callActivityOnCreate(activity, icicle, persistentState);
-        applyBars(activity);
         watchFirstFrame(activity);
     }
 
@@ -230,6 +228,7 @@ public class ChessyInstrumentation extends Instrumentation {
             writeField(activity, "mTheme", theme);
             writeField(activity, "mThemeResource", info.theme);
             applyWindowBackground(activity, theme);
+            applyBars(activity);
             Cheessey.i("activity theme applied " + Integer.toHexString(info.theme)
                     + " for " + activity.getClass().getName());
         } catch (Throwable throwable) {
@@ -245,10 +244,16 @@ public class ChessyInstrumentation extends Instrumentation {
             }
             Resources.Theme theme = activity.getTheme();
             TypedValue value = new TypedValue();
-            if (theme == null || !theme.resolveAttribute(android.R.attr.windowLightStatusBar, value, true)) {
+            int background = barColor(activity, theme, value);
+            boolean light;
+            if (background != 0) {
+                light = isLight(background);
+            } else if (theme != null
+                    && theme.resolveAttribute(android.R.attr.windowLightStatusBar, value, true)) {
+                light = value.data != 0;
+            } else {
                 return;
             }
-            boolean light = value.data != 0;
             View decor = window.getDecorView();
             if (decor == null) {
                 return;
@@ -267,10 +272,56 @@ public class ChessyInstrumentation extends Instrumentation {
                         : flags & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
                 decor.setSystemUiVisibility(flags);
             }
-            Cheessey.i("window bars light=" + light + " for " + activity.getClass().getName());
+            Cheessey.i("window bars light=" + light + " tint=" + Integer.toHexString(background)
+                    + " for " + activity.getClass().getName());
         } catch (Throwable throwable) {
             Cheessey.e("cannot apply window bars", throwable);
         }
+    }
+
+    private static int barColor(Activity activity, Resources.Theme theme, TypedValue value) {
+        if (theme == null) {
+            return 0;
+        }
+        if (Build.VERSION.SDK_INT >= 31
+                && theme.resolveAttribute(android.R.attr.windowSplashScreenBackground, value, true)) {
+            int splash = color(activity, value);
+            if (splash != 0 && android.graphics.Color.alpha(splash) != 0) {
+                return splash;
+            }
+        }
+        if (theme.resolveAttribute(android.R.attr.statusBarColor, value, true)) {
+            int bar = color(activity, value);
+            if (bar != 0 && android.graphics.Color.alpha(bar) != 0) {
+                return bar;
+            }
+        }
+        if (theme.resolveAttribute(android.R.attr.windowBackground, value, true)) {
+            return color(activity, value);
+        }
+        return 0;
+    }
+
+    private static int color(Activity activity, TypedValue value) {
+        if (value.type >= TypedValue.TYPE_FIRST_COLOR_INT
+                && value.type <= TypedValue.TYPE_LAST_COLOR_INT) {
+            return value.data;
+        }
+        if (value.resourceId == 0) {
+            return 0;
+        }
+        try {
+            return activity.getResources().getColor(value.resourceId, activity.getTheme());
+        } catch (Throwable throwable) {
+            return 0;
+        }
+    }
+
+    private static boolean isLight(int color) {
+        double luminance = (0.299 * android.graphics.Color.red(color)
+                + 0.587 * android.graphics.Color.green(color)
+                + 0.114 * android.graphics.Color.blue(color)) / 255.0;
+        return luminance > 0.55;
     }
 
     private static void applyWindowBackground(Activity activity, Resources.Theme theme) {
