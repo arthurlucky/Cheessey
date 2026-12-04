@@ -368,7 +368,7 @@ public final class ChessyLive {
             ChessySettings latest = ChessySettings.active();
             if (analysis.ok && latest.enabled()) {
                 if (latest.overlay()) {
-                    ChessyOverlay.update(target, analysis.move, analysis.cp, turnOf(fen));
+                    ChessyOverlay.update(target, analysis.move, turnOf(fen));
                 } else {
                     ChessyOverlay.clear(target);
                 }

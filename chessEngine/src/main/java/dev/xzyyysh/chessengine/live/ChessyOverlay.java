@@ -2,11 +2,9 @@ package dev.xzyyysh.chessengine.live;
 
 import android.app.Activity;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.RectF;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -25,13 +23,12 @@ public final class ChessyOverlay {
     private static final String BOARD_VIEW = "com.chess.chessboard.view.ChessBoardView";
     private static final String TAG = "cheessy-overlay";
     private static volatile boolean ours = true;
-    private static final int BADGE_COLOR = 0xE6141618;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private ChessyOverlay() {
     }
 
-    public static void update(Activity activity, String uci, int cp, char turn) {
+    public static void update(Activity activity, String uci, char turn) {
         if (activity == null || uci == null || uci.length() < 4) {
             return;
         }
@@ -39,7 +36,7 @@ public final class ChessyOverlay {
             clear(activity);
             return;
         }
-        MAIN.post(() -> draw(activity, uci, cp, turn, 0));
+        MAIN.post(() -> draw(activity, uci, turn, 0));
     }
 
     public static void clear(Activity activity) {
@@ -51,7 +48,7 @@ public final class ChessyOverlay {
             if (content instanceof ViewGroup) {
                 View view = ((ViewGroup) content).findViewWithTag(TAG);
                 if (view instanceof Arrow) {
-                    ((Arrow) view).setMove(null, null, 0);
+                    ((Arrow) view).setMove(null, null);
                 }
             }
         });
@@ -73,13 +70,13 @@ public final class ChessyOverlay {
         return ours;
     }
 
-    private static void draw(Activity activity, String uci, int cp, char turn, int attempt) {
+    private static void draw(Activity activity, String uci, char turn, int attempt) {
         try {
             View board = board(activity.getWindow().getDecorView());
             View root = content(activity);
             if (!(root instanceof ViewGroup) || board == null) {
                 if (attempt < 20 && !activity.isFinishing()) {
-                    MAIN.postDelayed(() -> draw(activity, uci, cp, turn, attempt + 1), 250L);
+                    MAIN.postDelayed(() -> draw(activity, uci, turn, attempt + 1), 250L);
                 }
                 return;
             }
@@ -98,7 +95,7 @@ public final class ChessyOverlay {
             ChessyOverlay.ours = ours;
             CheesseyInit.d("overlay ours=" + ours + " flip=" + flip + " puzzle=" + puzzle
                     + " board=" + board.getWidth() + "x" + board.getHeight());
-            view.setMove(board, ours ? uci : null, ours ? cp : -cp);
+            view.setMove(board, ours ? uci : null);
         } catch (Throwable throwable) {
             CheesseyInit.e("overlay failed", throwable);
         }
@@ -149,14 +146,10 @@ public final class ChessyOverlay {
     private static final class Arrow extends View {
 
         private final Paint arrow = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint badge = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
-        private final RectF box = new RectF();
         private boolean logged;
         private View board;
         private String uci;
-        private int cp;
 
         private Arrow(Activity activity) {
             super(activity);
@@ -165,15 +158,11 @@ public final class ChessyOverlay {
             setWillNotDraw(false);
             arrow.setStyle(Paint.Style.FILL);
             arrow.setColor(ChessySettings.active().arrowColor());
-            badge.setColor(BADGE_COLOR);
-            text.setColor(Color.WHITE);
-            text.setTextAlign(Paint.Align.CENTER);
         }
 
-        private void setMove(View board, String uci, int cp) {
+        private void setMove(View board, String uci) {
             this.board = board;
             this.uci = uci;
-            this.cp = cp;
             invalidate();
         }
 
@@ -217,7 +206,6 @@ public final class ChessyOverlay {
             int checkpoint = canvas.save();
             canvas.clipRect(left, top, left + size, top + size);
             drawArrow(canvas, left, top, cell, settings.arrowFactor(), fromColumn, fromRow, toColumn, toRow);
-            drawBadge(canvas, left, top, cell);
             canvas.restoreToCount(checkpoint);
         }
 
@@ -268,19 +256,6 @@ public final class ChessyOverlay {
             canvas.drawPath(path, arrow);
         }
 
-        private void drawBadge(Canvas canvas, float left, float top, float cell) {
-            String label = cp >= 0 ? "+" + format(cp) : format(cp);
-            text.setTextSize(cell * 0.34f);
-            float width = text.measureText(label) + cell * 0.36f;
-            float height = cell * 0.55f;
-            box.set(left + cell * 0.12f, top + cell * 0.12f, left + cell * 0.12f + width,
-                    top + cell * 0.12f + height);
-            canvas.drawRoundRect(box, height * 0.28f, height * 0.28f, badge);
-            Paint.FontMetrics metrics = text.getFontMetrics();
-            float baseline = box.centerY() - (metrics.ascent + metrics.descent) * 0.5f;
-            canvas.drawText(label, box.centerX(), baseline, text);
-        }
-
         private static boolean knight(int fromColumn, int fromRow, int toColumn, int toRow) {
             int columns = Math.abs(fromColumn - toColumn);
             int rows = Math.abs(fromRow - toRow);
@@ -295,12 +270,6 @@ public final class ChessyOverlay {
         private static int row(char rank, boolean flip) {
             int index = rank - '1';
             return flip ? index : 7 - index;
-        }
-
-        private static String format(int cp) {
-            int value = Math.abs(cp);
-            String sign = cp < 0 ? "-" : "";
-            return sign + (value / 100) + "." + (value % 100 < 10 ? "0" : "") + (value % 100);
         }
 
         private boolean flipped(View board) {
