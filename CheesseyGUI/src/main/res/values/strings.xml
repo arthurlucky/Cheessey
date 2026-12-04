@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chessy_gui_cheat_enabled">Cheat enabled</string>
+    <string name="chessy_gui_depth_label">Depth</string>
+    <string name="chessy_gui_auto_analyze">Auto analyze</string>
+    <string name="chessy_gui_humanize">Humanized mode</string>
+    <string name="chessy_gui_preset_prev">&lt;</string>
+    <string name="chessy_gui_preset_next">&gt;</string>
+    <string name="chessy_gui_preset_value">%1$s · skill %2$d</string>
+    <string name="chessy_gui_analyze">Analyze Position</string>
+    <string name="chessy_gui_close">Close</string>
+    <string name="chessy_gui_loaded">Cheessey succesfully loaded.</string>
+    <string name="chessy_gui_failed">Cheessey failed to load</string>
+    <string name="chessy_gui_no_host">No host context for ClickGUI.</string>
+    <string name="chessy_gui_footer">Best free Open Source chess cheat menu for android! - %1$s</string>
+    <string name="chessy_gui_need_enable">first, enable the cheat buddy.</string>
+    <string name="chessy_gui_need_game">no game found to analyze.</string>
+    <string name="chessy_gui_engine">Engine: %1$s</string>
+    <string name="chessy_gui_eval_analyzing">Eval: analyzing…</string>
+    <string name="chessy_gui_eval_depth">Eval: %1$s  depth %2$d</string>
+    <string name="chessy_gui_eval_error">Eval: %1$s</string>
+    <string name="chessy_gui_eval_idle">Eval: idle</string>
+    <string name="chessy_gui_eval_mate">M%1$d</string>
+    <string name="chessy_gui_best">Best: %1$s</string>
+    <string name="chessy_gui_depth_stat">Depth %1$d  |  threads %2$d  |  hash %3$d</string>
+    <string name="chessy_gui_depth_human">%1$s  |  human %2$s</string>
+    <string name="chessy_gui_ok">OK</string>
+    <string name="chessy_gui_copy">COPY</string>
+    <string name="chessy_gui_copied">Copied</string>
+    <string name="chessy_gui_clip_label">Cheessey error</string>
+</resources>

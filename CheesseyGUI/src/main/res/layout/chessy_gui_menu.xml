@@ -78,7 +78,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:fontFamily="sans-serif-medium"
-                        android:text="Cheat enabled"
+                        android:text="@string/chessy_gui_cheat_enabled"
                         android:textColor="@color/chessy_gui_text"
                         android:textSize="13sp" />
 
@@ -146,7 +146,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:fontFamily="sans-serif-medium"
-                        android:text="Depth"
+                        android:text="@string/chessy_gui_depth_label"
                         android:textColor="@color/chessy_gui_text"
                         android:textSize="12sp" />
 
@@ -173,7 +173,7 @@
                     android:layout_height="34dp"
                     android:buttonTint="@color/chessy_gui_green"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Auto analyze"
+                    android:text="@string/chessy_gui_auto_analyze"
                     android:textColor="@color/chessy_gui_text"
                     android:textSize="12sp" />
 
@@ -183,7 +183,7 @@
                     android:layout_height="34dp"
                     android:buttonTint="@color/chessy_gui_green"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Humanized mode"
+                    android:text="@string/chessy_gui_humanize"
                     android:textColor="@color/chessy_gui_text"
                     android:textSize="12sp" />
 
@@ -205,7 +205,7 @@
                         android:minHeight="0dp"
                         android:padding="0dp"
                         android:stateListAnimator="@null"
-                        android:text="‹"
+                        android:text="@string/chessy_gui_preset_prev"
                         android:textAllCaps="false"
                         android:textColor="@color/chessy_gui_text"
                         android:textSize="18sp" />
@@ -232,7 +232,7 @@
                         android:minHeight="0dp"
                         android:padding="0dp"
                         android:stateListAnimator="@null"
-                        android:text="›"
+                        android:text="@string/chessy_gui_preset_next"
                         android:textAllCaps="false"
                         android:textColor="@color/chessy_gui_text"
                         android:textSize="18sp" />
@@ -245,7 +245,7 @@
                     android:layout_marginTop="2dp"
                     android:background="@drawable/chessy_gui_green_bg"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Analyze Position"
+                    android:text="@string/chessy_gui_analyze"
                     android:textAllCaps="false"
                     android:textColor="#FF101010"
                     android:textSize="12sp"
@@ -271,7 +271,7 @@
                 android:layout_gravity="center_vertical"
                 android:background="@drawable/chessy_gui_red_bg"
                 android:fontFamily="sans-serif-medium"
-                android:text="Close"
+                android:text="@string/chessy_gui_close"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFFFF"
                 android:textSize="12sp"

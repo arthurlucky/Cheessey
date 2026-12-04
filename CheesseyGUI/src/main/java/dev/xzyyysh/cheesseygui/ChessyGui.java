@@ -108,14 +108,14 @@ public final class ChessyGui {
             if (ok && !announced) {
                 announced = true;
                 Cheessey.i("gui loaded");
-                Toast.makeText(activity, "Cheessey succesfully loaded.", Toast.LENGTH_LONG).show();
+                Toast.makeText(activity, R.string.chessy_gui_loaded, Toast.LENGTH_LONG).show();
             } else if (!ok) {
                 Cheessey.e("gui not attached: no host context");
-                failure(activity, "Cheessey failed to load", "No host context for ClickGUI.");
+                failure(activity, R.string.chessy_gui_failed, activity.getString(R.string.chessy_gui_no_host));
             }
         } catch (Throwable throwable) {
             Cheessey.e("gui home failed", throwable);
-            failure(activity, "Cheessey failed to load", stack(throwable));
+            failure(activity, R.string.chessy_gui_failed, stack(throwable));
         }
     }
 
@@ -178,7 +178,7 @@ public final class ChessyGui {
         title.setOnTouchListener(new Drag(panel, null, ChessyGui::saveMenu, null));
 
         TextView footer = panel.findViewById(R.id.chessy_gui_footer);
-        footer.setText("Best free Open Source chess cheat menu for android! - " + guestVersion(host));
+        footer.setText(host.getString(R.string.chessy_gui_footer, guestVersion(host)));
 
         Switch enable = panel.findViewById(R.id.chessy_gui_enable);
         CheckBox auto = panel.findViewById(R.id.chessy_gui_auto);
@@ -211,11 +211,11 @@ public final class ChessyGui {
         presetNext.setOnClickListener(clicked -> shiftPreset(host, panel, 1));
         analyze.setOnClickListener(clicked -> {
             if (!ChessySettings.active().enabled()) {
-                note(host, "first, enable the cheat buddy.");
+                note(host, host.getString(R.string.chessy_gui_need_enable));
                 return;
             }
             if (!ChessyLive.inGame()) {
-                note(host, "no game found to analyze.");
+                note(host, host.getString(R.string.chessy_gui_need_game));
                 return;
             }
             ChessyLive.analyzeNow();
@@ -366,25 +366,30 @@ public final class ChessyGui {
         if (on && name == null) {
             warmUp(host);
         }
-        engine.setText("Engine: " + (on && name != null ? name : "-"));
+        engine.setText(host.getString(R.string.chessy_gui_engine, on && name != null ? name : "-"));
         if (status.analyzing()) {
-            eval.setText("Eval: analyzing...");
+            eval.setText(R.string.chessy_gui_eval_analyzing);
         } else if (status.best() != null) {
-            eval.setText("Eval: " + evaluation(status) + "  depth " + status.depth());
+            eval.setText(host.getString(R.string.chessy_gui_eval_depth, evaluation(host, status),
+                    status.depth()));
         } else if (status.error() != null) {
-            eval.setText("Eval: " + status.error());
+            eval.setText(host.getString(R.string.chessy_gui_eval_error, status.error()));
         } else {
-            eval.setText("Eval: idle");
+            eval.setText(R.string.chessy_gui_eval_idle);
         }
-        line.setText("Best: " + (status.best() == null ? "-" : status.best()));
-        depth.setText("Depth " + (status.depth() > 0 ? status.depth() : settings.depth())
-                + "  |  threads " + settings.threads() + "  |  hash " + settings.hash()
-                + (settings.humanize() ? "  |  human " + settings.preset() : ""));
+        line.setText(host.getString(R.string.chessy_gui_best,
+                status.best() == null ? "-" : status.best()));
+        String stat = host.getString(R.string.chessy_gui_depth_stat,
+                status.depth() > 0 ? status.depth() : settings.depth(), settings.threads(),
+                settings.hash());
+        depth.setText(settings.humanize()
+                ? host.getString(R.string.chessy_gui_depth_human, stat, settings.preset())
+                : stat);
     }
 
-    private static String evaluation(ChessyLive.Status status) {
+    private static String evaluation(Context host, ChessyLive.Status status) {
         if (status.mate() != 0) {
-            return "M" + status.mate();
+            return host.getString(R.string.chessy_gui_eval_mate, status.mate());
         }
         int cp = status.cp();
         int value = Math.abs(cp);
@@ -443,7 +448,8 @@ public final class ChessyGui {
         prev.setAlpha(alpha);
         next.setAlpha(alpha);
         value.setAlpha(alpha);
-        value.setText(preset.name + " \u00b7 skill " + preset.skill);
+        value.setText(panel.getContext().getString(R.string.chessy_gui_preset_value,
+                preset.name, preset.skill));
     }
 
     private static void positionButton(Context host) {
@@ -493,27 +499,29 @@ public final class ChessyGui {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    private static void failure(Activity activity, String title, String message) {
-        Cheessey.e("gui dialog " + title + ": " + message);
+    private static void failure(Activity activity, int title, String message) {
+        Cheessey.e("gui dialog " + activity.getString(title) + ": " + message);
         Context context = activity;
         try {
             new AlertDialog.Builder(context)
                     .setTitle(title)
                     .setMessage(message)
-                    .setPositiveButton("OK", (dialog, which) -> dialog.dismiss())
-                    .setNegativeButton("COPY", (dialog, which) -> copy(context, message))
+                    .setPositiveButton(R.string.chessy_gui_ok, (dialog, which) -> dialog.dismiss())
+                    .setNegativeButton(R.string.chessy_gui_copy, (dialog, which) -> copy(context, message))
                     .show();
         } catch (Throwable throwable) {
-            Toast.makeText(context, title + ": " + message, Toast.LENGTH_LONG).show();
+            Toast.makeText(context, context.getString(title) + ": " + message,
+                    Toast.LENGTH_LONG).show();
         }
     }
 
     private static void copy(Context context, String message) {
         ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard != null) {
-            clipboard.setPrimaryClip(ClipData.newPlainText("Cheessey error", message));
+            clipboard.setPrimaryClip(ClipData.newPlainText(
+                    context.getString(R.string.chessy_gui_clip_label), message));
             Cheessey.i("gui error copied");
-            Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, R.string.chessy_gui_copied, Toast.LENGTH_SHORT).show();
         }
     }
 
