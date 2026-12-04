@@ -61,8 +61,11 @@ public final class ChessyGui {
     private static final int MARGIN_DP = 8;
     private static final long STATUS_MS = 500L;
     private static final long TITLE_MS = 60L;
+    private static final long MANUAL_GRACE_MS = 1500L;
 
     private static volatile boolean warming;
+    private static volatile long manualAt;
+    private static volatile boolean manualSaw;
     private static WeakReference<Activity> attached;
     private static FrameLayout overlay;
     private static View button;
@@ -195,7 +198,7 @@ public final class ChessyGui {
             ChessySettings settings = ChessySettings.active();
             save(host, settings.enabled(), checked, settings.depth(), settings.humanize(),
                     settings.preset());
-            updateAnalyze(analyze, checked);
+            updateAnalyze(analyze, auto, checked, manualBusy(ChessyLive.status()));
         });
         humanize.setOnCheckedChangeListener((view, checked) -> {
             ChessySettings settings = ChessySettings.active();
@@ -214,7 +217,11 @@ public final class ChessyGui {
                 note(host, text(host, R.string.chessy_gui_need_game));
                 return;
             }
+            manualAt = System.currentTimeMillis();
+            manualSaw = false;
             ChessyLive.analyzeNow();
+            updateAnalyze(analyze, auto, ChessySettings.active().autoRun(),
+                    manualBusy(ChessyLive.status()));
         });
         close.setOnClickListener(clicked -> close(host));
         depth.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -316,7 +323,7 @@ public final class ChessyGui {
         enable.setChecked(settings.enabled());
         auto.setChecked(settings.autoRun());
         humanize.setChecked(settings.humanize());
-        updateAnalyze(analyze, settings.autoRun());
+        updateAnalyze(analyze, auto, settings.autoRun(), manualBusy(ChessyLive.status()));
         updatePreset(panel, settings.humanize(), ChessyHuman.preset(settings.preset()));
         depth.setProgress(settings.depth() - ChessySettings.MIN_DEPTH);
         depthValue.setText(Integer.toString(settings.depth()));
@@ -354,9 +361,12 @@ public final class ChessyGui {
         boolean loaded = ChessyUci.available(host);
         String name = ChessyUci.name();
         boolean on = loaded && settings.enabled();
+        boolean analyzing = manualBusy(status);
         if (on && name == null) {
             warmUp(host);
         }
+        updateAnalyze(menu.findViewById(R.id.chessy_gui_analyze),
+                menu.findViewById(R.id.chessy_gui_auto), settings.autoRun(), analyzing);
         engine.setText(text(host, R.string.chessy_gui_engine, on && name != null ? name : "-"));
         if (status.analyzing()) {
             eval.setText(R.string.chessy_gui_eval_analyzing);
@@ -538,16 +548,38 @@ public final class ChessyGui {
         return writer.toString();
     }
 
-    private static void updateAnalyze(Button analyze, boolean autoRun) {
+    private static boolean manualBusy(ChessyLive.Status status) {
+        if (manualAt == 0L) {
+            return false;
+        }
+        if (status.analyzing()) {
+            manualSaw = true;
+            return true;
+        }
+        if (manualSaw || System.currentTimeMillis() - manualAt > MANUAL_GRACE_MS) {
+            manualAt = 0L;
+            manualSaw = false;
+            return false;
+        }
+        return true;
+    }
+
+    private static void updateAnalyze(Button analyze, CheckBox auto, boolean autoRun,
+                                      boolean analyzing) {
         if (analyze == null) {
             return;
         }
-        boolean available = !autoRun;
+        boolean available = !autoRun && !analyzing;
         analyze.setEnabled(available);
         analyze.setAlpha(available ? 1f : 0.4f);
         analyze.setBackgroundResource(available
                 ? R.drawable.chessy_gui_green_bg : R.drawable.chessy_gui_secondary_bg);
         analyze.setTextColor(available ? 0xFF101010 : 0xFF8C8C8C);
+        analyze.setText(analyzing ? R.string.chessy_gui_analyzing : R.string.chessy_gui_analyze);
+        if (auto != null) {
+            auto.setEnabled(!analyzing);
+            auto.setAlpha(analyzing ? 0.4f : 1f);
+        }
     }
 
     private static void ensureVisible() {

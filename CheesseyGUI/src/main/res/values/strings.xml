@@ -7,6 +7,7 @@
     <string name="chessy_gui_preset_prev">&lt;</string>
     <string name="chessy_gui_preset_next">&gt;</string>
     <string name="chessy_gui_preset_value">%1$s · skill %2$d</string>
+    <string name="chessy_gui_analyzing">Analyzing...</string>
     <string name="chessy_gui_analyze">Analyze Position</string>
     <string name="chessy_gui_close">Close</string>
     <string name="chessy_gui_loaded">Cheessey succesfully loaded.</string>
