@@ -14,7 +14,7 @@
     <string name="install">Install</string>
     <string name="reinstall">Reinstall</string>
     <string name="unreadable_title">Chess unreadable</string>
-    <string name="unreadable">Chess is installed, but Cheessey can't read its APKs.\n\nThe files may be corrupted or incomplete. Reinstall Chess from the Play Store, or clear the app data and try again.</string>
+    <string name="unreadable">Chess is installed, but Cheessey can\'t read its APKs.\n\nThe files may be corrupted or incomplete. Reinstall Chess from the Play Store, or clear the app data and try again.</string>
     <string name="tab_main">Main</string>
     <string name="tab_settings">Settings</string>
     <string name="app_data">App Data</string>
