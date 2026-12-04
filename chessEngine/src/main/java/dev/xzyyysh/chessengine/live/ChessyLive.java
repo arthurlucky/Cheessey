@@ -350,8 +350,8 @@ public final class ChessyLive {
             long began = System.currentTimeMillis();
             android.content.Context app = application();
             ChessyEngine.Analysis analysis = ChessyUci.analyze(app, fen, settings.depth());
-            // sin fallback al cee del game a proposito: si nuestro stockfish local falla queremos ver
-            // el error y su stack trace, no jugar calladitos con engine_id=0 (torch)
+            // no fallback to the game's cee on purpose: if our local stockfish dies we want the error
+            // and its stack trace, not a quiet engine_id=0 (torch) gameplan
             long elapsed = System.currentTimeMillis() - began;
             analyzing = false;
             lastDepth = settings.depth();
