@@ -24,7 +24,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -94,7 +93,7 @@ public class MainFragment extends Fragment {
         loaderVersion = view.findViewById(R.id.loader_version);
         launchButton = view.findViewById(R.id.launch_button);
 
-        loaderVersion.setText(String.format(Locale.US, "v%s (%d)",
+        loaderVersion.setText(view.getContext().getString(R.string.loader_version,
                 BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
         launchButton.setEnabled(!checking);
         launchButton.setText(checking ? R.string.checking : R.string.launch);
