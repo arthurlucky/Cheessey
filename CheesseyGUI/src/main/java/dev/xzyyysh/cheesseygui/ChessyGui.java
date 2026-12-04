@@ -112,7 +112,8 @@ public final class ChessyGui {
                         Toast.LENGTH_LONG).show();
             } else if (!ok) {
                 Cheessey.e("gui not attached: no host context");
-                failure(activity, R.string.chessy_gui_failed, activity.getString(R.string.chessy_gui_no_host));
+                failure(activity, R.string.chessy_gui_failed,
+                        text(activity, R.string.chessy_gui_no_host));
             }
         } catch (Throwable throwable) {
             Cheessey.e("gui home failed", throwable);
