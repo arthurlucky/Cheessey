@@ -1,0 +1,10 @@
+-dontobfuscate
+
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+
+-keepclasseswithmembernames,includedescriptorclasses class * { native <methods>; }
+
+-keep class dev.xzyyysh.cheesseygui.ChessyGui { *; }
+-keep class dev.xzyyysh.cheesseygui.** { *; }
+-keep class dev.xzyyysh.cheessey.ads.CheesseyAds { *; }
+-keep class dev.xzyyysh.cheessey.engine.CeeEngine { *; }

@@ -18,3 +18,7 @@ target_include_directories(cheessey PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(cheessey PRIVATE -fvisibility=hidden -Wall -Wextra -Wno-unused-parameter -O2)
 
 target_link_libraries(cheessey PRIVATE shadowhook::shadowhook log)
+
+if (NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_link_options(cheessey PRIVATE -Wl,--strip-all)
+endif()
