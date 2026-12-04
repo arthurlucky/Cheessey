@@ -7,13 +7,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import dev.xzyyysh.cheessey.BuildConfig;
+import dev.xzyyysh.cheessey.CheesseyDebug;
 
 public final class CheesseyAds {
 
     public static final String TAG = "CheesseyAds";
-
-    private static final boolean DEBUG = BuildConfig.DEBUG;
 
     private static final String[] DEFAULT_RULES = {
             "doubleclick.net",
@@ -81,7 +79,7 @@ public final class CheesseyAds {
         try {
             String[] rules = merge(DEFAULT_RULES, extra);
             boolean started = nativeStart(CheesseyAds.class, rules);
-            if (DEBUG) {
+            if (CheesseyDebug.enabled()) {
                 Log.i(TAG, "blocklist " + (started ? "started with " + rules.length + " rules" : "not started"));
             }
             return started;
@@ -97,7 +95,7 @@ public final class CheesseyAds {
         }
         try {
             nativeStop();
-            if (DEBUG) {
+            if (CheesseyDebug.enabled()) {
                 Log.i(TAG, "blocklist stopped");
             }
         } catch (Throwable throwable) {
@@ -130,7 +128,7 @@ public final class CheesseyAds {
             count = previous == null ? 1 : previous + 1;
             hits.put(label, count);
         }
-        if (DEBUG && (count <= LOG_PER_HOST || count % LOG_EVERY == 0)) {
+        if (CheesseyDebug.enabled() && (count <= LOG_PER_HOST || count % LOG_EVERY == 0)) {
             Log.i(TAG, "blocked " + label + " (" + count + ")");
         }
     }

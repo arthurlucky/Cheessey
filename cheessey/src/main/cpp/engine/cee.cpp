@@ -1,16 +1,14 @@
 #include <jni.h>
 #include <android/log.h>
+
+#include "core/jni.h"
 #include <dlfcn.h>
 
 #include <mutex>
 #include <string>
 
 #define CEE_LOG_TAG "CheesseyInit"
-#ifdef NDEBUG
-#define CEE_LOGI(...) ((void)0)
-#else
-#define CEE_LOGI(...) __android_log_print(ANDROID_LOG_INFO, CEE_LOG_TAG, __VA_ARGS__)
-#endif
+#define CEE_LOGI(...) do { if (cheessey_debug()) __android_log_print(ANDROID_LOG_INFO, CEE_LOG_TAG, __VA_ARGS__); } while (0)
 #define CEE_LOGE(...) __android_log_print(ANDROID_LOG_ERROR, CEE_LOG_TAG, __VA_ARGS__)
 
 namespace {

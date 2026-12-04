@@ -13,8 +13,6 @@ public final class CheesseyNet {
 
     public static final String TAG = "CheesseyNet";
 
-    private static final boolean DEBUG = BuildConfig.DEBUG;
-
     private static final byte[] H2_PREFACE = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n".getBytes(StandardCharsets.ISO_8859_1);
     private static final int LOG_CHUNK = 3500;
     private static final int HEAD_LIMIT = 2048;
@@ -74,7 +72,7 @@ public final class CheesseyNet {
         }
         try {
             boolean started = nativeStart(CheesseyNet.class);
-            if (DEBUG) {
+            if (CheesseyDebug.enabled()) {
                 Log.i(TAG, "capture " + (started ? "started" : "not started"));
             }
             return started;
@@ -90,7 +88,7 @@ public final class CheesseyNet {
         }
         try {
             nativeStop();
-            if (DEBUG) {
+            if (CheesseyDebug.enabled()) {
                 Log.i(TAG, "capture stopped");
             }
         } catch (Throwable throwable) {
@@ -193,7 +191,7 @@ public final class CheesseyNet {
     }
 
     private static void emit(String message) {
-        if (!DEBUG) {
+        if (!CheesseyDebug.enabled()) {
             return;
         }
         int total = message.length();

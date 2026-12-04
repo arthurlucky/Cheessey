@@ -30,6 +30,9 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="source">Source</string>
+    <string name="dev_options">Dev options</string>
+    <string name="dev_debug_logs">Debug logs</string>
+    <string name="dev_debug_logs_hint">Writes every debug tag to logcat: adb logcat -s Cheessey CheesseyInit CheesseyAds CheesseyNet</string>
     <string name="source_about">A Chess.com (Android) loader and injector with a cheat menu and Stockfish 12 embedded, for now. Enjoy. Btw, it is open source, so you little nerd can help me with this low level code project.</string>
     <string name="source_repo">github.com/xzyyysh/Cheessey</string>
     <string name="source_repo_url">https://github.com/xzyyysh/Cheessey</string>

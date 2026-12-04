@@ -2,26 +2,27 @@ package dev.xzyyysh.chessengine;
 
 import android.util.Log;
 
+import dev.xzyyysh.cheessey.CheesseyDebug;
+
 public final class Cheessey {
 
     private static final String TAG = "Cheessey";
-    private static final boolean DEBUG = BuildConfig.DEBUG;
 
     private Cheessey() {
     }
 
     public static boolean debug() {
-        return DEBUG;
+        return CheesseyDebug.enabled();
     }
 
     public static void d(String message) {
-        if (DEBUG) {
+        if (CheesseyDebug.enabled()) {
             Log.d(TAG, message);
         }
     }
 
     public static void i(String message) {
-        if (DEBUG) {
+        if (CheesseyDebug.enabled()) {
             Log.i(TAG, message);
         }
     }

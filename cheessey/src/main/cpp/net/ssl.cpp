@@ -12,11 +12,7 @@
 #define CHEESSEY_CAPTURE_CAP 16384
 #define CHEESSEY_HOST_CAP 512
 
-#ifdef NDEBUG
-#define CHEESSEY_LOGI(...) ((void)0)
-#else
-#define CHEESSEY_LOGI(...) __android_log_print(ANDROID_LOG_INFO, CHEESSEY_LOG_TAG, __VA_ARGS__)
-#endif
+#define CHEESSEY_LOGI(...) do { if (cheessey_debug()) __android_log_print(ANDROID_LOG_INFO, CHEESSEY_LOG_TAG, __VA_ARGS__); } while (0)
 #define CHEESSEY_LOGE(...) __android_log_print(ANDROID_LOG_ERROR, CHEESSEY_LOG_TAG, __VA_ARGS__)
 
 struct ssl_st;

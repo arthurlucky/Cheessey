@@ -2,11 +2,14 @@ package dev.xzyyysh.cheesseyloader;
 
 import android.app.Application;
 
+import java.io.File;
+
 import dev.xzyyysh.cheessey.CheesseyNet;
 import dev.xzyyysh.cheessey.ads.CheesseyAds;
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.boot.ChessyBoot;
 import dev.xzyyysh.chessengine.ChessyConfig;
+import dev.xzyyysh.chessengine.storage.CheesseyPaths;
 
 public class CheesseyLoaderApp extends Application {
 
@@ -15,6 +18,9 @@ public class CheesseyLoaderApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+
+        dev.xzyyysh.cheessey.CheesseyDebug.bind(
+                new File(CheesseyPaths.of(this).getRoot(), "debug_logs"));
 
         String processName = getProcessName();
         Cheessey.i("application started in " + processName);

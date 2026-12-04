@@ -18,6 +18,8 @@ import dev.xzyyysh.chessengine.runtime.ChessyFlags;
 import dev.xzyyysh.chessengine.runtime.ChessyProviders;
 import dev.xzyyysh.chessengine.runtime.ChessyTelemetry;
 import dev.xzyyysh.chessengine.storage.CheesseyPaths;
+import dev.xzyyysh.cheessey.CheesseyDebug;
+
 import java.io.File;
 
 public final class ChessyBoot {
@@ -36,6 +38,8 @@ public final class ChessyBoot {
         try {
             ChessyConfig.captureLoaderVersion(host);
             CheesseyPaths paths = CheesseyPaths.of(host);
+            File debugMarker = new File(paths.getRoot(), "debug_logs");
+            CheesseyDebug.bind(debugMarker);
             ChessyEngine.setPaths(paths);
             ChessySource source = ChessySource.resolve(host, paths);
             if (source == null) {
@@ -60,6 +64,7 @@ public final class ChessyBoot {
 
             ChessyCrash.install(host, dex.getClassLoader());
             ChessyAds.prepare(dex.getClassLoader());
+            CheesseyDebug.bindNative(debugMarker);
             ChessyContext context = new ChessyContext(host, source, paths, dex.getClassLoader());
             ChessyApplication application = ChessyApplication.create(context, dex.getClassLoader(),
                     chessy.getApplicationClassName());

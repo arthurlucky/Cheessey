@@ -2,27 +2,28 @@ package dev.xzyyysh.chessengine;
 
 import android.util.Log;
 
+import dev.xzyyysh.cheessey.CheesseyDebug;
+
 public final class CheesseyInit {
 
     private static final String TAG = "CheesseyInit";
     private static final int CHUNK = 3400;
-    private static final boolean DEBUG = BuildConfig.DEBUG;
 
     private CheesseyInit() {
     }
 
     public static boolean debug() {
-        return DEBUG;
+        return CheesseyDebug.enabled();
     }
 
     public static void d(String message) {
-        if (DEBUG) {
+        if (CheesseyDebug.enabled()) {
             write(Log.DEBUG, message);
         }
     }
 
     public static void i(String message) {
-        if (DEBUG) {
+        if (CheesseyDebug.enabled()) {
             write(Log.INFO, message);
         }
     }
@@ -40,7 +41,7 @@ public final class CheesseyInit {
     }
 
     public static String hex(byte[] data) {
-        if (!DEBUG) {
+        if (!CheesseyDebug.enabled()) {
             return "";
         }
         if (data == null) {

@@ -13,6 +13,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.Spinner;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -21,9 +22,11 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
+import dev.xzyyysh.cheessey.CheesseyDebug;
 import dev.xzyyysh.cheesseyloader.BuildConfig;
 import dev.xzyyysh.cheesseyloader.R;
 import dev.xzyyysh.cheesseyloader.update.UpdateChecker;
+import dev.xzyyysh.chessengine.storage.CheesseyPaths;
 
 import java.io.File;
 import java.util.Locale;
@@ -58,6 +61,10 @@ public class SettingsFragment extends Fragment {
         clearButton.setOnClickListener(clicked -> confirmClear());
         checkButton.setOnClickListener(clicked -> checkForUpdates());
         view.findViewById(R.id.source_repo).setOnClickListener(clicked -> openRepository());
+        Switch debug = view.findViewById(R.id.dev_debug_logs);
+        File marker = new File(CheesseyPaths.of(requireContext()).getRoot(), "debug_logs");
+        debug.setChecked(CheesseyDebug.enabled(marker));
+        debug.setOnCheckedChangeListener((buttonView, checked) -> CheesseyDebug.set(marker, checked));
         Spinner theme = view.findViewById(R.id.appearance_theme);
         ArrayAdapter<CharSequence> themes = ArrayAdapter.createFromResource(requireContext(),
                 R.array.chessy_theme_entries, R.layout.chessy_spinner_item);
