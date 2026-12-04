@@ -6,10 +6,9 @@ import android.graphics.Canvas;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.animation.LinearInterpolator;
+import android.widget.TextView;
 
-import androidx.appcompat.widget.AppCompatTextView;
-
-public final class ChessyMarqueeTextView extends AppCompatTextView {
+public final class ChessyMarqueeTextView extends TextView {
 
     private ValueAnimator animator;
     private int available;

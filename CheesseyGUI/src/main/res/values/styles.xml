@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="ChessyGuiTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="ChessyGuiTheme" parent="Theme.MaterialComponents.NoActionBar">
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:colorAccent">@color/chessy_gui_accent</item>
         <item name="android:windowBackground">@android:color/transparent</item>
