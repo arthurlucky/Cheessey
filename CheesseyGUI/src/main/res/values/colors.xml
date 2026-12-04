@@ -19,8 +19,8 @@
     <color name="chessy_gui_accent_light_pressed">#FF166328</color>
     <color name="chessy_gui_red_light">#FFC62828</color>
     <color name="chessy_gui_line_light">#FFDDDDDD</color>
-    <color name="chessy_gui_panel_light">#FFF7F7F7</color>
-    <color name="chessy_gui_card_light">#FFFFFFFF</color>
+    <color name="chessy_gui_panel_light">#F2F7F7F7</color>
+    <color name="chessy_gui_card_light">#F7FFFFFF</color>
     <color name="chessy_gui_button_light">#FFEAEAEA</color>
     <color name="chessy_gui_button_pressed_light">#FFD8D8D8</color>
     <color name="chessy_gui_red_pressed_light">#FFA31F1F</color>

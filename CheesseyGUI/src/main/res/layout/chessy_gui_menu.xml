@@ -210,7 +210,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/chessy_gui_analyze"
                         android:textAllCaps="false"
-                        android:textColor="#FF101010"
+                        android:textColor="?attr/chessy_on_accent"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -310,6 +310,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="46dp"
                         android:layout_marginTop="4dp"
+                        android:background="?android:attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -359,6 +360,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="46dp"
                         android:layout_marginTop="4dp"
+                        android:background="?android:attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"

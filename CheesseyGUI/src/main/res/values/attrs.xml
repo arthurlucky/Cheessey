@@ -9,6 +9,7 @@
     <attr name="chessy_accent" format="reference|color" />
     <attr name="chessy_accent_pressed" format="reference|color" />
     <attr name="chessy_danger" format="reference|color" />
+    <attr name="chessy_on_accent" format="reference|color" />
     <attr name="chessy_switch_track_on" format="reference|color" />
     <attr name="chessy_switch_track_off" format="reference|color" />
 </resources>

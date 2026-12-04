@@ -15,6 +15,9 @@ import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.os.Handler;
 import android.os.Looper;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -26,7 +29,8 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
-import android.widget.PopupMenu;
+import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -40,6 +44,7 @@ import android.widget.Toast;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.lang.ref.WeakReference;
+import java.util.function.IntConsumer;
 
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.ChessyConfig;
@@ -320,27 +325,79 @@ public final class ChessyGui {
     }
 
     private static void chooseAppearance(Context host, View anchor) {
-        PopupMenu popup = new PopupMenu(anchor.getContext(), anchor);
-        popup.getMenu().add(0, 0, 0, text(host, R.string.chessy_gui_dark));
-        popup.getMenu().add(0, 1, 1, text(host, R.string.chessy_gui_light));
-        popup.setOnMenuItemClickListener(item -> {
-            String value = item.getItemId() == 1 ? LIGHT : DARK;
-            pref(host).edit().putString(KEY_APPEARANCE, value).apply();
+        String[] labels = {text(host, R.string.chessy_gui_dark),
+                text(host, R.string.chessy_gui_light)};
+        int selected = LIGHT.equals(appearance(host)) ? 1 : 0;
+        dropdown(anchor, labels, selected, value -> {
+            pref(host).edit().putString(KEY_APPEARANCE, value == 1 ? LIGHT : DARK).apply();
             rebuild(host, true);
-            return true;
         });
-        popup.show();
     }
 
     private static void chooseLanguage(Context host, View anchor) {
-        PopupMenu popup = new PopupMenu(anchor.getContext(), anchor);
-        popup.getMenu().add(0, 0, 0, text(host, R.string.chessy_gui_english));
-        popup.setOnMenuItemClickListener(item -> {
+        String[] labels = {text(host, R.string.chessy_gui_english)};
+        dropdown(anchor, labels, 0, value -> {
             pref(host).edit().putString(KEY_LANGUAGE, ENGLISH).apply();
             rebuild(host, true);
-            return true;
         });
-        popup.show();
+    }
+
+    private static void dropdown(View anchor, String[] labels, int selected, IntConsumer pick) {
+        Context context = anchor.getContext();
+        int textColor = themeColor(context, R.attr.chessy_text, 0xFFE6E6E6);
+        int accent = themeColor(context, R.attr.chessy_accent, 0xFF3FB950);
+        int padding = dp(context, 6);
+        LinearLayout list = new LinearLayout(context);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setBackgroundResource(R.drawable.chessy_gui_card_bg);
+        list.setPadding(0, padding, 0, padding);
+        PopupWindow window = new PopupWindow(list, Math.max(anchor.getWidth(), dp(context, 140)),
+                ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        window.setOutsideTouchable(true);
+        window.setElevation(dp(context, 8));
+        Drawable ripple = ripple(context);
+        for (int index = 0; index < labels.length; index++) {
+            TextView item = new TextView(context);
+            item.setText(labels[index]);
+            item.setTextSize(12f);
+            item.setPadding(dp(context, 14), dp(context, 11), dp(context, 14), dp(context, 11));
+            item.setTextColor(index == selected ? accent : textColor);
+            if (ripple != null) {
+                item.setBackground(ripple.getConstantState().newDrawable().mutate());
+            }
+            final int value = index;
+            item.setOnClickListener(clicked -> {
+                window.dismiss();
+                pick.accept(value);
+            });
+            list.addView(item, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        window.showAsDropDown(anchor, 0, dp(context, 2));
+    }
+
+    private static Drawable ripple(Context context) {
+        TypedValue value = new TypedValue();
+        if (context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, value, true)
+                && value.resourceId != 0) {
+            try {
+                return context.getDrawable(value.resourceId);
+            } catch (Throwable throwable) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private static int themeColor(Context context, int attribute, int fallback) {
+        TypedValue value = new TypedValue();
+        if (context.getTheme().resolveAttribute(attribute, value, true)
+                && value.type >= TypedValue.TYPE_FIRST_COLOR_INT
+                && value.type <= TypedValue.TYPE_LAST_COLOR_INT) {
+            return value.data;
+        }
+        return fallback;
     }
 
     private static void rebuild(Context host, boolean config) {
@@ -681,9 +738,12 @@ public final class ChessyGui {
         boolean available = !autoRun && !analyzing;
         analyze.setEnabled(available);
         analyze.setAlpha(available ? 1f : 0.4f);
+        Context context = analyze.getContext();
         analyze.setBackgroundResource(available
                 ? R.drawable.chessy_gui_green_bg : R.drawable.chessy_gui_secondary_bg);
-        analyze.setTextColor(available ? 0xFF101010 : 0xFF8C8C8C);
+        analyze.setTextColor(available
+                ? themeColor(context, R.attr.chessy_on_accent, 0xFF101010)
+                : themeColor(context, R.attr.chessy_muted, 0xFF8C8C8C));
         analyze.setText(analyzing ? R.string.chessy_gui_analyzing : R.string.chessy_gui_analyze);
         if (auto != null) {
             auto.setEnabled(!analyzing);
