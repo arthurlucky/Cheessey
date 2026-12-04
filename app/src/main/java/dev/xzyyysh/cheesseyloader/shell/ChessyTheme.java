@@ -7,7 +7,7 @@ import androidx.appcompat.app.AppCompatDelegate;
 
 public final class ChessyTheme {
 
-    private static final String PREFS = "chessy_shell";
+    public static final String PREFS = "chessy_shell";
     private static final String KEY_MODE = "night_mode";
 
     public static final int SYSTEM = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;

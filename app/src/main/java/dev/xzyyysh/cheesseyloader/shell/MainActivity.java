@@ -1,7 +1,9 @@
 package dev.xzyyysh.cheesseyloader.shell;
 
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -24,6 +26,7 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String TAG_MAIN = "shell.main";
     private static final String TAG_SETTINGS = "shell.settings";
+    private static final String KEY_TAB = "tab";
 
     private Fragment mainFragment;
     private Fragment settingsFragment;
@@ -50,11 +53,13 @@ public class MainActivity extends AppCompatActivity {
                     .commitNow();
         }
 
-        show(R.id.nav_main);
+        int tab = tab();
+        show(tab);
 
         BottomNavigationView nav = findViewById(R.id.shell_nav);
-        nav.setSelectedItemId(R.id.nav_main);
+        nav.setSelectedItemId(tab);
         nav.setOnItemSelectedListener(item -> {
+            remember(item.getItemId());
             show(item.getItemId());
             return true;
         });
@@ -95,6 +100,19 @@ public class MainActivity extends AppCompatActivity {
             view.setPadding(bars.left, bars.top, bars.right, 0);
             return insets;
         });
+    }
+
+    private int tab() {
+        int stored = prefs().getInt(KEY_TAB, R.id.nav_main);
+        return stored == R.id.nav_settings ? stored : R.id.nav_main;
+    }
+
+    private void remember(int itemId) {
+        prefs().edit().putInt(KEY_TAB, itemId).apply();
+    }
+
+    private SharedPreferences prefs() {
+        return getSharedPreferences(ChessyTheme.PREFS, Context.MODE_PRIVATE);
     }
 
     @NonNull
