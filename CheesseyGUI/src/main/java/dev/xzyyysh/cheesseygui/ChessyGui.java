@@ -40,7 +40,6 @@ import java.io.StringWriter;
 import java.lang.ref.WeakReference;
 
 import dev.xzyyysh.chessengine.Cheessey;
-import dev.xzyyysh.chessengine.CheesseyInit;
 import dev.xzyyysh.chessengine.ChessyConfig;
 import dev.xzyyysh.chessengine.ChessySettings;
 import dev.xzyyysh.chessengine.engine.ChessyHuman;
@@ -102,16 +101,13 @@ public final class ChessyGui {
     }
 
     public static void attachHome(Activity activity) {
-        Cheessey.i("gui home attach " + (activity == null ? "-" : activity.getClass().getName()));
         try {
             boolean ok = attach(activity);
             if (ok && !announced) {
                 announced = true;
-                Cheessey.i("gui loaded");
                 Toast.makeText(activity, text(activity, R.string.chessy_gui_loaded),
                         Toast.LENGTH_LONG).show();
             } else if (!ok) {
-                Cheessey.e("gui not attached: no host context");
                 failure(activity, R.string.chessy_gui_failed,
                         text(activity, R.string.chessy_gui_no_host));
             }
@@ -140,8 +136,6 @@ public final class ChessyGui {
             Cheessey.e("gui host context missing for " + activity.getClass().getName());
             return false;
         }
-        Cheessey.i("gui host=" + host.getClass().getName() + " activity="
-                + activity.getClass().getName());
         Context themed = new ContextThemeWrapper(host, R.style.ChessyGuiTheme);
         LayoutInflater inflater = LayoutInflater.from(themed);
         FrameLayout root = new FrameLayout(host);
@@ -245,7 +239,6 @@ public final class ChessyGui {
         pill.setOnTouchListener(new Drag(pill, ChessyGui::open, ChessyGui::saveButton, pill));
         sync(host, panel);
         positionButton(host);
-        Cheessey.i("gui attached size=" + size);
         return true;
     }
 
@@ -254,7 +247,6 @@ public final class ChessyGui {
         if (current != activity) {
             return;
         }
-        Cheessey.i("gui detach " + (activity == null ? "-" : activity.getClass().getName()));
         MAIN.removeCallbacks(status);
         MAIN.removeCallbacks(titleTick);
         open = false;
@@ -293,8 +285,6 @@ public final class ChessyGui {
         open = true;
         MAIN.removeCallbacks(titleTick);
         MAIN.post(titleTick);
-        Cheessey.i("gui open button=" + bp.leftMargin + "," + bp.topMargin
-                + " panel=" + left + "," + top + " size=" + width);
         sync(host(button.getContext()), menu);
         MAIN.removeCallbacks(status);
         MAIN.post(status);
@@ -309,7 +299,6 @@ public final class ChessyGui {
         MAIN.removeCallbacks(status);
         MAIN.removeCallbacks(titleTick);
         open = false;
-        Cheessey.i("gui close");
         menu.setVisibility(View.GONE);
         positionButton(host);
         button.setVisibility(View.VISIBLE);
@@ -409,7 +398,6 @@ public final class ChessyGui {
     }
 
     private static void note(Context host, String message) {
-        CheesseyInit.i("gui note " + message);
         Toast.makeText(host, message, Toast.LENGTH_SHORT).show();
     }
     private static void warmUp(Context host) {
@@ -502,7 +490,6 @@ public final class ChessyGui {
 
     private static void failure(Activity activity, int title, String message) {
         String label = text(activity, title);
-        Cheessey.e("gui dialog " + label + ": " + message);
         Context context = activity;
         try {
             new AlertDialog.Builder(context)
@@ -523,7 +510,6 @@ public final class ChessyGui {
         if (clipboard != null) {
             clipboard.setPrimaryClip(ClipData.newPlainText(
                     text(context, R.string.chessy_gui_clip_label), message));
-            Cheessey.i("gui error copied");
             Toast.makeText(context, text(context, R.string.chessy_gui_copied),
                     Toast.LENGTH_SHORT).show();
         }
@@ -540,8 +526,7 @@ public final class ChessyGui {
             try {
                 return args == null || args.length == 0
                         ? candidate.getString(resource) : candidate.getString(resource, args);
-            } catch (Throwable throwable) {
-                CheesseyInit.d("gui string " + Integer.toHexString(resource) + " unavailable");
+            } catch (Throwable ignored) {
             }
         }
         return "";
@@ -585,7 +570,6 @@ public final class ChessyGui {
                 bp.topMargin = y;
                 button.setLayoutParams(bp);
                 saveButton();
-                Cheessey.i("gui clamped button " + x + "," + y);
             }
         }
         if (open && menu != null) {
@@ -599,7 +583,6 @@ public final class ChessyGui {
                 mp.topMargin = y;
                 menu.setLayoutParams(mp);
                 saveMenu();
-                Cheessey.i("gui clamped panel " + x + "," + y);
             }
         }
     }
