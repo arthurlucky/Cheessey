@@ -351,13 +351,11 @@ public final class ChessyGui {
         TextView depth = menu.findViewById(R.id.chessy_gui_depth_stat);
         boolean loaded = ChessyUci.available(host);
         String name = ChessyUci.name();
-        if (loaded && name == null && settings.enabled()) {
+        boolean on = loaded && settings.enabled();
+        if (on && name == null) {
             warmUp(host);
         }
-        engine.setText("Engine: " + (loaded
-                ? (name == null ? "booting…" : name)
-                : "Stockfish missing")
-                + (settings.enabled() ? "" : "  (disabled)"));
+        engine.setText("Engine: " + (on && name != null ? name : "-"));
         if (status.analyzing()) {
             eval.setText("Eval: analyzing...");
         } else if (status.best() != null) {
