@@ -209,6 +209,8 @@ public class MainFragment extends Fragment {
                 .setPositiveButton(android.R.string.ok, null);
         if (status == ChessySupport.Status.NO_SOURCE) {
             builder.setNeutralButton(R.string.install, (dialog, which) -> install());
+        } else if (status == ChessySupport.Status.UNREADABLE) {
+            builder.setNeutralButton(R.string.reinstall, (dialog, which) -> install());
         }
         builder.show();
     }
@@ -237,6 +239,8 @@ public class MainFragment extends Fragment {
                 return R.string.unsupported_abi_title;
             case VERSION:
                 return R.string.unsupported_version_title;
+            case UNREADABLE:
+                return R.string.unreadable_title;
             default:
                 return R.string.not_installed_title;
         }
@@ -252,6 +256,8 @@ public class MainFragment extends Fragment {
                 return getString(R.string.unsupported_version,
                         chessy.getVersionName(), chessy.getVersionCode(),
                         ChessyConfig.SUPPORTED_VERSION_NAME, ChessyConfig.SUPPORTED_VERSION_CODE);
+            case UNREADABLE:
+                return getString(R.string.unreadable);
             default:
                 return getString(R.string.not_installed);
         }
