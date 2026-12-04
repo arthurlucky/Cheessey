@@ -20,6 +20,8 @@ public final class ChessyTheme {
 
     public static final String PREFS = "chessy_shell";
     private static final String KEY_MODE = "night_mode";
+    private static final String FADE_FILE = "chessy_theme_fade.jpg";
+    private static final long FADE_MS = 220L;
 
     public static final int SYSTEM = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
     public static final int LIGHT = AppCompatDelegate.MODE_NIGHT_NO;
