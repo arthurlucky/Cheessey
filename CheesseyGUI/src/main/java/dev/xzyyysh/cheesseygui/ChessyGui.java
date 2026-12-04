@@ -42,6 +42,7 @@ import java.lang.ref.WeakReference;
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.ChessyConfig;
 import dev.xzyyysh.chessengine.ChessySettings;
+import dev.xzyyysh.chessengine.engine.ChessyHuman;
 import dev.xzyyysh.chessengine.engine.ChessyUci;
 import dev.xzyyysh.chessengine.live.ChessyLive;
 import dev.xzyyysh.chessengine.runtime.ChessyContext;
@@ -179,6 +180,9 @@ public final class ChessyGui {
 
         Switch enable = panel.findViewById(R.id.chessy_gui_enable);
         CheckBox auto = panel.findViewById(R.id.chessy_gui_auto);
+        CheckBox humanize = panel.findViewById(R.id.chessy_gui_humanize);
+        Button presetPrev = panel.findViewById(R.id.chessy_gui_preset_prev);
+        Button presetNext = panel.findViewById(R.id.chessy_gui_preset_next);
         Button analyze = panel.findViewById(R.id.chessy_gui_analyze);
         Button close = panel.findViewById(R.id.chessy_gui_close);
         SeekBar depth = panel.findViewById(R.id.chessy_gui_depth);
@@ -186,13 +190,23 @@ public final class ChessyGui {
 
         enable.setOnCheckedChangeListener((buttonView, checked) -> {
             ChessySettings settings = ChessySettings.active();
-            save(host, checked, settings.autoRun(), settings.depth());
+            save(host, checked, settings.autoRun(), settings.depth(), settings.humanize(),
+                    settings.preset());
         });
         auto.setOnCheckedChangeListener((view, checked) -> {
             ChessySettings settings = ChessySettings.active();
-            save(host, settings.enabled(), checked, settings.depth());
+            save(host, settings.enabled(), checked, settings.depth(), settings.humanize(),
+                    settings.preset());
             updateAnalyze(analyze, checked);
         });
+        humanize.setOnCheckedChangeListener((view, checked) -> {
+            ChessySettings settings = ChessySettings.active();
+            save(host, settings.enabled(), settings.autoRun(), settings.depth(), checked,
+                    settings.preset());
+            updatePreset(panel, checked, ChessyHuman.preset(settings.preset()));
+        });
+        presetPrev.setOnClickListener(clicked -> shiftPreset(host, panel, -1));
+        presetNext.setOnClickListener(clicked -> shiftPreset(host, panel, 1));
         analyze.setOnClickListener(clicked -> ChessyLive.analyzeNow());
         close.setOnClickListener(clicked -> close(host));
         depth.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -209,7 +223,8 @@ public final class ChessyGui {
             public void onStopTrackingTouch(SeekBar bar) {
                 ChessySettings settings = ChessySettings.active();
                 int value = ChessySettings.MIN_DEPTH + bar.getProgress();
-                save(host, settings.enabled(), settings.autoRun(), value);
+                save(host, settings.enabled(), settings.autoRun(), value, settings.humanize(),
+                        settings.preset());
             }
         });
 
@@ -291,12 +306,15 @@ public final class ChessyGui {
         ChessySettings settings = ChessySettings.active();
         Switch enable = panel.findViewById(R.id.chessy_gui_enable);
         CheckBox auto = panel.findViewById(R.id.chessy_gui_auto);
+        CheckBox humanize = panel.findViewById(R.id.chessy_gui_humanize);
         Button analyze = panel.findViewById(R.id.chessy_gui_analyze);
         SeekBar depth = panel.findViewById(R.id.chessy_gui_depth);
         TextView depthValue = panel.findViewById(R.id.chessy_gui_depth_value);
         enable.setChecked(settings.enabled());
         auto.setChecked(settings.autoRun());
+        humanize.setChecked(settings.humanize());
         updateAnalyze(analyze, settings.autoRun());
+        updatePreset(panel, settings.humanize(), ChessyHuman.preset(settings.preset()));
         depth.setProgress(settings.depth() - ChessySettings.MIN_DEPTH);
         depthValue.setText(Integer.toString(settings.depth()));
         refresh();
@@ -331,7 +349,7 @@ public final class ChessyGui {
         TextView line = menu.findViewById(R.id.chessy_gui_line);
         TextView depth = menu.findViewById(R.id.chessy_gui_depth_stat);
         boolean loaded = ChessyUci.available(host);
-        engine.setText("Engine: " + (loaded ? "Stockfish loaded" : "Stockfish missing")
+        engine.setText("Engine: " + (loaded ? ChessyUci.name() + " loaded" : "Stockfish missing")
                 + (settings.enabled() ? "" : "  (disabled)"));
         if (status.analyzing()) {
             eval.setText("Eval: analyzing...");
@@ -344,7 +362,8 @@ public final class ChessyGui {
         }
         line.setText("Best: " + (status.best() == null ? "-" : status.best()));
         depth.setText("Depth " + (status.depth() > 0 ? status.depth() : settings.depth())
-                + "  |  threads " + settings.threads() + "  |  hash " + settings.hash());
+                + "  |  threads " + settings.threads() + "  |  hash " + settings.hash()
+                + (settings.humanize() ? "  |  human " + settings.preset() : ""));
     }
 
     private static String evaluation(ChessyLive.Status status) {
@@ -357,12 +376,37 @@ public final class ChessyGui {
         return sign + (value / 100) + "." + String.format(java.util.Locale.US, "%02d", value % 100);
     }
 
-    private static void save(Context host, boolean enabled, boolean autoRun, int depth) {
+    private static void save(Context host, boolean enabled, boolean autoRun, int depth,
+                             boolean humanize, String preset) {
         ChessySettings settings = ChessySettings.active();
         ChessySettings next = ChessySettings.of(enabled, settings.overlay(), autoRun, depth,
                 settings.threads(), settings.hash(), settings.arrowColor(), settings.arrowScale(),
-                settings.humanize(), settings.preset(), settings.humanTime());
+                humanize, preset, settings.humanTime());
         next.save(CheesseyPaths.of(host).getRoot());
+    }
+
+    private static void shiftPreset(Context host, View panel, int delta) {
+        ChessySettings settings = ChessySettings.active();
+        String next = ChessyHuman.shift(settings.preset(), delta);
+        save(host, settings.enabled(), settings.autoRun(), settings.depth(), settings.humanize(),
+                next);
+        updatePreset(panel, settings.humanize(), ChessyHuman.preset(next));
+    }
+
+    private static void updatePreset(View panel, boolean enabled, ChessyHuman.Preset preset) {
+        if (panel == null) {
+            return;
+        }
+        Button prev = panel.findViewById(R.id.chessy_gui_preset_prev);
+        Button next = panel.findViewById(R.id.chessy_gui_preset_next);
+        TextView value = panel.findViewById(R.id.chessy_gui_preset_value);
+        float alpha = enabled ? 1f : 0.4f;
+        prev.setEnabled(enabled);
+        next.setEnabled(enabled);
+        prev.setAlpha(alpha);
+        next.setAlpha(alpha);
+        value.setAlpha(alpha);
+        value.setText(preset.name + " \u00b7 skill " + preset.skill);
     }
 
     private static void positionButton(Context host) {

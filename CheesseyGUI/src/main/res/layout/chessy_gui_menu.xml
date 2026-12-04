@@ -177,6 +177,59 @@
                     android:textColor="@color/chessy_gui_text"
                     android:textSize="12sp" />
 
+                <CheckBox
+                    android:id="@+id/chessy_gui_humanize"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:buttonTint="@color/chessy_gui_green"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Humanized mode"
+                    android:textColor="@color/chessy_gui_text"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/chessy_gui_preset_prev"
+                        android:layout_width="34dp"
+                        android:layout_height="28dp"
+                        android:background="@drawable/chessy_gui_secondary_bg"
+                        android:fontFamily="sans-serif-medium"
+                        android:minWidth="0dp"
+                        android:padding="0dp"
+                        android:text="‹"
+                        android:textAllCaps="false"
+                        android:textColor="@color/chessy_gui_text"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/chessy_gui_preset_value"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="monospace"
+                        android:gravity="center"
+                        android:textColor="@color/chessy_gui_green"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/chessy_gui_preset_next"
+                        android:layout_width="34dp"
+                        android:layout_height="28dp"
+                        android:background="@drawable/chessy_gui_secondary_bg"
+                        android:fontFamily="sans-serif-medium"
+                        android:minWidth="0dp"
+                        android:padding="0dp"
+                        android:text="›"
+                        android:textAllCaps="false"
+                        android:textColor="@color/chessy_gui_text"
+                        android:textSize="16sp" />
+                </LinearLayout>
+
                 <Button
                     android:id="@+id/chessy_gui_analyze"
                     android:layout_width="match_parent"

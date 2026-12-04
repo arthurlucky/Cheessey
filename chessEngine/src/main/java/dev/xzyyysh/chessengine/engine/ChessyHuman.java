@@ -40,6 +40,24 @@ public final class ChessyHuman {
         return preset == null ? PRESETS.get(DEFAULT_PRESET) : preset;
     }
 
+    public static String[] names() {
+        return PRESETS.keySet().toArray(new String[0]);
+    }
+
+    public static String shift(String name, int delta) {
+        String[] names = names();
+        String current = preset(name).name;
+        int index = 0;
+        for (int i = 0; i < names.length; i++) {
+            if (names[i].equals(current)) {
+                index = i;
+                break;
+            }
+        }
+        int next = (index + delta) % names.length;
+        return names[next < 0 ? next + names.length : next];
+    }
+
     public static int depth(int base, Preset preset) {
         int adjusted = base + preset.depthAdj;
         int jitter = ThreadLocalRandom.current().nextInt(-DEPTH_JITTER, DEPTH_JITTER + 1);

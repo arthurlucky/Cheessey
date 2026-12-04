@@ -36,6 +36,7 @@ public final class ChessyUci {
     private static int appliedHash;
     private static int appliedMultiPv;
     private static int appliedSkill = -1;
+    private static volatile String engineName;
 
     private ChessyUci() {
     }
@@ -61,6 +62,7 @@ public final class ChessyUci {
             appliedHash = 0;
             appliedMultiPv = 0;
             appliedSkill = -1;
+            engineName = null;
             LINES.clear();
             File binary = binary(context);
             if (binary == null) {
@@ -329,6 +331,11 @@ public final class ChessyUci {
         return file;
     }
 
+    public static String name() {
+        String name = engineName;
+        return name == null || name.isEmpty() ? "Stockfish" : name;
+    }
+
     private static void send(String command) {
         try {
             input.write(command);
@@ -360,9 +367,16 @@ public final class ChessyUci {
             if (line == null) {
                 return null;
             }
+            record(line);
             if (marker == null || line.trim().equals(marker)) {
                 return line;
             }
+        }
+    }
+
+    private static void record(String line) {
+        if (line.startsWith("id name ")) {
+            engineName = line.substring("id name ".length()).trim();
         }
     }
 
@@ -375,6 +389,7 @@ public final class ChessyUci {
                 new InputStreamReader(current.getInputStream(), StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
+                record(line);
                 if (line.startsWith("info string")) {
                     CheesseyInit.d("uci " + line);
                 }
