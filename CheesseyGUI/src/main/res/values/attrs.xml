@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="chessy_panel" format="reference|color" />
+    <attr name="chessy_card" format="reference|color" />
+    <attr name="chessy_button" format="reference|color" />
+    <attr name="chessy_text" format="reference|color" />
+    <attr name="chessy_muted" format="reference|color" />
+    <attr name="chessy_line" format="reference|color" />
+    <attr name="chessy_accent" format="reference|color" />
+    <attr name="chessy_accent_pressed" format="reference|color" />
+    <attr name="chessy_danger" format="reference|color" />
+    <attr name="chessy_switch_track_on" format="reference|color" />
+    <attr name="chessy_switch_track_off" format="reference|color" />
+</resources>

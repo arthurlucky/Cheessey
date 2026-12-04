@@ -4,5 +4,37 @@
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:colorAccent">@color/chessy_gui_accent</item>
         <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackground">@color/chessy_gui_card</item>
+        <item name="colorSurface">@color/chessy_gui_card</item>
+        <item name="colorOnSurface">@color/chessy_gui_text</item>
+        <item name="chessy_panel">@color/chessy_gui_panel</item>
+        <item name="chessy_card">@color/chessy_gui_card</item>
+        <item name="chessy_button">@color/chessy_gui_button</item>
+        <item name="chessy_text">@color/chessy_gui_text</item>
+        <item name="chessy_muted">@color/chessy_gui_muted</item>
+        <item name="chessy_line">@color/chessy_gui_line</item>
+        <item name="chessy_accent">@color/chessy_gui_green</item>
+        <item name="chessy_accent_pressed">@color/chessy_gui_green_pressed</item>
+        <item name="chessy_danger">@color/chessy_gui_red</item>
+        <item name="chessy_switch_track_on">#553FB950</item>
+        <item name="chessy_switch_track_off">#553A3A3A</item>
+    </style>
+
+    <style name="ChessyGuiTheme.Light" parent="ChessyGuiTheme">
+        <item name="android:colorAccent">@color/chessy_gui_accent_light</item>
+        <item name="android:colorBackground">@color/chessy_gui_card_light</item>
+        <item name="colorSurface">@color/chessy_gui_card_light</item>
+        <item name="colorOnSurface">@color/chessy_gui_text_light</item>
+        <item name="chessy_panel">@color/chessy_gui_panel_light</item>
+        <item name="chessy_card">@color/chessy_gui_card_light</item>
+        <item name="chessy_button">@color/chessy_gui_button_light</item>
+        <item name="chessy_text">@color/chessy_gui_text_light</item>
+        <item name="chessy_muted">@color/chessy_gui_muted_light</item>
+        <item name="chessy_line">@color/chessy_gui_line_light</item>
+        <item name="chessy_accent">@color/chessy_gui_accent_light</item>
+        <item name="chessy_accent_pressed">@color/chessy_gui_accent_light_pressed</item>
+        <item name="chessy_danger">@color/chessy_gui_red_light</item>
+        <item name="chessy_switch_track_on">#441E7F36</item>
+        <item name="chessy_switch_track_off">#33888888</item>
     </style>
 </resources>

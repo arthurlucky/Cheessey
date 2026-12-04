@@ -10,6 +10,17 @@
     <string name="chessy_gui_analyzing">Analyzing...</string>
     <string name="chessy_gui_analyze">Analyze Position</string>
     <string name="chessy_gui_close">Close</string>
+    <string name="chessy_gui_back">Back</string>
+    <string name="chessy_gui_settings">Settings</string>
+    <string name="chessy_gui_appearance">Appearance</string>
+    <string name="chessy_gui_appearance_label">Theme</string>
+    <string name="chessy_gui_language">Language</string>
+    <string name="chessy_gui_language_label">Language</string>
+    <string name="chessy_gui_chevron">&#9662;</string>
+    <string name="chessy_gui_dark">Dark</string>
+    <string name="chessy_gui_light">Light</string>
+    <string name="chessy_gui_english">English</string>
+    <string name="chessy_gui_spanish">Español</string>
     <string name="chessy_gui_loaded">Cheessey succesfully loaded.</string>
     <string name="chessy_gui_failed">Cheessey failed to load</string>
     <string name="chessy_gui_no_host">No host context for ClickGUI.</string>

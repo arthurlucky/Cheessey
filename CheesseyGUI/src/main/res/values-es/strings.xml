@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chessy_gui_cheat_enabled">Cheat activado</string>
+    <string name="chessy_gui_depth_label">Profundidad</string>
+    <string name="chessy_gui_auto_analyze">Analizar autom\u00e1tico</string>
+    <string name="chessy_gui_humanize">Modo humanizado</string>
+    <string name="chessy_gui_preset_value">%1$s \u00b7 skill %2$d</string>
+    <string name="chessy_gui_analyzing">Analizando...</string>
+    <string name="chessy_gui_analyze">Analizar posici\u00f3n</string>
+    <string name="chessy_gui_close">Cerrar</string>
+    <string name="chessy_gui_back">Volver</string>
+    <string name="chessy_gui_settings">Ajustes</string>
+    <string name="chessy_gui_appearance">Apariencia</string>
+    <string name="chessy_gui_appearance_label">Tema</string>
+    <string name="chessy_gui_language">Idioma</string>
+    <string name="chessy_gui_language_label">Idioma</string>
+    <string name="chessy_gui_dark">Oscuro</string>
+    <string name="chessy_gui_light">Claro</string>
+    <string name="chessy_gui_loaded">Cheessey cargado correctamente.</string>
+    <string name="chessy_gui_failed">Cheessey no pudo cargar</string>
+    <string name="chessy_gui_no_host">No hay contexto host para el ClickGUI.</string>
+    <string name="chessy_gui_footer">El mejor men\u00fa de cheat open source y gratis para android! - %1$s</string>
+    <string name="chessy_gui_need_enable">primero, activ\u00e1 el cheat.</string>
+    <string name="chessy_gui_need_game">no hay partida para analizar.</string>
+    <string name="chessy_gui_engine">Motor: %1$s</string>
+    <string name="chessy_gui_eval_analyzing">Eval: analizando\u2026</string>
+    <string name="chessy_gui_eval_depth">Eval: %1$s  prof %2$d</string>
+    <string name="chessy_gui_eval_error">Eval: %1$s</string>
+    <string name="chessy_gui_eval_idle">Eval: inactivo</string>
+    <string name="chessy_gui_best">Mejor: %1$s</string>
+    <string name="chessy_gui_depth_stat">Prof %1$d  |  hilos %2$d  |  hash %3$d</string>
+    <string name="chessy_gui_depth_human">%1$s  |  humano %2$s</string>
+    <string name="chessy_gui_ok">OK</string>
+    <string name="chessy_gui_copy">COPIAR</string>
+    <string name="chessy_gui_copied">Copiado</string>
+    <string name="chessy_gui_clip_label">Error de Cheessey</string>
+</resources>
