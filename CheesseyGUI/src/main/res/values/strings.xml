@@ -20,7 +20,6 @@
     <string name="chessy_gui_dark">Dark</string>
     <string name="chessy_gui_light">Light</string>
     <string name="chessy_gui_english">English</string>
-    <string name="chessy_gui_spanish">Español</string>
     <string name="chessy_gui_loaded">Cheessey succesfully loaded.</string>
     <string name="chessy_gui_failed">Cheessey failed to load</string>
     <string name="chessy_gui_no_host">No host context for ClickGUI.</string>

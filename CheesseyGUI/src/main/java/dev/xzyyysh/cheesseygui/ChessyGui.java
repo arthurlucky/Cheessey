@@ -8,7 +8,6 @@ import android.content.ContextWrapper;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
-import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.text.SpannableString;
@@ -41,7 +40,6 @@ import android.widget.Toast;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.lang.ref.WeakReference;
-import java.util.Locale;
 
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.ChessyConfig;
@@ -65,7 +63,6 @@ public final class ChessyGui {
     private static final String DARK = "dark";
     private static final String LIGHT = "light";
     private static final String ENGLISH = "en";
-    private static final String SPANISH = "es";
     private static final int BUTTON_DP = 52;
     private static final int MIN_MENU_DP = 260;
     private static final int MAX_MENU_DP = 380;
@@ -87,8 +84,6 @@ public final class ChessyGui {
     private static boolean open;
     private static boolean announced;
     private static boolean configOpen;
-    private static WeakReference<Context> localizedCache;
-    private static String localizedKey;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private static final Runnable titleTick = new Runnable() {
@@ -153,7 +148,7 @@ public final class ChessyGui {
             Cheessey.e("gui host context missing for " + activity.getClass().getName());
             return false;
         }
-        Context themed = new ContextThemeWrapper(localized(host),
+        Context themed = new ContextThemeWrapper(host,
                 LIGHT.equals(appearance(host)) ? R.style.ChessyGuiTheme_Light : R.style.ChessyGuiTheme);
         LayoutInflater inflater = LayoutInflater.from(themed);
         FrameLayout root = new FrameLayout(host);
@@ -340,12 +335,8 @@ public final class ChessyGui {
     private static void chooseLanguage(Context host, View anchor) {
         PopupMenu popup = new PopupMenu(anchor.getContext(), anchor);
         popup.getMenu().add(0, 0, 0, text(host, R.string.chessy_gui_english));
-        popup.getMenu().add(0, 1, 1, text(host, R.string.chessy_gui_spanish));
         popup.setOnMenuItemClickListener(item -> {
-            String value = item.getItemId() == 1 ? SPANISH : ENGLISH;
-            pref(host).edit().putString(KEY_LANGUAGE, value).apply();
-            localizedCache = null;
-            localizedKey = null;
+            pref(host).edit().putString(KEY_LANGUAGE, ENGLISH).apply();
             rebuild(host, true);
             return true;
         });
@@ -376,8 +367,7 @@ public final class ChessyGui {
         }
         TextView language = menu.findViewById(R.id.chessy_gui_language_value);
         if (language != null) {
-            language.setText(SPANISH.equals(language(host))
-                    ? R.string.chessy_gui_spanish : R.string.chessy_gui_english);
+            language.setText(R.string.chessy_gui_english);
         }
     }
 
@@ -387,36 +377,6 @@ public final class ChessyGui {
             return DARK;
         }
         return LIGHT.equals(pref(host).getString(KEY_APPEARANCE, DARK)) ? LIGHT : DARK;
-    }
-
-    private static String language(Context context) {
-        Context host = host(context);
-        if (host == null) {
-            return ENGLISH;
-        }
-        return SPANISH.equals(pref(host).getString(KEY_LANGUAGE, ENGLISH)) ? SPANISH : ENGLISH;
-    }
-
-    private static Context localized(Context host) {
-        if (host == null) {
-            return null;
-        }
-        String key = language(host) + "@" + System.identityHashCode(host);
-        Context cached = localizedCache == null ? null : localizedCache.get();
-        if (cached != null && key.equals(localizedKey)) {
-            return cached;
-        }
-        try {
-            Configuration configuration =
-                    new Configuration(host.getResources().getConfiguration());
-            configuration.setLocale(new Locale(language(host)));
-            Context context = host.createConfigurationContext(configuration);
-            localizedCache = new WeakReference<>(context);
-            localizedKey = key;
-            return context;
-        } catch (Throwable throwable) {
-            return host;
-        }
     }
 
     private static void open() {
@@ -676,7 +636,7 @@ public final class ChessyGui {
 
     private static String text(Context context, int resource, Object... args) {
         Context host = host(context);
-        Context[] candidates = {localized(host), host, context,
+        Context[] candidates = {host, context,
                 context == null ? null : context.getApplicationContext()};
         for (Context candidate : candidates) {
             if (candidate == null) {
