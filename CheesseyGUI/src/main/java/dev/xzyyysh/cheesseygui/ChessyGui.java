@@ -45,6 +45,7 @@ import dev.xzyyysh.chessengine.ChessySettings;
 import dev.xzyyysh.chessengine.engine.ChessyHuman;
 import dev.xzyyysh.chessengine.engine.ChessyUci;
 import dev.xzyyysh.chessengine.live.ChessyLive;
+import dev.xzyyysh.chessengine.live.ChessyOverlay;
 import dev.xzyyysh.chessengine.runtime.ChessyContext;
 import dev.xzyyysh.chessengine.storage.CheesseyPaths;
 
@@ -389,10 +390,11 @@ public final class ChessyGui {
     }
 
     private static String evaluation(Context host, ChessyLive.Status status) {
+        int side = ChessyOverlay.ours() ? 1 : -1;
         if (status.mate() != 0) {
-            return text(host, R.string.chessy_gui_eval_mate, status.mate());
+            return text(host, R.string.chessy_gui_eval_mate, status.mate() * side);
         }
-        int cp = status.cp();
+        int cp = status.cp() * side;
         int value = Math.abs(cp);
         String sign = cp < 0 ? "-" : "+";
         return sign + (value / 100) + "." + String.format(java.util.Locale.US, "%02d", value % 100);

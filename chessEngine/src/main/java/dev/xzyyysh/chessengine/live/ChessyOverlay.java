@@ -24,6 +24,7 @@ public final class ChessyOverlay {
 
     private static final String BOARD_VIEW = "com.chess.chessboard.view.ChessBoardView";
     private static final String TAG = "cheessy-overlay";
+    private static volatile boolean ours = true;
     private static final int BADGE_COLOR = 0xE6141618;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
@@ -68,6 +69,10 @@ public final class ChessyOverlay {
         });
     }
 
+    public static boolean ours() {
+        return ours;
+    }
+
     private static void draw(Activity activity, String uci, int cp, char turn, int attempt) {
         try {
             View board = board(activity.getWindow().getDecorView());
@@ -90,9 +95,10 @@ public final class ChessyOverlay {
             boolean flip = view.flipped(board);
             boolean puzzle = activity.getClass().getName().contains("puzzle");
             boolean ours = (turn == 'b') == flip;
+            ChessyOverlay.ours = ours;
             CheesseyInit.d("overlay ours=" + ours + " flip=" + flip + " puzzle=" + puzzle
                     + " board=" + board.getWidth() + "x" + board.getHeight());
-            view.setMove(board, ours ? uci : null, cp);
+            view.setMove(board, ours ? uci : null, ours ? cp : -cp);
         } catch (Throwable throwable) {
             CheesseyInit.e("overlay failed", throwable);
         }
