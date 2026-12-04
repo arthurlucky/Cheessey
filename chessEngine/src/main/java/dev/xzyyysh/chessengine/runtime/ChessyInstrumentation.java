@@ -6,10 +6,12 @@ import android.app.Instrumentation;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.Intent;
+import android.view.View;
 import android.view.ViewTreeObserver;
 import android.content.pm.ActivityInfo;
 import android.content.res.Resources;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.PersistableBundle;
 import android.util.TypedValue;
@@ -97,6 +99,7 @@ public class ChessyInstrumentation extends Instrumentation {
         ChessyWatchdog.attach(Thread.currentThread());
         prepare(activity);
         base.callActivityOnCreate(activity, icicle);
+        applyBars(activity);
         watchFirstFrame(activity);
         ChessyLive.attach(activity);
     }
@@ -106,6 +109,7 @@ public class ChessyInstrumentation extends Instrumentation {
         ChessyWatchdog.attach(Thread.currentThread());
         prepare(activity);
         base.callActivityOnCreate(activity, icicle, persistentState);
+        applyBars(activity);
         watchFirstFrame(activity);
     }
 
@@ -205,25 +209,67 @@ public class ChessyInstrumentation extends Instrumentation {
     }
 
     private void prepare(Activity activity) {
-        Resources resources = activity.getResources();
-        Cheessey.i("activity resources for " + activity.getClass().getName()
-                + " entries=" + (resources == null ? 0 : 1) + " identity=" + System.identityHashCode(resources));
-
         ActivityInfo info = chessyPackage.getActivityInfo(activity.getClass().getName());
         if (info == null || info.theme == 0) {
             Cheessey.w("no chessy theme for " + activity.getClass().getName());
             return;
         }
 
+        Resources resources = activity.getResources();
         try {
-            Resources.Theme theme = resources.newTheme();
+            resources.getResourceName(info.theme);
+        } catch (Throwable throwable) {
+            Cheessey.w("chessy theme " + Integer.toHexString(info.theme) + " is not in resources of "
+                    + activity.getClass().getName() + ", keeping framework theme");
+            return;
+        }
+
+        try {
+            Resources.Theme theme = activity.getTheme();
             theme.applyStyle(info.theme, true);
             writeField(activity, "mTheme", theme);
             writeField(activity, "mThemeResource", info.theme);
             applyWindowBackground(activity, theme);
-            Cheessey.i("activity theme applied " + info.theme + " for " + activity.getClass().getName());
+            Cheessey.i("activity theme applied " + Integer.toHexString(info.theme)
+                    + " for " + activity.getClass().getName());
         } catch (Throwable throwable) {
-            Cheessey.e("cannot apply chessy theme " + info.theme, throwable);
+            Cheessey.e("cannot apply chessy theme " + Integer.toHexString(info.theme), throwable);
+        }
+    }
+
+    private static void applyBars(Activity activity) {
+        try {
+            Window window = activity.getWindow();
+            if (window == null) {
+                return;
+            }
+            Resources.Theme theme = activity.getTheme();
+            TypedValue value = new TypedValue();
+            if (theme == null || !theme.resolveAttribute(android.R.attr.windowLightStatusBar, value, true)) {
+                return;
+            }
+            boolean light = value.data != 0;
+            View decor = window.getDecorView();
+            if (decor == null) {
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.view.WindowInsetsController controller = window.getInsetsController();
+                if (controller == null) {
+                    return;
+                }
+                int mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+                controller.setSystemBarsAppearance(light ? mask : 0, mask);
+            } else {
+                int flags = decor.getSystemUiVisibility();
+                flags = light
+                        ? flags | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                        : flags & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                decor.setSystemUiVisibility(flags);
+            }
+            Cheessey.i("window bars light=" + light + " for " + activity.getClass().getName());
+        } catch (Throwable throwable) {
+            Cheessey.e("cannot apply window bars", throwable);
         }
     }
 
