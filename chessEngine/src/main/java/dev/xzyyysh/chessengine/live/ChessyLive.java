@@ -173,7 +173,7 @@ public final class ChessyLive {
 
     public static void attach(Activity activity) {
         String name = activity.getClass().getName();
-        if (name.contains("SplashActivity")) {
+        if (excluded(name)) {
             return;
         }
         if (ChessyConfig.HOME_ACTIVITY.equals(name)) {
@@ -186,10 +186,10 @@ public final class ChessyLive {
             guiHome(activity);
             return;
         }
+        gui(activity, true);
         if (!isGameScreen(name)) {
             return;
         }
-        gui(activity, true);
         CheesseyInit.i("live attach " + name);
         ChessyFlags.apply(activity.getClass().getClassLoader());
         if (paths == null) {
@@ -254,6 +254,11 @@ public final class ChessyLive {
     private static java.io.File library(CheesseyPaths paths) {
         java.io.File lib = new java.io.File(new java.io.File(paths.getLibDir(), ChessyConfig.REQUIRED_ABI), "libcee.so");
         return lib.isFile() ? lib : null;
+    }
+
+    private static boolean excluded(String name) {
+        return name.contains("Splash") || name.contains("Login") || name.contains("Signup")
+                || name.contains("SignUp") || name.contains("Welcome");
     }
 
     private static boolean isGameScreen(String name) {
