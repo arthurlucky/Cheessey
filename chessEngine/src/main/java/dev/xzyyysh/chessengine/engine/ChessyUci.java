@@ -332,8 +332,7 @@ public final class ChessyUci {
     }
 
     public static String name() {
-        String name = engineName;
-        return name == null || name.isEmpty() ? "Stockfish" : name;
+        return engineName;
     }
 
     private static void send(String command) {

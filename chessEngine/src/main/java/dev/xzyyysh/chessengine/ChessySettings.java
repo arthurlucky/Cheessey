@@ -8,7 +8,7 @@ import java.util.Properties;
 public final class ChessySettings {
 
     public static final String FILE_NAME = "settings.properties";
-    public static final int MIN_DEPTH = 4;
+    public static final int MIN_DEPTH = 1;
     public static final int MAX_DEPTH = 26;
     public static final int MIN_THREADS = 1;
     public static final int MAX_THREADS = 8;

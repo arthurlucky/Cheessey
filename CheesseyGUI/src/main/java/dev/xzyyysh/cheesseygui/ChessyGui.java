@@ -62,6 +62,7 @@ public final class ChessyGui {
     private static final long STATUS_MS = 500L;
     private static final long TITLE_MS = 60L;
 
+    private static volatile boolean warming;
     private static WeakReference<Activity> attached;
     private static FrameLayout overlay;
     private static View button;
@@ -349,7 +350,13 @@ public final class ChessyGui {
         TextView line = menu.findViewById(R.id.chessy_gui_line);
         TextView depth = menu.findViewById(R.id.chessy_gui_depth_stat);
         boolean loaded = ChessyUci.available(host);
-        engine.setText("Engine: " + (loaded ? ChessyUci.name() + " loaded" : "Stockfish missing")
+        String name = ChessyUci.name();
+        if (loaded && name == null && settings.enabled()) {
+            warmUp(host);
+        }
+        engine.setText("Engine: " + (loaded
+                ? (name == null ? "booting…" : name)
+                : "Stockfish missing")
                 + (settings.enabled() ? "" : "  (disabled)"));
         if (status.analyzing()) {
             eval.setText("Eval: analyzing...");
@@ -383,6 +390,22 @@ public final class ChessyGui {
                 settings.threads(), settings.hash(), settings.arrowColor(), settings.arrowScale(),
                 humanize, preset, settings.humanTime());
         next.save(CheesseyPaths.of(host).getRoot());
+    }
+
+    private static void warmUp(Context host) {
+        if (warming) {
+            return;
+        }
+        warming = true;
+        Thread thread = new Thread(() -> {
+            try {
+                ChessyUci.start(host);
+            } finally {
+                warming = false;
+            }
+        }, "chessy-uci-warmup");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private static void shiftPreset(Context host, View panel, int delta) {
