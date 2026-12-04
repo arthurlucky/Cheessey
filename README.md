@@ -5,6 +5,12 @@ A Java launcher for Chess.com (Android) with runtime hooks, a live Stockfish eng
 > [!WARNING]
 > **Experimental project.** This launcher is experimental and is provided as-is. Chess.com updates can change or remove the hooks at any time, and an update can break the loader, the overlay or the engine. Use it at your own risk. This project is not affiliated with, endorsed by or supported by Chess.com.
 
+<p align="center">
+  <img src="art/preview.jpg" alt="Cheessey ClickGUI" width="32%" />
+  <img src="art/preview2.jpg" alt="Analysis overlay and eval bar" width="32%" />
+  <img src="art/preview3.jpg" alt="Live game with best move arrow" width="32%" />
+</p>
+
 ## Features
 
 **Launcher**

@@ -44,4 +44,7 @@
     <string name="source_repo_missing">No app to open the link</string>
     <string name="settings_hint">"Nothing else to see ig :/"</string>
     <string name="settings_cat">Catter cat</string>
+    <string name="chessy_widget_play_description">The easiest way to start a game.</string>
+    <string name="chessy_widget_streak_description">Keep your streak alive!</string>
+    <string name="chessy_widget_daily_description">Never miss your move in daily games.</string>
 </resources>
