@@ -177,6 +177,19 @@
                     android:textColor="@color/chessy_gui_text"
                     android:textSize="12sp" />
 
+                <Button
+                    android:id="@+id/chessy_gui_analyze"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginTop="2dp"
+                    android:background="@drawable/chessy_gui_green_bg"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/chessy_gui_analyze"
+                    android:textAllCaps="false"
+                    android:textColor="#FF101010"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
                 <CheckBox
                     android:id="@+id/chessy_gui_humanize"
                     android:layout_width="match_parent"
@@ -238,18 +251,6 @@
                         android:textSize="18sp" />
                 </LinearLayout>
 
-                <Button
-                    android:id="@+id/chessy_gui_analyze"
-                    android:layout_width="match_parent"
-                    android:layout_height="38dp"
-                    android:layout_marginTop="2dp"
-                    android:background="@drawable/chessy_gui_green_bg"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/chessy_gui_analyze"
-                    android:textAllCaps="false"
-                    android:textColor="#FF101010"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
             </LinearLayout>
         </ScrollView>
 
