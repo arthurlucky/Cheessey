@@ -30,6 +30,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ChessyTheme.apply(this);
         super.onCreate(savedInstanceState);
 
         if (savedInstanceState == null && forward(getIntent())) {

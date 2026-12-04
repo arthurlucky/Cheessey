@@ -33,6 +33,7 @@ public class ChessySplashActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        dev.xzyyysh.cheesseyloader.shell.ChessyTheme.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chessy_splash);
 

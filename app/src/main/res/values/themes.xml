@@ -15,9 +15,11 @@
     </style>
 
     <style name="Theme.Cheessey.Loader" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="android:statusBarColor">@color/gray_dark</item>
-        <item name="android:navigationBarColor">@color/gray_dark</item>
-        <item name="android:windowBackground">@color/chessy_window</item>
+        <item name="android:statusBarColor">@color/loader_window</item>
+        <item name="android:navigationBarColor">@color/loader_window</item>
+        <item name="android:windowBackground">@color/loader_window</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 
     <style name="Theme.Cheessey.Splash" parent="Theme.Cheessey.Loader">

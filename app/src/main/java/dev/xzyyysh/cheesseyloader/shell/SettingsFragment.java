@@ -9,7 +9,10 @@ import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -55,6 +58,22 @@ public class SettingsFragment extends Fragment {
         clearButton.setOnClickListener(clicked -> confirmClear());
         checkButton.setOnClickListener(clicked -> checkForUpdates());
         view.findViewById(R.id.source_repo).setOnClickListener(clicked -> openRepository());
+        Spinner theme = view.findViewById(R.id.appearance_theme);
+        ArrayAdapter<CharSequence> themes = ArrayAdapter.createFromResource(requireContext(),
+                R.array.chessy_theme_entries, R.layout.chessy_spinner_item);
+        themes.setDropDownViewResource(R.layout.chessy_spinner_dropdown_item);
+        theme.setAdapter(themes);
+        theme.setSelection(ChessyTheme.index(requireContext()), false);
+        theme.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View selected, int position, long id) {
+                ChessyTheme.save(requireContext(), ChessyTheme.mode(position));
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
         TextView sourceVersion = view.findViewById(R.id.source_version);
         // fnow hardcoded cuz yes, will add an update checker later
         sourceVersion.setText(getString(R.string.source_version,

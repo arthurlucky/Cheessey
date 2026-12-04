@@ -41,13 +41,13 @@ public final class CatBounceView extends View {
     public CatBounceView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         bodyPaint.setStyle(Paint.Style.FILL);
-        bodyPaint.setColor(ContextCompat.getColor(context, R.color.gray_text));
+        bodyPaint.setColor(ContextCompat.getColor(context, R.color.loader_text));
         carvePaint.setStyle(Paint.Style.FILL);
-        carvePaint.setColor(ContextCompat.getColor(context, R.color.gray_dark));
+        carvePaint.setColor(ContextCompat.getColor(context, R.color.loader_window));
         padPaint.setStyle(Paint.Style.FILL);
-        padPaint.setColor(ContextCompat.getColor(context, R.color.gray_muted));
+        padPaint.setColor(ContextCompat.getColor(context, R.color.loader_muted));
         puffPaint.setStyle(Paint.Style.FILL);
-        puffPaint.setColor(ContextCompat.getColor(context, R.color.gray_muted));
+        puffPaint.setColor(ContextCompat.getColor(context, R.color.loader_muted));
     }
 
     private static final float[] CAT_Y_STOPS = {

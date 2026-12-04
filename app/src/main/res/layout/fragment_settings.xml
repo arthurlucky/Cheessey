@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/gray_dark"
+    android:background="@color/loader_window"
     android:fillViewport="true">
 
     <LinearLayout
@@ -26,7 +26,7 @@
                 android:layout_weight="1"
                 android:fontFamily="@font/walter_turncoat"
                 android:text="@string/app_data"
-                android:textColor="@color/gray_text"
+                android:textColor="@color/loader_text"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -34,7 +34,7 @@
                 android:id="@+id/app_data_clear"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:backgroundTint="@color/gray_button"
+                android:backgroundTint="@color/loader_button"
                 android:fontFamily="@font/walter_turncoat"
                 android:minWidth="96dp"
                 android:minHeight="40dp"
@@ -42,7 +42,7 @@
                 android:paddingEnd="18dp"
                 android:text="@string/app_data_clear"
                 android:textAllCaps="false"
-                android:textColor="@color/gray_text"
+                android:textColor="@color/loader_text"
                 android:textSize="16sp" />
 
         </LinearLayout>
@@ -53,14 +53,54 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="@string/app_data_loading"
-            android:textColor="@color/gray_muted"
+            android:textColor="@color/loader_muted"
             android:textSize="13sp" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="30dp"
-            android:background="@color/gray_line" />
+            android:background="@color/loader_line" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:fontFamily="@font/walter_turncoat"
+            android:text="@string/appearance"
+            android:textColor="@color/loader_text"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/appearance_theme"
+                android:textColor="@color/loader_text"
+                android:textSize="13sp" />
+
+            <Spinner
+                android:id="@+id/appearance_theme"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:backgroundTint="@color/loader_muted"
+                android:minWidth="150dp"
+                android:spinnerMode="dropdown" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="22dp"
+            android:background="@color/loader_line" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -68,7 +108,7 @@
             android:layout_marginTop="22dp"
             android:fontFamily="@font/walter_turncoat"
             android:text="@string/source"
-            android:textColor="@color/gray_text"
+            android:textColor="@color/loader_text"
             android:textSize="17sp"
             android:textStyle="bold" />
 
@@ -78,7 +118,7 @@
             android:layout_marginTop="8dp"
             android:lineSpacingExtra="3dp"
             android:text="@string/source_about"
-            android:textColor="@color/gray_muted"
+            android:textColor="@color/loader_muted"
             android:textSize="13sp" />
 
         <TextView
@@ -90,7 +130,7 @@
             android:paddingTop="6dp"
             android:paddingBottom="6dp"
             android:text="@string/source_repo"
-            android:textColor="@color/link_blue"
+            android:textColor="@color/loader_link"
             android:textSize="14sp" />
 
         <TextView
@@ -98,7 +138,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:text="@string/source_owner"
-            android:textColor="@color/gray_muted"
+            android:textColor="@color/loader_muted"
             android:textSize="12sp" />
 
         <LinearLayout
@@ -113,14 +153,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textColor="@color/gray_muted"
+                android:textColor="@color/loader_muted"
                 android:textSize="12sp" />
 
             <Button
                 android:id="@+id/source_check"
                 android:layout_width="wrap_content"
                 android:layout_height="34dp"
-                android:backgroundTint="@color/gray_button"
+                android:backgroundTint="@color/loader_button"
                 android:fontFamily="@font/walter_turncoat"
                 android:minWidth="82dp"
                 android:minHeight="34dp"
@@ -128,7 +168,7 @@
                 android:paddingEnd="14dp"
                 android:text="@string/source_check"
                 android:textAllCaps="false"
-                android:textColor="@color/gray_text"
+                android:textColor="@color/loader_text"
                 android:textSize="12sp" />
 
         </LinearLayout>
@@ -139,14 +179,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="@string/source_up_to_date"
-            android:textColor="@color/gray_muted"
+            android:textColor="@color/loader_muted"
             android:textSize="10sp" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="34dp"
-            android:background="@color/gray_line" />
+            android:background="@color/loader_line" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -160,7 +200,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/settings_hint"
                 android:textAlignment="center"
-                android:textColor="@color/gray_muted"
+                android:textColor="@color/loader_muted"
                 android:textSize="12sp" />
 
             <dev.xzyyysh.cheesseyloader.shell.CatBounceView
