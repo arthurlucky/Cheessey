@@ -909,7 +909,11 @@ public final class ChessyGui {
                 case MotionEvent.ACTION_MOVE:
                     float dx = event.getRawX() - downX;
                     float dy = event.getRawY() - downY;
-                    float delta = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
+                    float delta = (dx + dy) / 2f;
+                    if (Math.abs(dx) < dp(panel.getContext(), 6)
+                            || Math.abs(dy) < dp(panel.getContext(), 6)) {
+                        delta = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
+                    }
                     int size = clamp(startSize + (int) delta,
                             dp(panel.getContext(), MIN_MENU_DP), dp(panel.getContext(), MAX_MENU_DP));
                     FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) panel.getLayoutParams();
