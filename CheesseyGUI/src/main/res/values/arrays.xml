@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="chessy_gui_appearance_entries">
+        <item>@string/chessy_gui_dark</item>
+        <item>@string/chessy_gui_light</item>
+    </string-array>
+    <string-array name="chessy_gui_language_entries">
+        <item>@string/chessy_gui_english</item>
+    </string-array>
+</resources>

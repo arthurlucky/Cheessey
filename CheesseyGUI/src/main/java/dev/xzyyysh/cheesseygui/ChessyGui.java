@@ -19,8 +19,6 @@ import android.graphics.drawable.Drawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -29,9 +27,11 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.ImageButton;
-import android.widget.PopupMenu;
 import android.widget.SeekBar;
+import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -252,10 +252,19 @@ public final class ChessyGui {
 
         ImageButton settings = panel.findViewById(R.id.chessy_gui_settings);
         settings.setOnClickListener(clicked -> showConfig(host, true));
-        View appearanceRow = panel.findViewById(R.id.chessy_gui_appearance_row);
-        appearanceRow.setOnClickListener(clicked -> chooseAppearance(host, appearanceRow));
-        View languageRow = panel.findViewById(R.id.chessy_gui_language_row);
-        languageRow.setOnClickListener(clicked -> chooseLanguage(host, languageRow));
+        bindSpinner(host, panel, R.id.chessy_gui_appearance_spinner,
+                R.array.chessy_gui_appearance_entries, LIGHT.equals(appearance(host)) ? 1 : 0,
+                position -> {
+                    pref(host).edit().putString(KEY_APPEARANCE,
+                            position == 1 ? LIGHT : DARK).apply();
+                    rebuild(host, true);
+                });
+        bindSpinner(host, panel, R.id.chessy_gui_language_spinner,
+                R.array.chessy_gui_language_entries, 0,
+                position -> {
+                    pref(host).edit().putString(KEY_LANGUAGE, ENGLISH).apply();
+                    rebuild(host, true);
+                });
 
         SeekBar opacity = panel.findViewById(R.id.chessy_gui_opacity);
         TextView opacityValue = panel.findViewById(R.id.chessy_gui_opacity_value);
@@ -280,7 +289,6 @@ public final class ChessyGui {
             }
         });
         applyOpacity(opacity(host));
-        labels(host);
         depth.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
@@ -348,40 +356,33 @@ public final class ChessyGui {
         if (close != null) {
             close.setText(config ? R.string.chessy_gui_back : R.string.chessy_gui_close);
         }
-        labels(host);
     }
 
-    private static void chooseAppearance(Context host, View anchor) {
-        String[] labels = {text(host, R.string.chessy_gui_dark),
-                text(host, R.string.chessy_gui_light)};
-        int selected = LIGHT.equals(appearance(host)) ? 1 : 0;
-        dropdown(anchor, labels, selected, value -> {
-            pref(host).edit().putString(KEY_APPEARANCE, value == 1 ? LIGHT : DARK).apply();
-            rebuild(host, true);
-        });
-    }
-
-    private static void chooseLanguage(Context host, View anchor) {
-        String[] labels = {text(host, R.string.chessy_gui_english)};
-        dropdown(anchor, labels, 0, value -> {
-            pref(host).edit().putString(KEY_LANGUAGE, ENGLISH).apply();
-            rebuild(host, true);
-        });
-    }
-
-    private static void dropdown(View anchor, String[] labels, int selected, IntConsumer pick) {
-        PopupMenu menu = new PopupMenu(anchor.getContext(), anchor);
-        for (int index = 0; index < labels.length; index++) {
-            MenuItem item = menu.getMenu().add(Menu.NONE, index, index, labels[index]);
-            item.setCheckable(true);
-            item.setChecked(index == selected);
+    private static void bindSpinner(Context host, View panel, int id, int entries, int selected,
+                                    IntConsumer pick) {
+        Spinner spinner = panel.findViewById(id);
+        if (spinner == null) {
+            return;
         }
-        menu.getMenu().setGroupCheckable(Menu.NONE, true, true);
-        menu.setOnMenuItemClickListener(item -> {
-            pick.accept(item.getItemId());
-            return true;
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(host, entries,
+                R.layout.chessy_gui_spinner_item);
+        adapter.setDropDownViewResource(R.layout.chessy_gui_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+        spinner.setSelection(selected, false);
+        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long itemId) {
+                if (position == selected) {
+                    return;
+                }
+                pick.accept(position);
+                rebuild(host, true);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
         });
-        menu.show();
     }
 
     private static int themeColor(Context context, int attribute, int fallback) {
@@ -405,21 +406,6 @@ public final class ChessyGui {
         }
         open();
         showConfig(host(activity), config);
-    }
-
-    private static void labels(Context host) {
-        if (menu == null) {
-            return;
-        }
-        TextView appearance = menu.findViewById(R.id.chessy_gui_appearance_value);
-        if (appearance != null) {
-            appearance.setText(LIGHT.equals(appearance(host))
-                    ? R.string.chessy_gui_light : R.string.chessy_gui_dark);
-        }
-        TextView language = menu.findViewById(R.id.chessy_gui_language_value);
-        if (language != null) {
-            language.setText(R.string.chessy_gui_english);
-        }
     }
 
     private static void applyOpacity(int percent) {
