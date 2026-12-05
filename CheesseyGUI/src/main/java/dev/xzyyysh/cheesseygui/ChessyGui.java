@@ -10,7 +10,6 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.res.Resources;
 import android.graphics.Color;
-import android.graphics.PorterDuff;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -31,7 +30,6 @@ import android.widget.FrameLayout;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.Switch;
@@ -78,8 +76,6 @@ public final class ChessyGui {
     private static final int MIN_MENU_DP = 260;
     private static final int MAX_MENU_DP = 380;
     private static final int MARGIN_DP = 8;
-    private static final int GRIP_DP = 26;
-    private static final int GRIP_INSET_DP = 8;
     private static final long STATUS_MS = 500L;
     private static final long TITLE_MS = 60L;
     private static final long MANUAL_GRACE_MS = 1500L;
@@ -91,7 +87,6 @@ public final class ChessyGui {
     private static FrameLayout overlay;
     private static View button;
     private static View menu;
-    private static View gripView;
     private static TextView title;
     private static String titleLabel;
     private static float hue;
@@ -185,17 +180,10 @@ public final class ChessyGui {
         root.addView(panel);
         root.addView(pill);
 
-        ImageView grip = new ImageView(themed);
-        grip.setImageResource(R.drawable.chessy_gui_grip);
-        grip.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        grip.setColorFilter(themeColor(themed, R.attr.chessy_muted, 0xFF8C8C8C),
-                PorterDuff.Mode.SRC_IN);
-        grip.setContentDescription(text(host, R.string.chessy_gui_resize));
-        grip.setVisibility(View.GONE);
-        grip.setLayoutParams(new FrameLayout.LayoutParams(dp(host, GRIP_DP), dp(host, GRIP_DP)));
-        root.addView(grip);
-        grip.setOnTouchListener(new Resize(panel));
-        gripView = grip;
+        View grip = panel.findViewById(R.id.chessy_gui_resize);
+        if (grip != null) {
+            grip.setOnTouchListener(new Resize(panel));
+        }
         ((ViewGroup) activity.getWindow().getDecorView()).addView(root);
         if (root.getParent() == null) {
             return false;
@@ -352,7 +340,6 @@ public final class ChessyGui {
         overlay = null;
         button = null;
         menu = null;
-        gripView = null;
         attached = null;
     }
 
@@ -475,11 +462,6 @@ public final class ChessyGui {
         menu.setVisibility(View.VISIBLE);
         menu.bringToFront();
         open = true;
-        if (gripView != null) {
-            gripView.setVisibility(View.VISIBLE);
-            gripView.bringToFront();
-            positionGrip();
-        }
         MAIN.removeCallbacks(titleTick);
         MAIN.post(titleTick);
         sync(host(button.getContext()), menu);
@@ -779,23 +761,6 @@ public final class ChessyGui {
         }
     }
 
-    private static void positionGrip() {
-        if (gripView == null || menu == null) {
-            return;
-        }
-        FrameLayout.LayoutParams panel = (FrameLayout.LayoutParams) menu.getLayoutParams();
-        FrameLayout.LayoutParams grip = (FrameLayout.LayoutParams) gripView.getLayoutParams();
-        if (panel == null || grip == null) {
-            return;
-        }
-        grip.width = dp(gripView.getContext(), GRIP_DP);
-        grip.height = grip.width;
-        int inset = dp(gripView.getContext(), GRIP_INSET_DP);
-        grip.leftMargin = panel.leftMargin + panel.width - grip.width / 2 - inset;
-        grip.topMargin = panel.topMargin + panel.height - grip.height / 2 - inset;
-        gripView.setLayoutParams(grip);
-    }
-
     private static void ensureVisible() {
         if (overlay == null) {
             return;
@@ -831,7 +796,6 @@ public final class ChessyGui {
                 saveMenu();
             }
         }
-        positionGrip();
     }
 
     private static String guestVersion(Context host) {
@@ -946,7 +910,6 @@ public final class ChessyGui {
                     params.width = size;
                     params.height = size;
                     panel.setLayoutParams(params);
-                    positionGrip();
                     return true;
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
@@ -1012,7 +975,6 @@ public final class ChessyGui {
                     moving.topMargin = clamp(startTop + (int) dy, 0,
                             Math.max(0, screen[1] - moving.height));
                     target.setLayoutParams(moving);
-                    positionGrip();
                     return true;
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:

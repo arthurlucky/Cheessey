@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <dev.xzyyysh.cheesseygui.ChessySquareLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/chessy_gui_menu"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:layout_width="330dp"
     android:layout_height="330dp"
     android:background="@drawable/chessy_gui_panel_bg"
@@ -432,5 +434,17 @@
         </FrameLayout>
     </LinearLayout>
 
+
+    <ImageView
+        android:id="@+id/chessy_gui_resize"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="-5dp"
+        android:layout_marginBottom="-5dp"
+        android:contentDescription="@string/chessy_gui_resize"
+        android:scaleType="centerInside"
+        android:src="@drawable/chessy_gui_grip"
+        android:tint="?attr/chessy_muted" />
 
 </dev.xzyyysh.cheesseygui.ChessySquareLayout>
