@@ -23,7 +23,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -40,10 +42,20 @@ public final class UpdateChecker {
     private static final String FOLDER = "updates";
     private static final String PREFS_NAME = "cheessey_updates";
     private static final String KEY_DISMISSED = "dismissed_version";
+    private static final String KEY_LAST_CHECK = "last_check";
+    private static final long INTERVAL_MS = 60 * 60 * 1000L;
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final AtomicBoolean CHECKING = new AtomicBoolean();
+    private static final List<Listener> LISTENERS = new CopyOnWriteArrayList<>();
+    private static final Object LOCK = new Object();
+    private static final Runnable AUTO = UpdateChecker::autoCheck;
+
+    private static Context app;
+    private static boolean started;
+    private static Info pending;
+    private static String notified;
 
     private UpdateChecker() {
     }
@@ -68,6 +80,10 @@ public final class UpdateChecker {
         void onLatest();
 
         void onError(String message);
+    }
+
+    public interface Listener {
+        void onUpdateFound(Info info);
     }
 
     public interface DownloadCallback {
@@ -102,6 +118,77 @@ public final class UpdateChecker {
                             ? app.getString(R.string.source_check_failed) : throwable.getMessage());
                 });
             }
+        });
+    }
+
+    public static void start(Context context) {
+        synchronized (LOCK) {
+            if (started) {
+                return;
+            }
+            started = true;
+            app = context.getApplicationContext();
+        }
+        cleanup(app);
+        MAIN.post(AUTO);
+    }
+
+    public static void listen(Listener listener) {
+        if (listener == null || LISTENERS.contains(listener)) {
+            return;
+        }
+        LISTENERS.add(listener);
+        Info info = pending;
+        if (info != null) {
+            MAIN.post(() -> listener.onUpdateFound(info));
+        }
+    }
+
+    public static void unlisten(Listener listener) {
+        LISTENERS.remove(listener);
+    }
+
+    public static void clearPending() {
+        pending = null;
+    }
+
+    private static void autoCheck() {
+        Context context = app;
+        if (context == null) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long remaining = INTERVAL_MS - (now - prefs(context).getLong(KEY_LAST_CHECK, 0L));
+        if (remaining > 0L) {
+            MAIN.postDelayed(AUTO, remaining);
+            return;
+        }
+        if (!CHECKING.compareAndSet(false, true)) {
+            MAIN.postDelayed(AUTO, INTERVAL_MS);
+            return;
+        }
+        prefs(context).edit().putLong(KEY_LAST_CHECK, now).apply();
+        EXECUTOR.execute(() -> {
+            Info info = null;
+            try {
+                info = check(context, false);
+            } catch (Throwable throwable) {
+                Cheessey.e("auto update check failed", throwable);
+            }
+            Info found = info;
+            MAIN.post(() -> {
+                CHECKING.set(false);
+                MAIN.removeCallbacks(AUTO);
+                MAIN.postDelayed(AUTO, INTERVAL_MS);
+                if (found == null || found.version.equals(notified)) {
+                    return;
+                }
+                notified = found.version;
+                pending = found;
+                for (Listener listener : LISTENERS) {
+                    listener.onUpdateFound(found);
+                }
+            });
         });
     }
 
@@ -141,6 +228,7 @@ public final class UpdateChecker {
     }
 
     public static void dismiss(Context context, Info info) {
+        pending = null;
         prefs(context).edit().putString(KEY_DISMISSED, info.version).apply();
     }
 

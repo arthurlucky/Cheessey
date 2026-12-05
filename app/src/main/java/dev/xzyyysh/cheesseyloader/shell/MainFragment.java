@@ -31,6 +31,8 @@ import java.util.concurrent.Executors;
 import dev.xzyyysh.cheesseyloader.BuildConfig;
 import dev.xzyyysh.cheesseyloader.R;
 import dev.xzyyysh.cheesseyloader.splash.ChessySplashActivity;
+import dev.xzyyysh.cheesseyloader.update.UpdateChecker;
+import dev.xzyyysh.cheesseyloader.update.UpdatePrompt;
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.ChessyConfig;
 import dev.xzyyysh.chessengine.loader.ChessyPackage;
@@ -74,9 +76,12 @@ public class MainFragment extends Fragment {
         }
     };
 
+    private final UpdateChecker.Listener updateListener = this::showUpdate;
+
     private TextView loaderTitle;
     private TextView loaderVersion;
     private Button launchButton;
+    private AlertDialog updateDialog;
     private float hue;
     private boolean overlayShown;
     private boolean checking;
@@ -110,6 +115,7 @@ public class MainFragment extends Fragment {
                 new IntentFilter(ChessyConfig.ACTION_BOOT_FINISHED), ContextCompat.RECEIVER_NOT_EXPORTED);
         ContextCompat.registerReceiver(requireContext(), activityReady,
                 new IntentFilter(ChessyConfig.ACTION_ACTIVITY_READY), ContextCompat.RECEIVER_NOT_EXPORTED);
+        UpdateChecker.listen(updateListener);
     }
 
     @Override
@@ -126,6 +132,7 @@ public class MainFragment extends Fragment {
 
     @Override
     public void onStop() {
+        UpdateChecker.unlisten(updateListener);
         try {
             requireContext().unregisterReceiver(bootFinished);
         } catch (Throwable ignored) {
@@ -139,6 +146,9 @@ public class MainFragment extends Fragment {
 
     @Override
     public void onDestroy() {
+        if (updateDialog != null && updateDialog.isShowing()) {
+            updateDialog.dismiss();
+        }
         handler.removeCallbacks(overlayFallback);
         handler.removeCallbacks(rgbTick);
         executor.shutdownNow();
@@ -158,6 +168,15 @@ public class MainFragment extends Fragment {
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         loaderTitle.setText(title);
+    }
+
+    private void showUpdate(UpdateChecker.Info info) {
+        if (!isAdded() || (updateDialog != null && updateDialog.isShowing())) {
+            return;
+        }
+        Cheessey.i(TAG + " update available: " + info.version);
+        UpdateChecker.clearPending();
+        updateDialog = UpdatePrompt.show(this, info, null);
     }
 
     private void startChessyCheck() {

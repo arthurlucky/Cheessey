@@ -6,6 +6,7 @@ import java.io.File;
 
 import dev.xzyyysh.cheessey.CheesseyNet;
 import dev.xzyyysh.cheessey.ads.CheesseyAds;
+import dev.xzyyysh.cheesseyloader.update.UpdateChecker;
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.boot.ChessyBoot;
 import dev.xzyyysh.chessengine.ChessyConfig;
@@ -34,6 +35,8 @@ public class CheesseyLoaderApp extends Application {
             Cheessey.i("booting chessy in " + ChessyConfig.PACKAGE_NAME);
             boolean booted = ChessyBoot.boot(this);
             Cheessey.i("chessy boot result " + booted);
+        } else if (getPackageName().equals(processName)) {
+            UpdateChecker.start(this);
         }
     }
 }
