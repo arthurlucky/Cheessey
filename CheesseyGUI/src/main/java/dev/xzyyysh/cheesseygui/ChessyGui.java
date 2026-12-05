@@ -65,6 +65,7 @@ public final class ChessyGui {
     private static final String KEY_APPEARANCE = "appearance";
     private static final String KEY_LANGUAGE = "language";
     private static final String KEY_OPACITY = "opacity";
+    private static final String KEY_MENU_SIZE = "menu_size";
     private static final int MIN_OPACITY = 20;
     private static final int MAX_OPACITY = 100;
     private static final int DEFAULT_OPACITY = 95;
@@ -259,6 +260,11 @@ public final class ChessyGui {
                             position == 1 ? LIGHT : DARK).apply();
                     rebuild(host, true);
                 });
+        ChessyResizeGrip grip = panel.findViewById(R.id.chessy_gui_resize);
+        if (grip != null) {
+            grip.setColor(themeColor(host, R.attr.chessy_muted, 0xFF8C8C8C));
+            grip.setOnTouchListener(new Resize(panel));
+        }
         bindSpinner(host, panel, R.id.chessy_gui_language_spinner,
                 R.array.chessy_gui_language_entries, 0,
                 position -> {
@@ -869,8 +875,52 @@ public final class ChessyGui {
 
     private static int menuSize(Context context) {
         int[] screen = screen(context);
-        int value = Math.round(Math.min(screen[0], screen[1]) * 0.88f);
+        int stored = pref(context).getInt(KEY_MENU_SIZE, 0);
+        int value = stored > 0 ? dp(context, stored)
+                : Math.round(Math.min(screen[0], screen[1]) * 0.88f);
         return clamp(value, dp(context, MIN_MENU_DP), dp(context, MAX_MENU_DP));
+    }
+
+    private static final class Resize implements View.OnTouchListener {
+
+        private final View panel;
+        private float downX;
+        private float downY;
+        private int startSize;
+
+        private Resize(View panel) {
+            this.panel = panel;
+        }
+
+        @Override
+        public boolean onTouch(View view, MotionEvent event) {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    downX = event.getRawX();
+                    downY = event.getRawY();
+                    startSize = panel.getLayoutParams().width;
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    int size = clamp(startSize + (int) Math.max(event.getRawX() - downX,
+                                    event.getRawY() - downY),
+                            dp(panel.getContext(), MIN_MENU_DP), dp(panel.getContext(), MAX_MENU_DP));
+                    FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) panel.getLayoutParams();
+                    params.width = size;
+                    params.height = size;
+                    panel.setLayoutParams(params);
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    pref(panel.getContext()).edit()
+                            .putInt(KEY_MENU_SIZE, Math.round(panel.getLayoutParams().width
+                                    / panel.getResources().getDisplayMetrics().density))
+                            .apply();
+                    ensureVisible();
+                    return true;
+                default:
+                    return false;
+            }
+        }
     }
 
     private static final class Drag implements View.OnTouchListener {
