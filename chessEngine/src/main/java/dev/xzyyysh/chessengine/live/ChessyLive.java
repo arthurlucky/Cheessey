@@ -59,6 +59,7 @@ public final class ChessyLive {
     private static volatile int lastCp;
     private static volatile int lastMate;
     private static volatile int lastDepth;
+    private static volatile boolean lastPlayerTurn;
     private static volatile boolean analyzing;
     private static volatile boolean disabledStopped;
 
@@ -89,7 +90,7 @@ public final class ChessyLive {
 
     public static Status status() {
         return new Status(lastFen, lastBest, lastLine, lastError, lastCp, lastMate,
-                lastDepth, analyzing);
+                lastDepth, lastPlayerTurn, analyzing);
     }
 
     public static final class Status {
@@ -100,10 +101,11 @@ public final class ChessyLive {
         private final int cp;
         private final int mate;
         private final int depth;
+        private final boolean playerTurn;
         private final boolean analyzing;
 
         private Status(String fen, String best, String line, String error, int cp, int mate,
-                       int depth, boolean analyzing) {
+                       int depth, boolean playerTurn, boolean analyzing) {
             this.fen = fen;
             this.best = best;
             this.line = line;
@@ -111,6 +113,7 @@ public final class ChessyLive {
             this.cp = cp;
             this.mate = mate;
             this.depth = depth;
+            this.playerTurn = playerTurn;
             this.analyzing = analyzing;
         }
 
@@ -140,6 +143,10 @@ public final class ChessyLive {
 
         public int depth() {
             return depth;
+        }
+
+        public boolean playerTurn() {
+            return playerTurn;
         }
 
         public boolean analyzing() {
@@ -224,6 +231,7 @@ public final class ChessyLive {
         lastCp = 0;
         lastMate = 0;
         lastDepth = 0;
+        lastPlayerTurn = false;
         pendingFen = null;
         submittedFen = null;
         analyzing = false;
@@ -388,6 +396,7 @@ public final class ChessyLive {
             }
             analyzing = false;
             lastDepth = settings.depth();
+            lastPlayerTurn = (turnOf(fen) == 'b') == ChessyOverlay.flipped(activity);
             if (analysis.ok) {
                 lastBest = analysis.move;
                 lastCp = analysis.cp;

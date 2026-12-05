@@ -52,7 +52,6 @@ import dev.xzyyysh.chessengine.ChessySettings;
 import dev.xzyyysh.chessengine.engine.ChessyHuman;
 import dev.xzyyysh.chessengine.engine.ChessyUci;
 import dev.xzyyysh.chessengine.live.ChessyLive;
-import dev.xzyyysh.chessengine.live.ChessyOverlay;
 import dev.xzyyysh.chessengine.runtime.ChessyContext;
 import dev.xzyyysh.chessengine.storage.CheesseyPaths;
 
@@ -596,7 +595,7 @@ public final class ChessyGui {
             eval.setText(R.string.chessy_gui_eval_idle);
         }
         line.setText(text(host, R.string.chessy_gui_best,
-                !inGame || status.best() == null ? "-" : status.best()));
+                !inGame || !status.playerTurn() || status.best() == null ? "-" : status.best()));
         String stat = text(host, R.string.chessy_gui_depth_stat,
                 inGame && status.depth() > 0 ? status.depth() : settings.depth(), settings.threads(),
                 settings.hash());
@@ -606,7 +605,7 @@ public final class ChessyGui {
     }
 
     private static String evaluation(Context host, ChessyLive.Status status) {
-        int side = ChessyOverlay.ours() ? 1 : -1;
+        int side = status.playerTurn() ? 1 : -1;
         if (status.mate() != 0) {
             return text(host, R.string.chessy_gui_eval_mate, status.mate() * side);
         }

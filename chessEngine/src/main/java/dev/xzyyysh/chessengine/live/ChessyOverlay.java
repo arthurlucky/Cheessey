@@ -22,7 +22,6 @@ public final class ChessyOverlay {
 
     private static final String BOARD_VIEW = "com.chess.chessboard.view.ChessBoardView";
     private static final String TAG = "cheessy-overlay";
-    private static volatile boolean ours = true;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private ChessyOverlay() {
@@ -66,8 +65,27 @@ public final class ChessyOverlay {
         });
     }
 
-    public static boolean ours() {
-        return ours;
+    public static boolean flipped(Activity activity) {
+        if (activity == null) {
+            return false;
+        }
+        return flipped(board(activity.getWindow().getDecorView()));
+    }
+
+    private static boolean flipped(View board) {
+        if (board == null) {
+            return false;
+        }
+        String[] methods = {"getFlipBoard", "isBoardFlipped", "isFlipped"};
+        for (String name : methods) {
+            try {
+                Method method = board.getClass().getMethod(name);
+                Object value = method.invoke(board);
+                return value instanceof Boolean && (Boolean) value;
+            } catch (Throwable throwable) {
+            }
+        }
+        return false;
     }
 
     private static void draw(Activity activity, String uci, char turn, int attempt) {
@@ -89,10 +107,9 @@ public final class ChessyOverlay {
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
                 group.addView(view, params);
             }
-            boolean flip = view.flipped(board);
+            boolean flip = flipped(board);
             boolean puzzle = activity.getClass().getName().contains("puzzle");
             boolean ours = (turn == 'b') == flip;
-            ChessyOverlay.ours = ours;
             CheesseyInit.d("overlay ours=" + ours + " flip=" + flip + " puzzle=" + puzzle
                     + " board=" + board.getWidth() + "x" + board.getHeight());
             view.setMove(board, ours ? uci : null);
@@ -270,22 +287,6 @@ public final class ChessyOverlay {
         private static int row(char rank, boolean flip) {
             int index = rank - '1';
             return flip ? index : 7 - index;
-        }
-
-        private boolean flipped(View board) {
-            if (board == null) {
-                return false;
-            }
-            String[] methods = {"getFlipBoard", "isBoardFlipped", "isFlipped"};
-            for (String name : methods) {
-                try {
-                    Method method = board.getClass().getMethod(name);
-                    Object value = method.invoke(board);
-                    return value instanceof Boolean && (Boolean) value;
-                } catch (Throwable throwable) {
-                }
-            }
-            return false;
         }
     }
 }
