@@ -1,6 +1,12 @@
-# Cheessey Loader
+<p align="center">
+  <img src="art/cheessey.jpg" alt="Cheessey Loader" width="128" />
+</p>
 
-A Java launcher for Chess.com (Android) with runtime hooks, a live Stockfish engine and a floating cheat menu.
+<h1 align="center">Cheessey Loader</h1>
+
+<p align="center">
+  A Java launcher for Chess.com (Android) with runtime hooks, a live Stockfish engine and a floating cheat menu.
+</p>
 
 > [!WARNING]
 > **Experimental project.** This launcher is experimental and is provided as-is. Chess.com updates can change or remove the hooks at any time, and an update can break the loader, the overlay or the engine. Use it at your own risk. This project is not affiliated with, endorsed by or supported by Chess.com.
