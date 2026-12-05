@@ -415,7 +415,7 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:paddingStart="14dp"
-            android:paddingEnd="34dp">
+            android:paddingEnd="14dp">
 
             <Button
                 android:id="@+id/chessy_gui_close"
@@ -432,15 +432,5 @@
         </FrameLayout>
     </LinearLayout>
 
-    <ImageView
-        android:id="@+id/chessy_gui_resize"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_gravity="bottom|end"
-        android:layout_marginEnd="2dp"
-        android:layout_marginBottom="2dp"
-        android:contentDescription="@string/chessy_gui_resize"
-        android:scaleType="centerInside"
-        android:src="@drawable/chessy_gui_grip"
-        android:tint="?attr/chessy_muted" />
+
 </dev.xzyyysh.cheesseygui.ChessySquareLayout>
