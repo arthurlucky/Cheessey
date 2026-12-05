@@ -15,11 +15,12 @@ import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.os.Handler;
 import android.os.Looper;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -29,8 +30,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
-import android.widget.LinearLayout;
-import android.widget.PopupWindow;
+import android.widget.PopupMenu;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -370,51 +370,18 @@ public final class ChessyGui {
     }
 
     private static void dropdown(View anchor, String[] labels, int selected, IntConsumer pick) {
-        Context context = anchor.getContext();
-        int textColor = themeColor(context, R.attr.chessy_text, 0xFFE6E6E6);
-        int accent = themeColor(context, R.attr.chessy_accent, 0xFF3FB950);
-        int padding = dp(context, 6);
-        LinearLayout list = new LinearLayout(context);
-        list.setOrientation(LinearLayout.VERTICAL);
-        list.setBackgroundResource(R.drawable.chessy_gui_card_bg);
-        list.setPadding(0, padding, 0, padding);
-        PopupWindow window = new PopupWindow(list, Math.max(anchor.getWidth(), dp(context, 140)),
-                ViewGroup.LayoutParams.WRAP_CONTENT, true);
-        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        window.setOutsideTouchable(true);
-        window.setElevation(dp(context, 8));
-        Drawable ripple = ripple(context);
+        PopupMenu menu = new PopupMenu(anchor.getContext(), anchor);
         for (int index = 0; index < labels.length; index++) {
-            TextView item = new TextView(context);
-            item.setText(labels[index]);
-            item.setTextSize(12f);
-            item.setPadding(dp(context, 14), dp(context, 11), dp(context, 14), dp(context, 11));
-            item.setTextColor(index == selected ? accent : textColor);
-            if (ripple != null) {
-                item.setBackground(ripple.getConstantState().newDrawable().mutate());
-            }
-            final int value = index;
-            item.setOnClickListener(clicked -> {
-                window.dismiss();
-                pick.accept(value);
-            });
-            list.addView(item, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            MenuItem item = menu.getMenu().add(Menu.NONE, index, index, labels[index]);
+            item.setCheckable(true);
+            item.setChecked(index == selected);
         }
-        window.showAsDropDown(anchor, 0, dp(context, 2));
-    }
-
-    private static Drawable ripple(Context context) {
-        TypedValue value = new TypedValue();
-        if (context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, value, true)
-                && value.resourceId != 0) {
-            try {
-                return context.getDrawable(value.resourceId);
-            } catch (Throwable throwable) {
-                return null;
-            }
-        }
-        return null;
+        menu.getMenu().setGroupCheckable(Menu.NONE, true, true);
+        menu.setOnMenuItemClickListener(item -> {
+            pick.accept(item.getItemId());
+            return true;
+        });
+        menu.show();
     }
 
     private static int themeColor(Context context, int attribute, int fallback) {
