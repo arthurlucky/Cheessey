@@ -30,4 +30,11 @@
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/chessy_splash</item>
         <item name="android:windowSplashScreenAnimationDuration">800</item>
     </style>
+
+    <style name="Theme.Cheessey.Crash" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/loader_window</item>
+        <item name="android:statusBarColor">@color/loader_window</item>
+        <item name="android:navigationBarColor">@color/loader_window</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 </resources>

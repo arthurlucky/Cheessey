@@ -9,6 +9,7 @@ import dev.xzyyysh.cheessey.ads.CheesseyAds;
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.boot.ChessyBoot;
 import dev.xzyyysh.chessengine.ChessyConfig;
+import dev.xzyyysh.chessengine.crash.CrashReporter;
 import dev.xzyyysh.chessengine.storage.CheesseyPaths;
 
 public class CheesseyLoaderApp extends Application {
@@ -19,6 +20,7 @@ public class CheesseyLoaderApp extends Application {
     public void onCreate() {
         super.onCreate();
 
+        CrashReporter.install(this);
         dev.xzyyysh.cheessey.CheesseyDebug.bind(
                 new File(CheesseyPaths.of(this).getRoot(), "debug_logs"));
 

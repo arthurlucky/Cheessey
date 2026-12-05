@@ -60,4 +60,14 @@
     <string name="chessy_widget_play_description">The easiest way to start a game.</string>
     <string name="chessy_widget_streak_description">Keep your streak alive!</string>
     <string name="chessy_widget_daily_description">Never miss your move in daily games.</string>
+    <string name="crash_title">Cheessey crashed</string>
+    <string name="crash_copy">Copy</string>
+    <string name="crash_export">Export</string>
+    <string name="crash_copied">Copied</string>
+    <string name="crash_exported">Saved to Download</string>
+    <string name="crash_export_failed">Export failed</string>
+    <string name="crash_no_handler">No file manager available</string>
+    <string name="crash_empty">No crash log available.</string>
+    <string name="crash_permission">Storage permission is required to export.</string>
+    <string name="crash_hint">Copy or export this log before reopening the app.</string>
 </resources>

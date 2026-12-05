@@ -5,6 +5,7 @@ import android.content.Intent;
 
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.ChessyConfig;
+import dev.xzyyysh.chessengine.crash.CrashReporter;
 import dev.xzyyysh.chessengine.loader.ChessyDex;
 import dev.xzyyysh.chessengine.loader.ChessyLibraries;
 import dev.xzyyysh.chessengine.loader.ChessyPackage;
@@ -78,8 +79,10 @@ public final class ChessyBoot {
             ChessyFlags.apply(dex.getClassLoader());
 
             application.onCreate();
+            CrashReporter.install(host);
 
             int providers = ChessyProviders.start(context, dex.getClassLoader(), chessy.getProviders());
+            CrashReporter.install(host);
             ChessyTelemetry.disable(context, dex.getClassLoader());
 
             ChessyWatchdog.start();
