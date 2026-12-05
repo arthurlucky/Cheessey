@@ -66,6 +66,8 @@ public final class ChessyGui {
     private static final String KEY_LANGUAGE = "language";
     private static final String KEY_OPACITY = "opacity";
     private static final String KEY_MENU_SIZE = "menu_size";
+    private static final String KEY_MENU_WIDTH = "menu_width";
+    private static final String KEY_MENU_HEIGHT = "menu_height";
     private static final int MIN_OPACITY = 20;
     private static final int MAX_OPACITY = 100;
     private static final int DEFAULT_OPACITY = 95;
@@ -175,8 +177,8 @@ public final class ChessyGui {
 
         View pill = inflater.inflate(R.layout.chessy_gui_button, root, false);
         View panel = inflater.inflate(R.layout.chessy_gui_menu, root, false);
-        int size = menuSize(host);
-        FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(size, size);
+        FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
+                menuWidth(host), menuHeight(host));
         panel.setLayoutParams(panelParams);
         panel.setVisibility(View.GONE);
         root.addView(panel);
@@ -879,9 +881,17 @@ public final class ChessyGui {
         return value < min ? min : (value > max ? max : value);
     }
 
-    private static int menuSize(Context context) {
+    private static int menuWidth(Context context) {
+        return menuDimension(context, KEY_MENU_WIDTH);
+    }
+
+    private static int menuHeight(Context context) {
+        return menuDimension(context, KEY_MENU_HEIGHT);
+    }
+
+    private static int menuDimension(Context context, String key) {
         int[] screen = screen(context);
-        int stored = pref(context).getInt(KEY_MENU_SIZE, 0);
+        int stored = pref(context).getInt(key, pref(context).getInt(KEY_MENU_SIZE, 0));
         int value = stored > 0 ? dp(context, stored)
                 : Math.round(Math.min(screen[0], screen[1]) * 0.88f);
         return clamp(value, dp(context, MIN_MENU_DP), dp(context, MAX_MENU_DP));
@@ -892,7 +902,8 @@ public final class ChessyGui {
         private final View panel;
         private float downX;
         private float downY;
-        private int startSize;
+        private int startWidth;
+        private int startHeight;
 
         private Resize(View panel) {
             this.panel = panel;
@@ -904,28 +915,25 @@ public final class ChessyGui {
                 case MotionEvent.ACTION_DOWN:
                     downX = event.getRawX();
                     downY = event.getRawY();
-                    startSize = panel.getLayoutParams().width;
+                    startWidth = panel.getLayoutParams().width;
+                    startHeight = panel.getLayoutParams().height;
                     return true;
                 case MotionEvent.ACTION_MOVE:
-                    float dx = event.getRawX() - downX;
-                    float dy = event.getRawY() - downY;
-                    float delta = (dx + dy) / 2f;
-                    if (Math.abs(dx) < dp(panel.getContext(), 6)
-                            || Math.abs(dy) < dp(panel.getContext(), 6)) {
-                        delta = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
-                    }
-                    int size = clamp(startSize + (int) delta,
-                            dp(panel.getContext(), MIN_MENU_DP), dp(panel.getContext(), MAX_MENU_DP));
+                    int min = dp(panel.getContext(), MIN_MENU_DP);
+                    int max = dp(panel.getContext(), MAX_MENU_DP);
                     FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) panel.getLayoutParams();
-                    params.width = size;
-                    params.height = size;
+                    params.width = clamp(startWidth + (int) (event.getRawX() - downX), min, max);
+                    params.height = clamp(startHeight + (int) (event.getRawY() - downY), min, max);
                     panel.setLayoutParams(params);
                     return true;
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
+                    float density = panel.getResources().getDisplayMetrics().density;
                     pref(panel.getContext()).edit()
-                            .putInt(KEY_MENU_SIZE, Math.round(panel.getLayoutParams().width
-                                    / panel.getResources().getDisplayMetrics().density))
+                            .putInt(KEY_MENU_WIDTH,
+                                    Math.round(panel.getLayoutParams().width / density))
+                            .putInt(KEY_MENU_HEIGHT,
+                                    Math.round(panel.getLayoutParams().height / density))
                             .apply();
                     ensureVisible();
                     return true;

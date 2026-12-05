@@ -22,7 +22,8 @@ public final class ChessySquareLayout extends FrameLayout {
         int heightMode = MeasureSpec.getMode(heightMeasureSpec);
         int size;
         if (widthMode == MeasureSpec.EXACTLY && heightMode == MeasureSpec.EXACTLY) {
-            size = Math.min(width, height);
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            return;
         } else if (widthMode == MeasureSpec.EXACTLY) {
             size = width;
         } else if (heightMode == MeasureSpec.EXACTLY) {
