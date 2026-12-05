@@ -82,6 +82,7 @@ public final class ChessyGui {
     private static final long TITLE_MS = 60L;
     private static final long MANUAL_GRACE_MS = 1500L;
 
+    private static volatile boolean switchingTheme;
     private static volatile boolean warming;
     private static volatile long manualAt;
     private static volatile boolean manualSaw;
@@ -264,11 +265,7 @@ public final class ChessyGui {
         settings.setOnClickListener(clicked -> showConfig(host, true));
         bindSpinner(host, panel, R.id.chessy_gui_appearance_spinner,
                 R.array.chessy_gui_appearance_entries, LIGHT.equals(appearance(host)) ? 1 : 0,
-                position -> {
-                    pref(host).edit().putString(KEY_APPEARANCE,
-                            position == 1 ? LIGHT : DARK).apply();
-                    rebuild(host, true);
-                });
+                position -> switchAppearance(host, position == 1));
         bindSpinner(host, panel, R.id.chessy_gui_language_spinner,
                 R.array.chessy_gui_language_entries, 0,
                 position -> {
@@ -390,13 +387,41 @@ public final class ChessyGui {
                     return;
                 }
                 pick.accept(position);
-                rebuild(host, true);
             }
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
             }
         });
+    }
+
+    private static void switchAppearance(Context host, boolean light) {
+        if (switchingTheme) {
+            return;
+        }
+        String value = light ? LIGHT : DARK;
+        if (value.equals(appearance(host))) {
+            return;
+        }
+        View panel = menu;
+        if (panel == null) {
+            pref(host).edit().putString(KEY_APPEARANCE, value).apply();
+            rebuild(host, true);
+            return;
+        }
+        switchingTheme = true;
+        panel.animate().alpha(0f).setDuration(110).withEndAction(() -> {
+            pref(host).edit().putString(KEY_APPEARANCE, value).apply();
+            rebuild(host, true);
+            View next = menu;
+            if (next == null) {
+                switchingTheme = false;
+                return;
+            }
+            next.setAlpha(0f);
+            next.animate().alpha(1f).setDuration(170)
+                    .withEndAction(() -> switchingTheme = false).start();
+        }).start();
     }
 
     private static int themeColor(Context context, int attribute, int fallback) {
