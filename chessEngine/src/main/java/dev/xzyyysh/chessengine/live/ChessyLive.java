@@ -62,6 +62,7 @@ public final class ChessyLive {
     private static volatile boolean lastPlayerTurn;
     private static volatile boolean analyzing;
     private static volatile boolean disabledStopped;
+    private static final Object PENDING = new Object();
 
     private ChessyLive() {
     }
@@ -80,7 +81,10 @@ public final class ChessyLive {
             return;
         }
         lastFen = fen;
-        pendingFen = fen;
+        synchronized (PENDING) {
+            pendingFen = fen;
+            PENDING.notifyAll();
+        }
         CheesseyInit.i("live analyze requested fen=" + fen);
     }
 
@@ -364,7 +368,7 @@ public final class ChessyLive {
         while (running) {
             String fen = pendingFen;
             if (fen == null) {
-                pause();
+                waitPending();
                 continue;
             }
             pendingFen = null;
@@ -390,7 +394,13 @@ public final class ChessyLive {
             // no fallback to the game's cee on purpose: if our local stockfish dies we want the error
             // and its stack trace, not a quiet engine_id=0 (torch) gameplan
             long elapsed = System.currentTimeMillis() - began;
+            if (pendingFen != null) {
+                analyzing = false;
+                CheesseyInit.i("live drop stale result fen=" + fen);
+                continue;
+            }
             if (activity != target || target == null || !ChessySettings.active().enabled()) {
+                analyzing = false;
                 CheesseyInit.i("live discard stale analysis fen=" + fen);
                 continue;
             }
@@ -439,6 +449,9 @@ public final class ChessyLive {
         ChessySettings settings = ChessySettings.active();
         boolean finished = finished(snapshot.game);
         String live = finished ? null : preferred(snapshot);
+        if (live != null && !live.equals(lastFen)) {
+            ChessyOverlay.clear(target);
+        }
         if (finished || snapshot.fens.isEmpty()) {
             boolean had = lastFen != null || lastBest != null || lastLine != null
                     || lastError != null || pendingFen != null;
@@ -461,7 +474,10 @@ public final class ChessyLive {
         }
         if (live != null && !live.equals(submittedFen) && settings.enabled() && settings.autoRun()) {
             submittedFen = live;
-            pendingFen = live;
+            synchronized (PENDING) {
+                pendingFen = live;
+                PENDING.notifyAll();
+            }
         }
         for (Map.Entry<String, String> entry : snapshot.fens.entrySet()) {
             String path = entry.getKey();
@@ -993,6 +1009,20 @@ public final class ChessyLive {
             return null;
         } catch (Throwable throwable) {
             return null;
+        }
+    }
+
+    private static void waitPending() {
+        synchronized (PENDING) {
+            if (pendingFen != null || !running) {
+                return;
+            }
+            try {
+                PENDING.wait(POLL_MS);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                running = false;
+            }
         }
     }
 
