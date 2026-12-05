@@ -575,6 +575,7 @@ public final class ChessyGui {
         boolean loaded = ChessyUci.available(host);
         String name = ChessyUci.name();
         boolean on = loaded && settings.enabled();
+        boolean inGame = ChessyLive.inGame();
         boolean analyzing = manualBusy(status);
         if (on && name == null) {
             warmUp(host);
@@ -582,20 +583,22 @@ public final class ChessyGui {
         updateAnalyze(menu.findViewById(R.id.chessy_gui_analyze),
                 menu.findViewById(R.id.chessy_gui_auto), settings.autoRun(), analyzing);
         engine.setText(text(host, R.string.chessy_gui_engine, on && name != null ? name : "-"));
-        if (status.analyzing()) {
+        if (!inGame) {
+            eval.setText(R.string.chessy_gui_eval_idle);
+        } else if (status.analyzing()) {
             eval.setText(R.string.chessy_gui_eval_analyzing);
+        } else if (status.error() != null) {
+            eval.setText(text(host, R.string.chessy_gui_eval_error, status.error()));
         } else if (status.best() != null) {
             eval.setText(text(host, R.string.chessy_gui_eval_depth, evaluation(host, status),
                     status.depth()));
-        } else if (status.error() != null) {
-            eval.setText(text(host, R.string.chessy_gui_eval_error, status.error()));
         } else {
             eval.setText(R.string.chessy_gui_eval_idle);
         }
         line.setText(text(host, R.string.chessy_gui_best,
-                status.best() == null ? "-" : status.best()));
+                !inGame || status.best() == null ? "-" : status.best()));
         String stat = text(host, R.string.chessy_gui_depth_stat,
-                status.depth() > 0 ? status.depth() : settings.depth(), settings.threads(),
+                inGame && status.depth() > 0 ? status.depth() : settings.depth(), settings.threads(),
                 settings.hash());
         depth.setText(settings.humanize()
                 ? text(host, R.string.chessy_gui_depth_human, stat, settings.preset())

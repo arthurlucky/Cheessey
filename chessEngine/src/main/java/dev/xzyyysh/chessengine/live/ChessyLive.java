@@ -208,11 +208,25 @@ public final class ChessyLive {
             gui(activity, false);
             disabledStopped = false;
             ChessyOverlay.hide(activity);
+            target = null;
+            resetAnalysis();
             Thread release = new Thread(ChessyUci::stop, "chessy-uci-stop");
             release.setDaemon(true);
             release.start();
-            target = null;
         }
+    }
+
+    private static void resetAnalysis() {
+        lastFen = null;
+        lastBest = null;
+        lastLine = null;
+        lastError = null;
+        lastCp = 0;
+        lastMate = 0;
+        lastDepth = 0;
+        pendingFen = null;
+        submittedFen = null;
+        analyzing = false;
     }
 
     private static char turnOf(String fen) {
@@ -221,11 +235,6 @@ public final class ChessyLive {
         }
         String[] parts = fen.split("\\s+");
         return parts.length > 1 && parts[1].startsWith("b") ? 'b' : 'w';
-    }
-
-    private static android.content.Context application() {
-        Activity activity = target;
-        return activity == null ? null : activity.getApplicationContext();
     }
 
     private static CheesseyPaths resolve(Activity activity) {
@@ -266,7 +275,7 @@ public final class ChessyLive {
             return false;
         }
         String[] excluded = {"Setup", "NewGame", "GameType", "GameExplorer", "GameCollections",
-                "GameOver", "Games", "GameTime"};
+                "GameOver", "Games", "GameTime", "Review"};
         for (String exclude : excluded) {
             if (name.contains(exclude)) {
                 return false;
@@ -280,6 +289,7 @@ public final class ChessyLive {
             lastFens.clear();
             lastMoves = null;
             lastInventory = null;
+            resetAnalysis();
         }
         target = activity;
         CheesseyPaths current = paths;
@@ -315,6 +325,19 @@ public final class ChessyLive {
         }
     }
 
+    private static boolean finished(Object game) {
+        if (game == null) {
+            return false;
+        }
+        Object status = invoke(game, "c");
+        if (status == null || !"com.chess.live.common.game.GameStatus".equals(
+                status.getClass().getName())) {
+            return false;
+        }
+        String name = status.toString();
+        return "Finished".equals(name) || "Inactivated".equals(name);
+    }
+
     private static String preferred(Snapshot snapshot) {
         for (Map.Entry<String, String> entry : snapshot.fens.entrySet()) {
             if (entry.getKey().startsWith(BOARD_PATH)) {
@@ -338,7 +361,8 @@ public final class ChessyLive {
             }
             pendingFen = null;
             CheesseyPaths current = paths;
-            if (current == null) {
+            Activity activity = target;
+            if (current == null || activity == null) {
                 continue;
             }
             ChessySettings settings = ChessySettings.active();
@@ -353,11 +377,15 @@ public final class ChessyLive {
             lastFen = fen;
             lastError = null;
             long began = System.currentTimeMillis();
-            android.content.Context app = application();
+            android.content.Context app = activity.getApplicationContext();
             ChessyEngine.Analysis analysis = ChessyUci.analyze(app, fen, settings.depth());
             // no fallback to the game's cee on purpose: if our local stockfish dies we want the error
             // and its stack trace, not a quiet engine_id=0 (torch) gameplan
             long elapsed = System.currentTimeMillis() - began;
+            if (activity != target || target == null || !ChessySettings.active().enabled()) {
+                CheesseyInit.i("live discard stale analysis fen=" + fen);
+                continue;
+            }
             analyzing = false;
             lastDepth = settings.depth();
             if (analysis.ok) {
@@ -367,6 +395,10 @@ public final class ChessyLive {
                 lastLine = analysis.line;
                 lastFen = fen;
             } else {
+                lastBest = null;
+                lastLine = null;
+                lastCp = 0;
+                lastMate = 0;
                 lastError = analysis.error;
             }
             CheesseyInit.i("live best=" + analysis.describe() + " ms=" + elapsed + " fen=" + fen);
@@ -395,11 +427,20 @@ public final class ChessyLive {
     }
 
     private static void report(Snapshot snapshot) {
-        String live = preferred(snapshot);
-        if (live != null) {
+        ChessySettings settings = ChessySettings.active();
+        boolean finished = finished(snapshot.game);
+        String live = finished ? null : preferred(snapshot);
+        if (finished || snapshot.fens.isEmpty()) {
+            boolean had = lastFen != null || lastBest != null || lastLine != null
+                    || lastError != null || pendingFen != null;
+            resetAnalysis();
+            if (had) {
+                ChessyOverlay.clear(target);
+                CheesseyInit.i("live analysis cleared " + (finished ? "finished" : "no board"));
+            }
+        } else if (live != null) {
             lastFen = live;
         }
-        ChessySettings settings = ChessySettings.active();
         if (!settings.enabled()) {
             pendingFen = null;
             submittedFen = null;
