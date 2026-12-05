@@ -9,6 +9,8 @@ import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -30,6 +32,7 @@ import android.widget.FrameLayout;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.Switch;
@@ -410,18 +413,49 @@ public final class ChessyGui {
             return;
         }
         switchingTheme = true;
-        panel.animate().alpha(0f).setDuration(110).withEndAction(() -> {
-            pref(host).edit().putString(KEY_APPEARANCE, value).apply();
-            rebuild(host, true);
-            View next = menu;
-            if (next == null) {
-                switchingTheme = false;
-                return;
+        FrameLayout.LayoutParams old = (FrameLayout.LayoutParams) panel.getLayoutParams();
+        int left = old == null ? 0 : old.leftMargin;
+        int top = old == null ? 0 : old.topMargin;
+        Bitmap ghost = snapshot(panel);
+        pref(host).edit().putString(KEY_APPEARANCE, value).apply();
+        rebuild(host, true);
+        if (ghost == null || overlay == null) {
+            if (ghost != null) {
+                ghost.recycle();
             }
-            next.setAlpha(0f);
-            next.animate().alpha(1f).setDuration(170)
-                    .withEndAction(() -> switchingTheme = false).start();
+            switchingTheme = false;
+            return;
+        }
+        ImageView view = new ImageView(host);
+        view.setImageBitmap(ghost);
+        view.setScaleType(ImageView.ScaleType.FIT_XY);
+        FrameLayout.LayoutParams params =
+                new FrameLayout.LayoutParams(ghost.getWidth(), ghost.getHeight());
+        params.leftMargin = left;
+        params.topMargin = top;
+        overlay.addView(view, params);
+        view.animate().alpha(0f).setDuration(190).withEndAction(() -> {
+            if (overlay != null) {
+                overlay.removeView(view);
+            }
+            ghost.recycle();
+            switchingTheme = false;
         }).start();
+    }
+
+    private static Bitmap snapshot(View panel) {
+        try {
+            int width = panel.getWidth();
+            int height = panel.getHeight();
+            if (width <= 0 || height <= 0) {
+                return null;
+            }
+            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            panel.draw(new Canvas(bitmap));
+            return bitmap;
+        } catch (Throwable throwable) {
+            return null;
+        }
     }
 
     private static int themeColor(Context context, int attribute, int fallback) {
