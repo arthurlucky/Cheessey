@@ -262,7 +262,7 @@ public final class ChessyGui {
                 });
         ChessyResizeGrip grip = panel.findViewById(R.id.chessy_gui_resize);
         if (grip != null) {
-            grip.setColor(themeColor(host, R.attr.chessy_muted, 0xFF8C8C8C));
+            grip.setColor(themeColor(panel.getContext(), R.attr.chessy_muted, 0xFF8C8C8C));
             grip.setOnTouchListener(new Resize(panel));
         }
         bindSpinner(host, panel, R.id.chessy_gui_language_spinner,
@@ -370,8 +370,8 @@ public final class ChessyGui {
         if (spinner == null) {
             return;
         }
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(host, entries,
-                R.layout.chessy_gui_spinner_item);
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(panel.getContext(),
+                entries, R.layout.chessy_gui_spinner_item);
         adapter.setDropDownViewResource(R.layout.chessy_gui_spinner_dropdown_item);
         spinner.setAdapter(adapter);
         spinner.setSelection(selected, false);
