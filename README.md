@@ -1,8 +1,8 @@
+<h1 align="center">Cheessey Loader</h1>
+
 <p align="center">
   <img src="art/cheessey.jpg" alt="Cheessey Loader" width="128" />
 </p>
-
-<h1 align="center">Cheessey Loader</h1>
 
 <p align="center">
   A Java launcher for Chess.com (Android) with runtime hooks, a live Stockfish engine and a floating cheat menu.
