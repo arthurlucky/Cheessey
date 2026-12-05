@@ -49,6 +49,7 @@ public class ChessySplashActivity extends Activity {
 
         ContextCompat.registerReceiver(this, firstFrame,
                 new IntentFilter(ChessyConfig.ACTION_FIRST_FRAME), ContextCompat.RECEIVER_NOT_EXPORTED);
+        sendBroadcast(new Intent(ChessyConfig.ACTION_SPLASH_SHOWN).setPackage(getPackageName()));
         handler.postDelayed(timeout, TIMEOUT_MS);
         Cheessey.i("splash overlay shown");
     }

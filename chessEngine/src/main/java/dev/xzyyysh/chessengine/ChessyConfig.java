@@ -14,6 +14,7 @@ public final class ChessyConfig {
     public static final String ACTION_BOOT_FINISHED = "dev.xzyyysh.cheesseyloader.CHESSY_BOOT_FINISHED";
     public static final String ACTION_ACTIVITY_READY = "dev.xzyyysh.cheesseyloader.CHESSY_ACTIVITY_READY";
     public static final String ACTION_FIRST_FRAME = "dev.xzyyysh.cheesseyloader.CHESSY_FIRST_FRAME";
+    public static final String ACTION_SPLASH_SHOWN = "dev.xzyyysh.cheesseyloader.CHESSY_SPLASH_SHOWN";
 
     public static volatile String LOADER_VERSION_NAME = "1.0";
     public static volatile long LOADER_VERSION_CODE = 1;

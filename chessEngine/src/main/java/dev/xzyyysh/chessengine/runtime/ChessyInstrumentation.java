@@ -17,6 +17,7 @@ import android.os.PersistableBundle;
 import android.util.TypedValue;
 import android.view.Window;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 
 import dev.xzyyysh.chessengine.Cheessey;
@@ -30,6 +31,7 @@ public class ChessyInstrumentation extends Instrumentation {
     private final Instrumentation base;
     private final ChessyContext chessyContext;
     private final ChessyPackage chessyPackage;
+    private volatile WeakReference<Activity> splash;
 
     private static final String[] STATE_FIELDS = {
             "mThread", "mAppContext", "mInstrContext", "mComponent",
@@ -86,7 +88,8 @@ public class ChessyInstrumentation extends Instrumentation {
     public Activity newActivity(ClassLoader cl, String className, Intent intent) throws InstantiationException, IllegalAccessException, ClassNotFoundException {
         Activity activity = base.newActivity(cl, className, intent);
         Cheessey.i("activity instantiated " + className);
-        if (className != null && className.contains("SplashActivity")) {
+        if (isSplash(className)) {
+            splash = new WeakReference<>(activity);
             Intent ready = new Intent(ChessyConfig.ACTION_ACTIVITY_READY);
             ready.setPackage(chessyContext.getPackageName());
             chessyContext.sendBroadcast(ready);
@@ -144,6 +147,7 @@ public class ChessyInstrumentation extends Instrumentation {
     @Override
     public void callActivityOnResume(Activity activity) {
         base.callActivityOnResume(activity);
+        dropSplash(activity);
         ChessyLive.attach(activity);
     }
 
@@ -184,7 +188,7 @@ public class ChessyInstrumentation extends Instrumentation {
     }
 
     private void watchFirstFrame(Activity activity) {
-        if (activity.getClass().getName().contains("SplashActivity")) {
+        if (isSplash(activity.getClass().getName())) {
             return;
         }
         activity.getWindow().getDecorView().getViewTreeObserver()
@@ -204,6 +208,23 @@ public class ChessyInstrumentation extends Instrumentation {
                         return true;
                     }
                 });
+    }
+
+    private static boolean isSplash(String name) {
+        return name != null && name.contains("SplashActivity");
+    }
+
+    private void dropSplash(Activity activity) {
+        if (isSplash(activity.getClass().getName())) {
+            return;
+        }
+        WeakReference<Activity> reference = splash;
+        Activity guest = reference == null ? null : reference.get();
+        if (guest == null || guest.isFinishing() || guest.isDestroyed()) {
+            return;
+        }
+        guest.finish();
+        Cheessey.i("guest splash dropped after " + activity.getClass().getName());
     }
 
     private void prepare(Activity activity) {

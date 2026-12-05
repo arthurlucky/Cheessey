@@ -47,11 +47,12 @@ public class MainFragment extends Fragment {
     private static final long OVERLAY_BOOT_GRACE_MS = 10000L;
     private static final long OVERLAY_LAUNCH_TIMEOUT_MS = 25000L;
     private static final long RGB_STEP_MS = 60L;
-    private static final long LAUNCHER_FINISH_MS = 400L;
+    private static final long LAUNCHER_FINISH_MS = 2000L;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable overlayFallback = this::showSplashOverlay;
+    private final Runnable finishShell = this::finishShell;
     private final Runnable rgbTick = new Runnable() {
         @Override
         public void run() {
@@ -75,6 +76,13 @@ public class MainFragment extends Fragment {
             showSplashOverlay();
         }
     };
+    private final BroadcastReceiver splashShown = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            Cheessey.i(TAG + " guest splash overlay shown");
+            finishShell();
+        }
+    };
 
     private final UpdateChecker.Listener updateListener = this::showUpdate;
 
@@ -91,6 +99,13 @@ public class MainFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_main, container, false);
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        ContextCompat.registerReceiver(requireContext(), splashShown,
+                new IntentFilter(ChessyConfig.ACTION_SPLASH_SHOWN), ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     @Override
@@ -150,8 +165,13 @@ public class MainFragment extends Fragment {
             updateDialog.dismiss();
         }
         handler.removeCallbacks(overlayFallback);
+        handler.removeCallbacks(finishShell);
         handler.removeCallbacks(rgbTick);
         executor.shutdownNow();
+        try {
+            requireContext().unregisterReceiver(splashShown);
+        } catch (Throwable ignored) {
+        }
         super.onDestroy();
     }
 
@@ -298,10 +318,13 @@ public class MainFragment extends Fragment {
         overlayShown = true;
         handler.removeCallbacks(overlayFallback);
         startActivity(new Intent(requireContext(), ChessySplashActivity.class));
-        handler.postDelayed(() -> {
-            if (isAdded()) {
-                requireActivity().finish();
-            }
-        }, LAUNCHER_FINISH_MS);
+        handler.postDelayed(finishShell, LAUNCHER_FINISH_MS);
+    }
+
+    private void finishShell() {
+        handler.removeCallbacks(finishShell);
+        if (isAdded()) {
+            requireActivity().finish();
+        }
     }
 }

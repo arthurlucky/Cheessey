@@ -2428,6 +2428,7 @@
     <activity
         android:name=".splash.ChessySplashActivity"
         android:exported="false"
+        android:noHistory="true"
         android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
         android:theme="@style/Theme.Cheessey.Splash" />
 
