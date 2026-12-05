@@ -6,17 +6,7 @@ A Java launcher for Chess.com (Android) with runtime hooks, a live Stockfish eng
 > **Experimental project.** This launcher is experimental and is provided as-is. Chess.com updates can change or remove the hooks at any time, and an update can break the loader, the overlay or the engine. Use it at your own risk. This project is not affiliated with, endorsed by or supported by Chess.com.
 
 > [!CAUTION]
-> **What changed in 1.1**
->
-> - Cross fade when switching the ClickGUI theme.
-> - Resize the panel independently in width and height, from any drag axis, clamped between 260 and 380 dp.
-> - Resize grip tucked to the panel corner.
-> - ClickGUI spinners for the settings, matching the loader.
-> - ClickGUI panel stays open across guest activities.
-> - Crash screen with the full stack trace and device info, plus a global crash handler.
-> - Crash log export through the system save picker.
-> - Best move and eval no longer stay stale after a game ends, and they follow the player turn.
-> - The arrow clears as soon as the position changes.
+> **Fair play.** Chess.com prohibits engine assistance and runs automated fair play checks that close accounts. Using this launcher can get your account permanently banned. You are solely responsible for your account and for following the Chess.com terms of service. The authors are not responsible for bans, lost accounts, lost games or any other damage caused by using this project.
 
 <p align="center">
   <img src="art/preview.jpg" alt="Cheessey ClickGUI" width="32%" />
