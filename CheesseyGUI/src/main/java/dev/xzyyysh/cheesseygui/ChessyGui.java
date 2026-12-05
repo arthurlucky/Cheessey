@@ -15,8 +15,6 @@ import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
-import android.view.HapticFeedbackConstants;
 import android.graphics.drawable.Drawable;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -67,7 +65,6 @@ public final class ChessyGui {
     private static final String KEY_APPEARANCE = "appearance";
     private static final String KEY_LANGUAGE = "language";
     private static final String KEY_OPACITY = "opacity";
-    private static final String KEY_MENU_SIZE = "menu_size";
     private static final int MIN_OPACITY = 20;
     private static final int MAX_OPACITY = 100;
     private static final int DEFAULT_OPACITY = 95;
@@ -81,7 +78,6 @@ public final class ChessyGui {
     private static final long STATUS_MS = 500L;
     private static final long TITLE_MS = 60L;
     private static final long MANUAL_GRACE_MS = 1500L;
-    private static final long LONG_PRESS_MS = 420L;
 
     private static volatile boolean warming;
     private static volatile long manualAt;
@@ -312,7 +308,7 @@ public final class ChessyGui {
             }
         });
 
-        pill.setOnTouchListener(new Drag(pill, ChessyGui::open, ChessyGui::saveButton, pill, true));
+        pill.setOnTouchListener(new Drag(pill, ChessyGui::open, ChessyGui::saveButton, pill));
         sync(host, panel);
         positionButton(host);
         return true;
@@ -873,9 +869,7 @@ public final class ChessyGui {
 
     private static int menuSize(Context context) {
         int[] screen = screen(context);
-        int stored = pref(context).getInt(KEY_MENU_SIZE, 0);
-        int value = stored > 0 ? dp(context, stored)
-                : Math.round(Math.min(screen[0], screen[1]) * 0.88f);
+        int value = Math.round(Math.min(screen[0], screen[1]) * 0.88f);
         return clamp(value, dp(context, MIN_MENU_DP), dp(context, MAX_MENU_DP));
     }
 
@@ -885,28 +879,18 @@ public final class ChessyGui {
         private final Runnable tap;
         private final Runnable save;
         private final View press;
-        private final boolean resizable;
         private final int slop;
         private float downX;
         private float downY;
         private int startLeft;
         private int startTop;
         private boolean moved;
-        private boolean resizing;
-        private boolean wasOpen;
-        private long downAt;
-        private int startSize;
 
         private Drag(View target, Runnable tap, Runnable save, View press) {
-            this(target, tap, save, press, false);
-        }
-
-        private Drag(View target, Runnable tap, Runnable save, View press, boolean resizable) {
             this.target = target;
             this.tap = tap;
             this.save = save;
             this.press = press;
-            this.resizable = resizable;
             this.slop = ViewConfiguration.get(target.getContext()).getScaledTouchSlop();
         }
 
@@ -916,16 +900,10 @@ public final class ChessyGui {
                 case MotionEvent.ACTION_DOWN:
                     downX = event.getRawX();
                     downY = event.getRawY();
-                    downAt = SystemClock.uptimeMillis();
                     FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) target.getLayoutParams();
                     startLeft = params.leftMargin;
                     startTop = params.topMargin;
                     moved = false;
-                    resizing = false;
-                    if (resizable && menu != null) {
-                        startSize = menu.getLayoutParams().width;
-                        wasOpen = open;
-                    }
                     if (press != null) {
                         press.setPressed(true);
                         press.setAlpha(0.75f);
@@ -934,27 +912,6 @@ public final class ChessyGui {
                 case MotionEvent.ACTION_MOVE:
                     float dx = event.getRawX() - downX;
                     float dy = event.getRawY() - downY;
-                    if (resizable && menu != null && !resizing
-                            && SystemClock.uptimeMillis() - downAt >= LONG_PRESS_MS) {
-                        resizing = true;
-                        moved = true;
-                        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-                        if (!wasOpen) {
-                            menu.setVisibility(View.VISIBLE);
-                        }
-                        menu.setAlpha(0.9f);
-                    }
-                    if (resizing) {
-                        Context context = menu.getContext();
-                        int size = clamp(startSize + (int) Math.max(dx, dy),
-                                dp(context, MIN_MENU_DP), dp(context, MAX_MENU_DP));
-                        FrameLayout.LayoutParams resized =
-                                (FrameLayout.LayoutParams) menu.getLayoutParams();
-                        resized.width = size;
-                        resized.height = size;
-                        menu.setLayoutParams(resized);
-                        return true;
-                    }
                     if (!moved && Math.hypot(dx, dy) < slop) {
                         return true;
                     }
@@ -972,21 +929,6 @@ public final class ChessyGui {
                     if (press != null) {
                         press.setPressed(false);
                         press.setAlpha(1f);
-                    }
-                    if (resizing) {
-                        resizing = false;
-                        if (menu != null) {
-                            menu.setAlpha(1f);
-                            if (!wasOpen) {
-                                menu.setVisibility(View.GONE);
-                            }
-                            pref(menu.getContext()).edit()
-                                    .putInt(KEY_MENU_SIZE, Math.round(menu.getLayoutParams().width
-                                            / menu.getResources().getDisplayMetrics().density))
-                                    .apply();
-                            ensureVisible();
-                        }
-                        return true;
                     }
                     if (moved) {
                         if (save != null) {
