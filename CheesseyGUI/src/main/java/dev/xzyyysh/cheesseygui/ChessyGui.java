@@ -142,6 +142,8 @@ public final class ChessyGui {
         if (activity == null) {
             return false;
         }
+        boolean restoreOpen = open;
+        boolean restoreConfig = configOpen;
         Activity current = attached == null ? null : attached.get();
         if (current == activity && overlay != null && overlay.getParent() != null) {
             return true;
@@ -317,6 +319,12 @@ public final class ChessyGui {
         pill.setOnTouchListener(new Drag(pill, ChessyGui::open, ChessyGui::saveButton, pill));
         sync(host, panel);
         positionButton(host);
+        if (restoreOpen) {
+            open();
+            if (restoreConfig) {
+                showConfig(host, true);
+            }
+        }
         return true;
     }
 
@@ -327,8 +335,6 @@ public final class ChessyGui {
         }
         MAIN.removeCallbacks(status);
         MAIN.removeCallbacks(titleTick);
-        open = false;
-        configOpen = false;
         title = null;
         titleLabel = null;
         if (overlay != null) {
