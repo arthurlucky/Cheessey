@@ -79,6 +79,7 @@ public final class ChessyGui {
     private static final int MAX_MENU_DP = 380;
     private static final int MARGIN_DP = 8;
     private static final int GRIP_DP = 26;
+    private static final int GRIP_INSET_DP = 8;
     private static final long STATUS_MS = 500L;
     private static final long TITLE_MS = 60L;
     private static final long MANUAL_GRACE_MS = 1500L;
@@ -789,8 +790,9 @@ public final class ChessyGui {
         }
         grip.width = dp(gripView.getContext(), GRIP_DP);
         grip.height = grip.width;
-        grip.leftMargin = panel.leftMargin + panel.width - grip.width / 2;
-        grip.topMargin = panel.topMargin + panel.height - grip.height / 2;
+        int inset = dp(gripView.getContext(), GRIP_INSET_DP);
+        grip.leftMargin = panel.leftMargin + panel.width - grip.width / 2 - inset;
+        grip.topMargin = panel.topMargin + panel.height - grip.height / 2 - inset;
         gripView.setLayoutParams(grip);
     }
 
@@ -935,7 +937,9 @@ public final class ChessyGui {
                     startSize = panel.getLayoutParams().width;
                     return true;
                 case MotionEvent.ACTION_MOVE:
-                    float delta = ((event.getRawX() - downX) + (event.getRawY() - downY)) / 2f;
+                    float dx = event.getRawX() - downX;
+                    float dy = event.getRawY() - downY;
+                    float delta = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
                     int size = clamp(startSize + (int) delta,
                             dp(panel.getContext(), MIN_MENU_DP), dp(panel.getContext(), MAX_MENU_DP));
                     FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) panel.getLayoutParams();
