@@ -41,4 +41,5 @@
     <string name="chessy_gui_copy">COPY</string>
     <string name="chessy_gui_copied">Copied</string>
     <string name="chessy_gui_clip_label">Cheessey error</string>
+    <string name="chessy_gui_resize">Resize panel</string>
 </resources>

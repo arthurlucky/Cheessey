@@ -260,9 +260,8 @@ public final class ChessyGui {
                             position == 1 ? LIGHT : DARK).apply();
                     rebuild(host, true);
                 });
-        ChessyResizeGrip grip = panel.findViewById(R.id.chessy_gui_resize);
+        View grip = panel.findViewById(R.id.chessy_gui_resize);
         if (grip != null) {
-            grip.setColor(themeColor(panel.getContext(), R.attr.chessy_muted, 0xFF8C8C8C));
             grip.setOnTouchListener(new Resize(panel));
         }
         bindSpinner(host, panel, R.id.chessy_gui_language_spinner,
