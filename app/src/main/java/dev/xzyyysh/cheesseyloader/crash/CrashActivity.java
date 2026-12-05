@@ -9,17 +9,24 @@ import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -48,6 +55,7 @@ public class CrashActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_crash);
+        applyInsets();
         output = findViewById(R.id.crash_output);
         scroll = findViewById(R.id.crash_scroll);
         TextView meta = findViewById(R.id.crash_meta);
@@ -61,6 +69,27 @@ public class CrashActivity extends Activity {
         ImageButton export = findViewById(R.id.crash_export);
         copy.setOnClickListener(clicked -> copy());
         export.setOnClickListener(clicked -> export());
+    }
+
+    private void applyInsets() {
+        View root = findViewById(R.id.crash_root);
+        final int start = root.getPaddingStart();
+        final int top = root.getPaddingTop();
+        final int end = root.getPaddingEnd();
+        final int bottom = root.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            view.setPadding(start + bars.left, top + bars.top, end + bars.right,
+                    bottom + bars.bottom);
+            return insets;
+        });
+        boolean night = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        controller.setAppearanceLightStatusBars(!night);
+        controller.setAppearanceLightNavigationBars(!night);
     }
 
     @Override
