@@ -1,27 +1,19 @@
 package dev.xzyyysh.cheesseyloader.crash;
 
-import android.Manifest;
 import android.app.Activity;
-import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
-import android.content.ContentValues;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
-import android.provider.MediaStore;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -31,7 +23,6 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -44,7 +35,7 @@ import dev.xzyyysh.chessengine.crash.CrashReporter;
 
 public class CrashActivity extends Activity {
 
-    private static final int REQUEST_WRITE = 41;
+    private static final int REQUEST_CREATE = 41;
     private static final int MAX_BYTES = 1024 * 1024;
     private static final String KEY_SCROLL = "scroll";
 
@@ -142,89 +133,39 @@ public class CrashActivity extends Activity {
     }
 
     private void export() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
-                && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
-                    REQUEST_WRITE);
-            return;
-        }
         String name = "Cheessey-crash-"
                 + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date())
                 + ".log";
+        Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_TITLE, name);
         try {
-            Uri exported = write(name, output.getText().toString());
-            Toast.makeText(this, R.string.crash_exported, Toast.LENGTH_SHORT).show();
-            openDownloads(exported);
-        } catch (Throwable throwable) {
-            Toast.makeText(this, R.string.crash_export_failed, Toast.LENGTH_SHORT).show();
+            startActivityForResult(create, REQUEST_CREATE);
+        } catch (ActivityNotFoundException missing) {
+            Toast.makeText(this, R.string.crash_no_handler, Toast.LENGTH_SHORT).show();
         }
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
-        super.onRequestPermissionsResult(requestCode, permissions, results);
-        if (requestCode != REQUEST_WRITE) {
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_CREATE || resultCode != RESULT_OK
+                || data == null || data.getData() == null) {
             return;
         }
-        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
-            export();
-        } else {
-            Toast.makeText(this, R.string.crash_permission, Toast.LENGTH_SHORT).show();
-        }
+        write(data.getData());
     }
 
-    private Uri write(String name, String text) throws Exception {
-        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ContentValues values = new ContentValues();
-            values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-            values.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
-            values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-            values.put(MediaStore.MediaColumns.IS_PENDING, 1);
-            Uri uri = getContentResolver().insert(
-                    MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-            if (uri == null) {
-                throw new IllegalStateException("no download uri");
+    private void write(Uri uri) {
+        try (OutputStream stream = getContentResolver().openOutputStream(uri)) {
+            if (stream == null) {
+                throw new IllegalStateException("no stream");
             }
-            try (OutputStream stream = getContentResolver().openOutputStream(uri)) {
-                if (stream == null) {
-                    throw new IllegalStateException("no download stream");
-                }
-                stream.write(bytes);
-            }
-            values.clear();
-            values.put(MediaStore.MediaColumns.IS_PENDING, 0);
-            getContentResolver().update(uri, values, null, null);
-            return uri;
+            stream.write(output.getText().toString().getBytes(StandardCharsets.UTF_8));
+            Toast.makeText(this, R.string.crash_saved, Toast.LENGTH_SHORT).show();
+        } catch (Throwable throwable) {
+            Toast.makeText(this, R.string.crash_export_failed, Toast.LENGTH_SHORT).show();
         }
-        File directory = Environment.getExternalStoragePublicDirectory(
-                Environment.DIRECTORY_DOWNLOADS);
-        if (!directory.isDirectory() && !directory.mkdirs()) {
-            throw new IllegalStateException("no download dir");
-        }
-        File file = new File(directory, name);
-        try (FileOutputStream stream = new FileOutputStream(file)) {
-            stream.write(bytes);
-        }
-        return FileProvider.getUriForFile(this, getPackageName() + ".files", file);
-    }
-
-    private void openDownloads(Uri exported) {
-        Intent manager = new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS);
-        try {
-            startActivity(manager);
-            return;
-        } catch (ActivityNotFoundException ignored) {
-        }
-        Intent view = new Intent(Intent.ACTION_VIEW)
-                .setDataAndType(exported, "text/plain")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try {
-            startActivity(view);
-            return;
-        } catch (ActivityNotFoundException ignored) {
-        }
-        Toast.makeText(this, R.string.crash_no_handler, Toast.LENGTH_SHORT).show();
     }
 }
