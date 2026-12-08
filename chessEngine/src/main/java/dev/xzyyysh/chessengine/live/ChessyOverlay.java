@@ -163,7 +163,9 @@ public final class ChessyOverlay {
     private static final class Arrow extends View {
 
         private final Paint arrow = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint shaft = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
+        private final Path head = new Path();
         private boolean logged;
         private View board;
         private String uci;
@@ -175,6 +177,10 @@ public final class ChessyOverlay {
             setWillNotDraw(false);
             arrow.setStyle(Paint.Style.FILL);
             arrow.setColor(ChessySettings.active().arrowColor());
+            shaft.setStyle(Paint.Style.STROKE);
+            shaft.setStrokeJoin(Paint.Join.MITER);
+            shaft.setStrokeCap(Paint.Cap.BUTT);
+            shaft.setColor(ChessySettings.active().arrowColor());
         }
 
         private void setMove(View board, String uci) {
@@ -216,6 +222,7 @@ public final class ChessyOverlay {
             boolean flip = flipped(board);
             ChessySettings settings = ChessySettings.active();
             arrow.setColor(settings.arrowColor());
+            shaft.setColor(settings.arrowColor());
             int fromColumn = column(uci.charAt(0), flip);
             int fromRow = row(uci.charAt(1), flip);
             int toColumn = column(uci.charAt(2), flip);
@@ -231,46 +238,48 @@ public final class ChessyOverlay {
             float headLength = cell / 2.75f;
             float center = cell / 2.0f;
             float headWidth = (cell / 4.0f) * factor;
-            float shaft = (cell / 8.0f) * 0.85f * factor;
-            int column = fromColumn;
-            int row = fromRow;
-            if (knight(fromColumn, fromRow, toColumn, toRow)) {
+            float halfShaft = (cell / 8.0f) * 0.85f * factor;
+            float startX = left + fromColumn * cell + center;
+            float startY = top + fromRow * cell + center;
+            float endX = left + toColumn * cell + center;
+            float endY = top + toRow * cell + center;
+            float cornerX = 0f;
+            float cornerY = 0f;
+            boolean bent = knight(fromColumn, fromRow, toColumn, toRow);
+            if (bent) {
                 int cornerColumn = Math.abs(fromRow - toRow) == 1 ? toColumn : fromColumn;
                 int cornerRow = Math.abs(fromRow - toRow) == 1 ? fromRow : toRow;
-                segment(canvas, left + column * cell + center, top + row * cell + center,
-                        left + cornerColumn * cell + center, top + cornerRow * cell + center,
-                        headLength, headWidth, shaft);
-                column = cornerColumn;
-                row = cornerRow;
+                cornerX = left + cornerColumn * cell + center;
+                cornerY = top + cornerRow * cell + center;
             }
-            segment(canvas, left + column * cell + center, top + row * cell + center,
-                    left + toColumn * cell + center, top + toRow * cell + center,
-                    headLength, headWidth, shaft);
-        }
-
-        private void segment(Canvas canvas, float fromX, float fromY, float toX, float toY,
-                             float headLength, float headWidth, float shaft) {
-            float deltaX = toX - fromX;
-            float deltaY = toY - fromY;
+            float lastX = bent ? cornerX : startX;
+            float lastY = bent ? cornerY : startY;
+            float deltaX = endX - lastX;
+            float deltaY = endY - lastY;
             float length = (float) Math.hypot(deltaX, deltaY);
             if (length < headLength) {
                 return;
             }
-            float base = length - headLength;
+            float baseX = endX - deltaX / length * headLength;
+            float baseY = endY - deltaY / length * headLength;
             path.reset();
-            path.moveTo(length, 0f);
-            path.lineTo(base, -headWidth);
-            path.lineTo(base, -shaft);
-            path.lineTo(headWidth, -shaft);
-            path.lineTo(headWidth, shaft);
-            path.lineTo(base, shaft);
-            path.lineTo(base, headWidth);
-            path.close();
+            path.moveTo(startX, startY);
+            if (bent) {
+                path.lineTo(cornerX, cornerY);
+            }
+            path.lineTo(baseX, baseY);
+            shaft.setStrokeWidth(halfShaft * 2f);
+            canvas.drawPath(path, shaft);
+            head.reset();
+            head.moveTo(headLength, 0f);
+            head.lineTo(0f, -headWidth);
+            head.lineTo(0f, headWidth);
+            head.close();
             Matrix matrix = new Matrix();
             matrix.postRotate((float) (Math.atan2(deltaY, deltaX) * 180.0 / Math.PI));
-            matrix.postTranslate(fromX, fromY);
-            path.transform(matrix);
-            canvas.drawPath(path, arrow);
+            matrix.postTranslate(baseX, baseY);
+            head.transform(matrix);
+            canvas.drawPath(head, arrow);
         }
 
         private static boolean knight(int fromColumn, int fromRow, int toColumn, int toRow) {
