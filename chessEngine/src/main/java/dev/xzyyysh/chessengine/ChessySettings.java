@@ -18,6 +18,8 @@ public final class ChessySettings {
     public static final int MAX_SCALE = 200;
     public static final int MIN_HUMAN_TIME = 0;
     public static final int MAX_HUMAN_TIME = 8000;
+    public static final int MIN_ARROWS = 1;
+    public static final int MAX_ARROWS = 3;
 
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_OVERLAY = "overlay";
@@ -30,6 +32,7 @@ public final class ChessySettings {
     private static final String KEY_HUMANIZE = "humanize";
     private static final String KEY_PRESET = "human_preset";
     private static final String KEY_HUMAN_TIME = "human_time";
+    private static final String KEY_ARROWS = "arrows";
 
     private static final boolean DEFAULT_ENABLED = false;
     private static final boolean DEFAULT_OVERLAY = true;
@@ -42,11 +45,12 @@ public final class ChessySettings {
     private static final boolean DEFAULT_HUMANIZE = false;
     private static final String DEFAULT_PRESET = "master";
     private static final int DEFAULT_HUMAN_TIME = 0;
+    private static final int DEFAULT_ARROWS = 3;
 
     private static volatile ChessySettings active = new ChessySettings(DEFAULT_ENABLED,
             DEFAULT_OVERLAY, DEFAULT_AUTO_RUN, DEFAULT_DEPTH, DEFAULT_THREADS, DEFAULT_HASH,
             DEFAULT_ARROW_COLOR, DEFAULT_ARROW_SCALE, DEFAULT_HUMANIZE, DEFAULT_PRESET,
-            DEFAULT_HUMAN_TIME);
+            DEFAULT_HUMAN_TIME, DEFAULT_ARROWS);
 
     private final boolean enabled;
     private final boolean overlay;
@@ -59,10 +63,11 @@ public final class ChessySettings {
     private final boolean humanize;
     private final String preset;
     private final int humanTime;
+    private final int arrows;
 
     private ChessySettings(boolean enabled, boolean overlay, boolean autoRun, int depth, int threads,
                            int hash, int arrowColor, int arrowScale, boolean humanize, String preset,
-                           int humanTime) {
+                           int humanTime, int arrows) {
         this.enabled = enabled;
         this.overlay = overlay;
         this.autoRun = autoRun;
@@ -74,6 +79,7 @@ public final class ChessySettings {
         this.humanize = humanize;
         this.preset = preset;
         this.humanTime = humanTime;
+        this.arrows = arrows;
     }
 
     public static ChessySettings active() {
@@ -82,12 +88,13 @@ public final class ChessySettings {
 
     public static ChessySettings of(boolean enabled, boolean overlay, boolean autoRun, int depth,
                                     int threads, int hash, int arrowColor, int arrowScale,
-                                    boolean humanize, String preset, int humanTime) {
+                                    boolean humanize, String preset, int humanTime, int arrows) {
         return new ChessySettings(enabled, overlay, autoRun, clamp(depth, MIN_DEPTH, MAX_DEPTH),
                 clamp(threads, MIN_THREADS, MAX_THREADS), clamp(hash, MIN_HASH, MAX_HASH),
                 arrowColor, clamp(arrowScale, MIN_SCALE, MAX_SCALE), humanize,
                 preset == null ? DEFAULT_PRESET : preset.trim().toLowerCase(),
-                clamp(humanTime, MIN_HUMAN_TIME, MAX_HUMAN_TIME));
+                clamp(humanTime, MIN_HUMAN_TIME, MAX_HUMAN_TIME),
+                clamp(arrows, MIN_ARROWS, MAX_ARROWS));
     }
 
     public static ChessySettings load(File root) {
@@ -124,7 +131,8 @@ public final class ChessySettings {
                 number(properties, KEY_ARROW_SCALE, current.arrowScale),
                 flag(properties, KEY_HUMANIZE, current.humanize),
                 text(properties, KEY_PRESET, current.preset),
-                number(properties, KEY_HUMAN_TIME, current.humanTime));
+                number(properties, KEY_HUMAN_TIME, current.humanTime),
+                number(properties, KEY_ARROWS, current.arrows));
     }
 
     public boolean save(File root) {
@@ -149,6 +157,7 @@ public final class ChessySettings {
         properties.setProperty(KEY_HUMANIZE, Boolean.toString(humanize));
         properties.setProperty(KEY_PRESET, preset);
         properties.setProperty(KEY_HUMAN_TIME, Integer.toString(humanTime));
+        properties.setProperty(KEY_ARROWS, Integer.toString(arrows));
         try (FileOutputStream stream = new FileOutputStream(file)) {
             properties.store(stream, null);
         } catch (Throwable throwable) {
@@ -207,11 +216,16 @@ public final class ChessySettings {
         return humanTime;
     }
 
+    public int arrows() {
+        return arrows;
+    }
+
     public String describe() {
         return "enabled=" + enabled + " overlay=" + overlay + " autoRun=" + autoRun
                 + " depth=" + depth + " threads=" + threads + " hash=" + hash
                 + " color=" + Integer.toHexString(arrowColor) + " scale=" + arrowScale
-                + " humanize=" + humanize + " preset=" + preset + " humanTime=" + humanTime;
+                + " humanize=" + humanize + " preset=" + preset + " humanTime=" + humanTime
+                + " arrows=" + arrows;
     }
 
     private static File file(File root) {

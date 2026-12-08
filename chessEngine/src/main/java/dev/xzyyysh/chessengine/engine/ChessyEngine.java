@@ -301,6 +301,7 @@ public final class ChessyEngine {
         public int mate;
         public int depth;
         public String error;
+        public List<ChessyCandidate> lines;
         private String fen;
 
         public static Analysis value(String move, String line, int cp, int mate, int depth) {

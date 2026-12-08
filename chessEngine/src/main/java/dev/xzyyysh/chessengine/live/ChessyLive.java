@@ -17,6 +17,7 @@ import java.util.Map;
 import dev.xzyyysh.chessengine.CheesseyInit;
 import dev.xzyyysh.chessengine.ChessyConfig;
 import dev.xzyyysh.chessengine.ChessySettings;
+import dev.xzyyysh.chessengine.engine.ChessyCandidate;
 import dev.xzyyysh.chessengine.engine.ChessyEngine;
 import dev.xzyyysh.chessengine.engine.ChessyUci;
 import dev.xzyyysh.chessengine.runtime.ChessyFlags;
@@ -55,6 +56,7 @@ public final class ChessyLive {
     private static volatile String lastFen;
     private static volatile String lastBest;
     private static volatile String lastLine;
+    private static volatile List<String> lastArrows;
     private static volatile String lastError;
     private static volatile int lastCp;
     private static volatile int lastMate;
@@ -227,10 +229,27 @@ public final class ChessyLive {
         }
     }
 
+    private static List<String> moves(ChessyEngine.Analysis analysis) {
+        List<String> moves = new ArrayList<>();
+        if (analysis.move != null) {
+            moves.add(analysis.move);
+        }
+        if (analysis.lines != null) {
+            for (ChessyCandidate candidate : analysis.lines) {
+                if (candidate.move != null && !moves.contains(candidate.move)
+                        && moves.size() < ChessySettings.MAX_ARROWS) {
+                    moves.add(candidate.move);
+                }
+            }
+        }
+        return moves;
+    }
+
     private static void resetAnalysis() {
         lastFen = null;
         lastBest = null;
         lastLine = null;
+        lastArrows = null;
         lastError = null;
         lastCp = 0;
         lastMate = 0;
@@ -412,6 +431,7 @@ public final class ChessyLive {
                 lastCp = analysis.cp;
                 lastMate = analysis.mate;
                 lastLine = analysis.line;
+                lastArrows = moves(analysis);
                 lastFen = fen;
             } else {
                 lastBest = null;
@@ -424,7 +444,7 @@ public final class ChessyLive {
             ChessySettings latest = ChessySettings.active();
             if (analysis.ok && latest.enabled()) {
                 if (latest.overlay()) {
-                    ChessyOverlay.update(target, analysis.move, turnOf(fen));
+                    ChessyOverlay.update(target, lastArrows, turnOf(fen));
                 } else {
                     ChessyOverlay.clear(target);
                 }

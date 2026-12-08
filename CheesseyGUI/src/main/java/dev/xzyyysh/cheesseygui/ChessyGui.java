@@ -646,7 +646,7 @@ public final class ChessyGui {
         ChessySettings settings = ChessySettings.active();
         ChessySettings next = ChessySettings.of(enabled, settings.overlay(), autoRun, depth,
                 settings.threads(), settings.hash(), settings.arrowColor(), settings.arrowScale(),
-                humanize, preset, settings.humanTime());
+                humanize, preset, settings.humanTime(), settings.arrows());
         next.save(CheesseyPaths.of(host).getRoot());
     }
 

@@ -9,7 +9,9 @@ import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -111,7 +113,7 @@ public final class ChessyUci {
             send("setoption name Hash value " + settings.hash());
             appliedHash = settings.hash();
         }
-        int multiPv = settings.humanize() ? ChessyHuman.LINES : 1;
+        int multiPv = Math.max(settings.arrows(), settings.humanize() ? ChessyHuman.LINES : 1);
         if (multiPv != appliedMultiPv) {
             send("setoption name MultiPV value " + multiPv);
             appliedMultiPv = multiPv;
@@ -215,15 +217,30 @@ public final class ChessyUci {
             }
             ChessyCandidate human = settings.humanize() ? ChessyHuman.choose(preset, candidates) : null;
             ChessyCandidate pick = human != null ? human : candidates.get(1);
+            ChessyEngine.Analysis analysis;
             if (pick != null && pick.move != null) {
                 CheesseyInit.i("uci best=" + pick.describe() + (human == null ? "" : " human preset=" + preset.name)
                         + " target=" + target + " pv=" + pick.pv);
-                return ChessyEngine.Analysis.value(pick.move, pick.pv, pick.cp, pick.mate, pick.depth);
+                analysis = ChessyEngine.Analysis.value(pick.move, pick.pv, pick.cp, pick.mate, pick.depth);
+            } else {
+                CheesseyInit.i("uci best=" + best + " cp=" + cp + " mate=" + mate + " depth=" + reached
+                        + " pv=" + pv);
+                analysis = ChessyEngine.Analysis.value(best, pv, cp, mate, reached);
             }
-            CheesseyInit.i("uci best=" + best + " cp=" + cp + " mate=" + mate + " depth=" + reached
-                    + " pv=" + pv);
-            return ChessyEngine.Analysis.value(best, pv, cp, mate, reached);
+            analysis.lines = ranked(candidates);
+            return analysis;
         }
+    }
+
+    private static List<ChessyCandidate> ranked(Map<Integer, ChessyCandidate> candidates) {
+        List<ChessyCandidate> lines = new ArrayList<>(candidates.size());
+        for (ChessyCandidate candidate : candidates.values()) {
+            if (candidate.move != null) {
+                lines.add(candidate);
+            }
+        }
+        lines.sort((left, right) -> Integer.compare(left.rank, right.rank));
+        return lines;
     }
 
     private static String go(ChessySettings settings, int target) {

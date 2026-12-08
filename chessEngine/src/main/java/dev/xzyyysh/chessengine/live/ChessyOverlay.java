@@ -27,15 +27,15 @@ public final class ChessyOverlay {
     private ChessyOverlay() {
     }
 
-    public static void update(Activity activity, String uci, char turn) {
-        if (activity == null || uci == null || uci.length() < 4) {
+    public static void update(Activity activity, List<String> moves, char turn) {
+        if (activity == null || moves == null || moves.isEmpty()) {
             return;
         }
         if (!ChessySettings.active().enabled()) {
             clear(activity);
             return;
         }
-        MAIN.post(() -> draw(activity, uci, turn, 0));
+        MAIN.post(() -> draw(activity, moves, turn, 0));
     }
 
     public static void clear(Activity activity) {
@@ -47,7 +47,7 @@ public final class ChessyOverlay {
             if (content instanceof ViewGroup) {
                 View view = ((ViewGroup) content).findViewWithTag(TAG);
                 if (view instanceof Arrow) {
-                    ((Arrow) view).setMove(null, null);
+                    ((Arrow) view).setMoves(null, null);
                 }
             }
         });
@@ -88,13 +88,13 @@ public final class ChessyOverlay {
         return false;
     }
 
-    private static void draw(Activity activity, String uci, char turn, int attempt) {
+    private static void draw(Activity activity, List<String> moves, char turn, int attempt) {
         try {
             View board = board(activity.getWindow().getDecorView());
             View root = content(activity);
             if (!(root instanceof ViewGroup) || board == null) {
                 if (attempt < 20 && !activity.isFinishing()) {
-                    MAIN.postDelayed(() -> draw(activity, uci, turn, attempt + 1), 250L);
+                    MAIN.postDelayed(() -> draw(activity, moves, turn, attempt + 1), 250L);
                 }
                 return;
             }
@@ -112,7 +112,7 @@ public final class ChessyOverlay {
             boolean ours = (turn == 'b') == flip;
             CheesseyInit.d("overlay ours=" + ours + " flip=" + flip + " puzzle=" + puzzle
                     + " board=" + board.getWidth() + "x" + board.getHeight());
-            view.setMove(board, ours ? uci : null);
+            view.setMoves(board, ours ? moves : null);
         } catch (Throwable throwable) {
             CheesseyInit.e("overlay failed", throwable);
         }
@@ -168,7 +168,7 @@ public final class ChessyOverlay {
         private final Path head = new Path();
         private boolean logged;
         private View board;
-        private String uci;
+        private List<String> moves;
 
         private Arrow(Activity activity) {
             super(activity);
@@ -183,9 +183,9 @@ public final class ChessyOverlay {
             shaft.setColor(ChessySettings.active().arrowColor());
         }
 
-        private void setMove(View board, String uci) {
+        private void setMoves(View board, List<String> moves) {
             this.board = board;
-            this.uci = uci;
+            this.moves = moves;
             invalidate();
         }
 
@@ -195,7 +195,7 @@ public final class ChessyOverlay {
                 postInvalidateDelayed(250L);
                 return;
             }
-            if (board == null || uci == null || uci.length() < 4 || !board.isShown()
+            if (board == null || moves == null || moves.isEmpty() || !board.isShown()
                     || board.getWidth() <= 0 || board.getHeight() <= 0) {
                 postInvalidateDelayed(250L);
                 return;
@@ -221,16 +221,28 @@ public final class ChessyOverlay {
             float cell = size / 8f;
             boolean flip = flipped(board);
             ChessySettings settings = ChessySettings.active();
-            arrow.setColor(settings.arrowColor());
-            shaft.setColor(settings.arrowColor());
-            int fromColumn = column(uci.charAt(0), flip);
-            int fromRow = row(uci.charAt(1), flip);
-            int toColumn = column(uci.charAt(2), flip);
-            int toRow = row(uci.charAt(3), flip);
             int checkpoint = canvas.save();
             canvas.clipRect(left, top, left + size, top + size);
-            drawArrow(canvas, left, top, cell, settings.arrowFactor(), fromColumn, fromRow, toColumn, toRow);
+            float factor = settings.arrowFactor();
+            int total = moves.size();
+            for (int index = 0; index < total; index++) {
+                String move = moves.get(index);
+                if (move == null || move.length() < 4) {
+                    continue;
+                }
+                float scale = total > 1 ? 1f - 0.5f * index / (total - 1) : 1f;
+                int color = index == 0 ? settings.arrowColor() : secondary(scale);
+                arrow.setColor(color);
+                shaft.setColor(color);
+                drawArrow(canvas, left, top, cell, factor * scale,
+                        column(move.charAt(0), flip), row(move.charAt(1), flip),
+                        column(move.charAt(2), flip), row(move.charAt(3), flip));
+            }
             canvas.restoreToCount(checkpoint);
+        }
+
+        private static int secondary(float scale) {
+            return ((int) (0.7f * scale * 255f) << 24) | 0x3B82F6;
         }
 
         private void drawArrow(Canvas canvas, float left, float top, float cell, float factor,
