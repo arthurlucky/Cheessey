@@ -194,6 +194,16 @@
                         android:progress="3" />
 
                     <CheckBox
+                        android:id="@+id/chessy_gui_arrows"
+                        android:layout_width="match_parent"
+                        android:layout_height="34dp"
+                        android:buttonTint="?attr/chessy_accent"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/chessy_gui_suggestions"
+                        android:textColor="?attr/chessy_text"
+                        android:textSize="12sp" />
+
+                    <CheckBox
                         android:id="@+id/chessy_gui_auto"
                         android:layout_width="match_parent"
                         android:layout_height="34dp"

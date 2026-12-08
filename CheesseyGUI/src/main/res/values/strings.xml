@@ -3,6 +3,7 @@
     <string name="chessy_gui_cheat_enabled">Cheat enabled</string>
     <string name="chessy_gui_depth_label">Depth</string>
     <string name="chessy_gui_auto_analyze">Auto analyze</string>
+    <string name="chessy_gui_suggestions">Suggestion arrows</string>
     <string name="chessy_gui_humanize">Humanized mode</string>
     <string name="chessy_gui_preset_prev">&lt;</string>
     <string name="chessy_gui_preset_next">&gt;</string>

@@ -45,7 +45,7 @@ public final class ChessySettings {
     private static final boolean DEFAULT_HUMANIZE = false;
     private static final String DEFAULT_PRESET = "master";
     private static final int DEFAULT_HUMAN_TIME = 0;
-    private static final int DEFAULT_ARROWS = 3;
+    private static final int DEFAULT_ARROWS = MIN_ARROWS;
 
     private static volatile ChessySettings active = new ChessySettings(DEFAULT_ENABLED,
             DEFAULT_OVERLAY, DEFAULT_AUTO_RUN, DEFAULT_DEPTH, DEFAULT_THREADS, DEFAULT_HASH,
