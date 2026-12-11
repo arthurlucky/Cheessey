@@ -19,6 +19,7 @@ import dev.xzyyysh.cheesseyloader.R;
 
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.ChessyConfig;
+import dev.xzyyysh.chessengine.MaiaModelInitializer;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -37,6 +38,9 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState == null && forward(getIntent())) {
             return;
         }
+
+        // Initialize Maia3 model on first run
+        new Thread(() -> MaiaModelInitializer.initialize(this)).start();
 
         setContentView(R.layout.activity_main);
         applySystemBarInsets();

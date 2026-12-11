@@ -119,57 +119,78 @@ public final class ChessyEngineManager {
 
     /**
      * Get Maia3 model file path
-     * Mencari file di berbagai lokasi:
-     * 1. App cache directory
+     * Search priority:
+     * 1. App cache directory (fastest)
      * 2. App files directory
-     * 3. Project folder (development)
+     * 3. External storage (development)
+     * 4. App assets (bundled with APK)
      */
     public static File getMaiaModelPath(Context context) {
         if (context == null) {
             return null;
         }
 
-        String[] candidates = {
+        String[] filenames = {
                 "maia3-5m.onnx",
                 "models/maia3-5m.onnx",
                 "data/maia3-5m.onnx"
         };
 
-        // Check app cache
-        for (String filename : candidates) {
+        // 1. Check app cache (priority 1)
+        for (String filename : filenames) {
             File file = new File(context.getCacheDir(), filename);
-            if (file.isFile()) {
-                CheesseyInit.d("found maia model in cache: " + file.getAbsolutePath());
+            if (file.isFile() && file.canRead()) {
+                CheesseyInit.i("using maia model from cache: " + file.getAbsolutePath());
                 return file;
             }
         }
 
-        // Check app files
-        for (String filename : candidates) {
+        // 2. Check app files directory
+        for (String filename : filenames) {
             File file = new File(context.getFilesDir(), filename);
-            if (file.isFile()) {
-                CheesseyInit.d("found maia model in files: " + file.getAbsolutePath());
+            if (file.isFile() && file.canRead()) {
+                CheesseyInit.i("using maia model from files: " + file.getAbsolutePath());
                 return file;
             }
         }
 
-        // Check external storage (development)
+        // 3. Check external storage (development)
         try {
             File externalFiles = context.getExternalFilesDir(null);
-            if (externalFiles != null) {
-                for (String filename : candidates) {
+            if (externalFiles != null && externalFiles.isDirectory()) {
+                for (String filename : filenames) {
                     File file = new File(externalFiles, filename);
-                    if (file.isFile()) {
-                        CheesseyInit.d("found maia model in external: " + file.getAbsolutePath());
+                    if (file.isFile() && file.canRead()) {
+                        CheesseyInit.i("using maia model from external: " + file.getAbsolutePath());
                         return file;
                     }
                 }
             }
         } catch (Exception ex) {
-            CheesseyInit.d("external files not available");
+            CheesseyInit.d("external storage check failed: " + ex.getMessage());
         }
 
-        CheesseyInit.w("maia model not found in any location");
+        // 4. Try to extract from assets if available
+        try {
+            java.io.InputStream assetStream = context.getAssets().open("maia3-5m.onnx");
+            File cacheFile = new File(context.getCacheDir(), "maia3-5m.onnx");
+            if (!cacheFile.exists()) {
+                java.io.FileOutputStream fos = new java.io.FileOutputStream(cacheFile);
+                byte[] buffer = new byte[1024];
+                int length;
+                while ((length = assetStream.read(buffer)) > 0) {
+                    fos.write(buffer, 0, length);
+                }
+                fos.close();
+                assetStream.close();
+                CheesseyInit.i("extracted maia model from assets to: " + cacheFile.getAbsolutePath());
+                return cacheFile;
+            }
+        } catch (Exception ex) {
+            CheesseyInit.d("model not in assets: " + ex.getMessage());
+        }
+
+        CheesseyInit.w("maia model file not found");
         return null;
     }
 
