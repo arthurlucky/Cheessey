@@ -35,12 +35,8 @@ android {
         }
         release {
             signingConfig = signingConfigs.getByName("shared")
-            isMinifyEnabled = true
-            isShrinkResources = true
-            optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
-            }
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
     compileOptions {
