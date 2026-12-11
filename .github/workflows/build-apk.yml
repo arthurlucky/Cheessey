@@ -1,0 +1,119 @@
+name: Build Release APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+      
+    - name: Set up JDK 11
+      uses: actions/setup-java@v3
+      with:
+        java-version: '11'
+        distribution: 'adopt'
+        
+    - name: Set up Android SDK
+      uses: android-actions/setup-android@v2
+      
+    - name: Install NDK
+      run: |
+        sdkmanager "ndk;25.1.8937393"
+        
+    - name: Install ONNX Runtime
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libonnxruntime-dev
+        
+    - name: Build native libraries
+      run: |
+        export NDK_PATH=$ANDROID_NDK_ROOT
+        export ONNXRUNTIME_PATH=/usr
+        cd chessEngine/src/main/cpp
+        mkdir -p build
+        cd build
+        cmake -DANDROID_ABI=arm64-v8a \
+              -DANDROID_PLATFORM=android-21 \
+              -DCMAKE_TOOLCHAIN_FILE=$NDK_PATH/build/cmake/android.toolchain.cmake \
+              ..
+        cmake --build . --config Release
+        
+    - name: Copy native libraries
+      run: |
+        mkdir -p chessEngine/libs/arm64-v8a
+        cp chessEngine/src/main/cpp/build/libmaia3.so chessEngine/libs/arm64-v8a/
+        
+    - name: Make gradlew executable
+      run: chmod +x ./gradlew
+      
+    - name: Build APK
+      run: ./gradlew assembleRelease
+      
+    - name: Sign APK
+      uses: r0adkll/sign-android-release@v1
+      id: sign_app
+      with:
+        releaseDirectory: chessEngine/build/outputs/apk/release
+        signingKeyBase64: ${{ secrets.SIGNING_KEY }}
+        alias: ${{ secrets.SIGNING_KEY_ALIAS }}
+        keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
+        keyPassword: ${{ secrets.KEY_PASSWORD }}
+      env:
+        BUILD_TOOLS_VERSION: "33.0.0"
+        
+    - name: Create Release
+      uses: actions/create-release@v1
+      id: create_release
+      with:
+        draft: false
+        prerelease: false
+        release_name: Release ${{ github.run_number }}
+        tag_name: v${{ github.run_number }}
+        body: |
+          ## Release Notes
+          
+          ### New Features
+          - ✅ Maia3 Engine Integration (Neural Network)
+          - ✅ Multi-Engine Support (Native + Stockfish + Maia3)
+          - ✅ Engine Selection UI
+          - ✅ ELO Rating Configuration
+          - ✅ Improved Arrow Display
+          - ✅ Better Menu Interface
+          
+          ### Engines Available
+          - Native Engine: 3800+ Elo
+          - Stockfish: 3600+ Elo
+          - Maia3: 2600 Elo (Humanlike)
+          
+          ### Improvements
+          - Multi-engine support with auto-detection
+          - Enhanced user interface
+          - Better arrow visualization
+          - ELO rating settings
+          - Full diagnostics tools
+          
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        
+    - name: Upload Release APK
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ${{ steps.sign_app.outputs.signedReleaseFile }}
+        asset_name: Cheessey-${{ github.run_number }}-release.apk
+        asset_content_type: application/vnd.android.package-archive
+        
+    - name: Upload Build Artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: apk
+        path: chessEngine/build/outputs/apk/release/

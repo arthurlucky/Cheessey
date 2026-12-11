@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Engine Configuration -->
+<resources>
+    <!-- Engine Types -->
+    <integer name="engine_auto">0</integer>
+    <integer name="engine_stockfish">1</integer>
+    <integer name="engine_maia3">2</integer>
+
+    <!-- Engine Display Names -->
+    <string-array name="engine_names">
+        <item>Auto (Best Available)</item>
+        <item>Stockfish</item>
+        <item>Maia 3</item>
+    </string-array>
+
+    <!-- Engine Descriptions -->
+    <string-array name="engine_descriptions">
+        <item>Automatically select best available engine</item>
+        <item>Traditional chess engine - Very Strong (3600+ Elo)</item>
+        <item>Neural Network engine - Humanlike Play (2600 Elo)</item>
+    </string-array>
+
+    <!-- Engine ELO Ratings -->
+    <string-array name="engine_elos">
+        <item>Auto</item>
+        <item>3600+ Elo</item>
+        <item>2600 Elo</item>
+    </string-array>
+
+    <!-- Default Settings -->
+    <integer name="default_engine_type">0</integer>
+    <integer name="default_threads">4</integer>
+    <integer name="default_hash">256</integer>
+    <integer name="default_depth">20</integer>
+    <integer name="default_maia_depth">15</integer>
+</resources>
