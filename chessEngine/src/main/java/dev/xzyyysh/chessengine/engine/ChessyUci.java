@@ -25,6 +25,7 @@ public final class ChessyUci {
     private static final int START_TIMEOUT_MS = 15_000;
     private static final int HANDSHAKE_TIMEOUT_MS = 20_000;
     private static final int SEARCH_TIMEOUT_MS = 30_000;
+    private static final int PERFT_TIMEOUT_MS = 10_000;
     public static final String GAME_OVER = "game over";
 
     private static final Object LOCK = new Object();
@@ -231,6 +232,54 @@ public final class ChessyUci {
             return analysis;
         }
     }
+
+    /**
+     * Enumerate the legal moves for a position using Stockfish's perft output.
+     * Returns moves in the actual board orientation (e.g. "e2e4", "e7e8q").
+     */
+    public static List<String> legalMoves(Context context, String fen) {
+        List<String> moves = new ArrayList<>();
+        String full = ChessyEngine.fullFen(fen);
+        if (full == null || context == null) {
+            return moves;
+        }
+        synchronized (LOCK) {
+            if (!start(context)) {
+                return moves;
+            }
+            send("position fen " + full);
+            send("go perft 1");
+            long deadline = System.currentTimeMillis() + PERFT_TIMEOUT_MS;
+            while (System.currentTimeMillis() < deadline) {
+                if (!alive()) {
+                    CheesseyInit.e("uci process lost while enumerating moves");
+                    stop();
+                    break;
+                }
+                long left = deadline - System.currentTimeMillis();
+                String line = await(Math.min(left, 500L), null);
+                if (line == null) {
+                    continue;
+                }
+                String trimmed = line.trim();
+                if (trimmed.startsWith("Nodes searched")) {
+                    break;
+                }
+                int colon = trimmed.indexOf(':');
+                if (colon > 0) {
+                    String move = trimmed.substring(0, colon).trim();
+                    if (MOVE_PATTERN.matcher(move).matches()) {
+                        moves.add(move);
+                    }
+                }
+            }
+        }
+        CheesseyInit.d("uci legal moves count=" + moves.size() + " fen=" + full);
+        return moves;
+    }
+
+    private static final java.util.regex.Pattern MOVE_PATTERN =
+            java.util.regex.Pattern.compile("[a-h][1-8][a-h][1-8][qrbn]?");
 
     private static List<ChessyCandidate> ranked(Map<Integer, ChessyCandidate> candidates) {
         List<ChessyCandidate> lines = new ArrayList<>(candidates.size());

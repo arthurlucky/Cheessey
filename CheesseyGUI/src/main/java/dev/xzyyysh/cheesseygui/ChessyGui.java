@@ -46,6 +46,7 @@ import android.widget.Toast;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.io.File;
 import java.lang.ref.WeakReference;
 import java.util.function.IntConsumer;
 
@@ -282,6 +283,57 @@ public final class ChessyGui {
                     pref(host).edit().putString(KEY_LANGUAGE, ENGLISH).apply();
                     rebuild(host, true);
                 });
+        Spinner engineSpinner = panel.findViewById(R.id.chessy_gui_engine_spinner);
+        if (engineSpinner != null) {
+            ArrayAdapter<CharSequence> engineAdapter = ArrayAdapter.createFromResource(
+                    panel.getContext(), R.array.chessy_gui_engine_entries,
+                    R.layout.chessy_gui_spinner_item);
+            engineAdapter.setDropDownViewResource(R.layout.chessy_gui_spinner_dropdown_item);
+            engineSpinner.setAdapter(engineAdapter);
+            engineSpinner.setSelection(
+                    enginePosition(ChessySettings.active().engineType()), false);
+            engineSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    int type = engineType(position);
+                    if (type == ChessySettings.active().engineType()) {
+                        return;
+                    }
+                    selectEngine(host, type);
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                }
+            });
+        }
+
+        SeekBar elo = panel.findViewById(R.id.chessy_gui_elo);
+        TextView eloValue = panel.findViewById(R.id.chessy_gui_elo_value);
+        if (elo != null) {
+            elo.setProgress((ChessySettings.active().elo() - 800) / 100);
+            elo.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                    if (eloValue != null) {
+                        eloValue.setText(text(host, R.string.chessy_gui_elo_value, 800 + progress * 100));
+                    }
+                }
+
+                @Override
+                public void onStartTrackingTouch(SeekBar bar) {
+                }
+
+                @Override
+                public void onStopTrackingTouch(SeekBar bar) {
+                    int value = 800 + bar.getProgress() * 100;
+                    ChessySettings.active().withElo(value)
+                            .save(CheesseyPaths.of(host).getRoot());
+                    refresh();
+                }
+            });
+        }
+        updateEngineVisibility(panel);
 
         SeekBar opacity = panel.findViewById(R.id.chessy_gui_opacity);
         TextView opacityValue = panel.findViewById(R.id.chessy_gui_opacity_value);
@@ -575,6 +627,15 @@ public final class ChessyGui {
         updatePreset(panel, settings.humanize(), ChessyHuman.preset(settings.preset()));
         depth.setProgress(settings.depth() - ChessySettings.MIN_DEPTH);
         depthValue.setText(Integer.toString(settings.depth()));
+        SeekBar elo = panel.findViewById(R.id.chessy_gui_elo);
+        TextView eloValue = panel.findViewById(R.id.chessy_gui_elo_value);
+        if (elo != null) {
+            elo.setProgress((settings.elo() - 800) / 100);
+        }
+        if (eloValue != null) {
+            eloValue.setText(text(host, R.string.chessy_gui_elo_value, settings.elo()));
+        }
+        updateEngineVisibility(panel);
         refresh();
     }
 
@@ -606,17 +667,30 @@ public final class ChessyGui {
         TextView eval = menu.findViewById(R.id.chessy_gui_eval);
         TextView line = menu.findViewById(R.id.chessy_gui_line);
         TextView depth = menu.findViewById(R.id.chessy_gui_depth_stat);
-        boolean loaded = ChessyUci.available(host);
-        String name = ChessyUci.name();
-        boolean on = loaded && settings.enabled();
+        boolean sfLoaded = ChessyUci.available(host);
         boolean inGame = ChessyLive.inGame();
         boolean analyzing = manualBusy(status);
-        if (on && name == null) {
+        int engineType = settings.engineType();
+        boolean maia = engineType == ChessySettings.ENGINE_MAIA3;
+        if (settings.enabled() && !maia && sfLoaded && ChessyUci.name() == null) {
             warmUp(host);
         }
         updateAnalyze(menu.findViewById(R.id.chessy_gui_analyze),
                 menu.findViewById(R.id.chessy_gui_auto), settings.autoRun(), analyzing);
-        engine.setText(text(host, R.string.chessy_gui_engine, on && name != null ? name : "-"));
+        String engineLabel;
+        if (maia) {
+            engineLabel = maiaReady(host) ? "Maia 3"
+                    : text(host, R.string.chessy_gui_engine_na, "Maia 3");
+        } else if (engineType == ChessySettings.ENGINE_STOCKFISH) {
+            engineLabel = sfLoaded
+                    ? (ChessyUci.name() != null ? ChessyUci.name() : "Stockfish")
+                    : text(host, R.string.chessy_gui_engine_na, "Stockfish");
+        } else {
+            engineLabel = ChessyUci.name() != null ? ChessyUci.name() : "Auto";
+        }
+        engine.setText(text(host, R.string.chessy_gui_engine,
+                settings.enabled() ? engineLabel : "-"));
+        updateEngineVisibility(menu);
         if (!inGame) {
             eval.setText(R.string.chessy_gui_eval_idle);
         } else if (status.analyzing()) {
@@ -657,6 +731,62 @@ public final class ChessyGui {
                 settings.threads(), settings.hash(), settings.arrowColor(), settings.arrowScale(),
                 humanize, preset, settings.humanTime(), arrows);
         next.save(CheesseyPaths.of(host).getRoot());
+    }
+
+    private static int enginePosition(int type) {
+        if (type == ChessySettings.ENGINE_STOCKFISH) {
+            return 1;
+        }
+        if (type == ChessySettings.ENGINE_MAIA3) {
+            return 2;
+        }
+        return 0;
+    }
+
+    private static int engineType(int position) {
+        if (position == 1) {
+            return ChessySettings.ENGINE_STOCKFISH;
+        }
+        if (position == 2) {
+            return ChessySettings.ENGINE_MAIA3;
+        }
+        return ChessySettings.ENGINE_AUTO;
+    }
+
+    private static boolean maiaReady(Context host) {
+        if (host == null) {
+            return false;
+        }
+        if (new File(host.getCacheDir(), "maia3-5m.onnx").isFile()) {
+            return true;
+        }
+        return new File(host.getFilesDir(), "maia3-5m.onnx").isFile();
+    }
+
+    private static void selectEngine(Context host, int type) {
+        ChessySettings.active().withEngineType(type).save(CheesseyPaths.of(host).getRoot());
+        if (menu != null) {
+            updateEngineVisibility(menu);
+        }
+        refresh();
+        if (type == ChessySettings.ENGINE_MAIA3 && !maiaReady(host)) {
+            note(host, "Maia 3 model is still preparing, please wait…");
+        }
+    }
+
+    private static void updateEngineVisibility(View panel) {
+        if (panel == null) {
+            return;
+        }
+        boolean maia = ChessySettings.active().engineType() == ChessySettings.ENGINE_MAIA3;
+        View row = panel.findViewById(R.id.chessy_gui_elo_row);
+        View bar = panel.findViewById(R.id.chessy_gui_elo);
+        if (row != null) {
+            row.setVisibility(maia ? View.VISIBLE : View.GONE);
+        }
+        if (bar != null) {
+            bar.setVisibility(maia ? View.VISIBLE : View.GONE);
+        }
     }
 
     private static void note(Context host, String message) {

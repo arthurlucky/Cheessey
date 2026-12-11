@@ -28,4 +28,6 @@ android {
 
 dependencies {
     implementation(project(":cheessey"))
+    // ONNX Runtime for the bundled Maia 3 neural network
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.19.2")
 }

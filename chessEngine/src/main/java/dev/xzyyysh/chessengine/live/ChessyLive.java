@@ -19,6 +19,7 @@ import dev.xzyyysh.chessengine.ChessyConfig;
 import dev.xzyyysh.chessengine.ChessySettings;
 import dev.xzyyysh.chessengine.engine.ChessyCandidate;
 import dev.xzyyysh.chessengine.engine.ChessyEngine;
+import dev.xzyyysh.chessengine.engine.ChessyEngineManager;
 import dev.xzyyysh.chessengine.engine.ChessyUci;
 import dev.xzyyysh.chessengine.runtime.ChessyFlags;
 import dev.xzyyysh.chessengine.storage.CheesseyPaths;
@@ -223,7 +224,7 @@ public final class ChessyLive {
             ChessyOverlay.hide(activity);
             target = null;
             resetAnalysis();
-            Thread release = new Thread(ChessyUci::stop, "chessy-uci-stop");
+            Thread release = new Thread(ChessyEngineManager::stopAll, "chessy-engine-stop");
             release.setDaemon(true);
             release.start();
         }
@@ -409,7 +410,8 @@ public final class ChessyLive {
             lastError = null;
             long began = System.currentTimeMillis();
             android.content.Context app = activity.getApplicationContext();
-            ChessyEngine.Analysis analysis = ChessyUci.analyze(app, fen, settings.depth());
+            ChessyEngine.Analysis analysis = ChessyEngineManager.analyze(
+                    app, current, fen, settings.depth(), Math.max(1, settings.arrows()));
             // no fallback to the game's cee on purpose: if our local stockfish dies we want the error
             // and its stack trace, not a quiet engine_id=0 (torch) gameplan
             long elapsed = System.currentTimeMillis() - began;
@@ -460,7 +462,7 @@ public final class ChessyLive {
         }
         disabledStopped = true;
         CheesseyInit.i("live engine stopped: " + reason);
-        Thread release = new Thread(ChessyUci::stop, "chessy-uci-stop");
+        Thread release = new Thread(ChessyEngineManager::stopAll, "chessy-engine-stop");
         release.setDaemon(true);
         release.start();
     }

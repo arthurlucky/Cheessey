@@ -30,6 +30,10 @@
     <string name="chessy_gui_need_enable">first, enable the cheat buddy.</string>
     <string name="chessy_gui_need_game">no game found to analyze.</string>
     <string name="chessy_gui_engine">Engine: %1$s</string>
+    <string name="chessy_gui_engine_label">Engine</string>
+    <string name="chessy_gui_elo_label">Maia ELO</string>
+    <string name="chessy_gui_elo_value">%1$d</string>
+    <string name="chessy_gui_engine_na">%1$s (unavailable)</string>
     <string name="chessy_gui_eval_analyzing">Eval: analyzing…</string>
     <string name="chessy_gui_eval_depth">Eval: %1$s  depth %2$d</string>
     <string name="chessy_gui_eval_error">Eval: %1$s</string>
