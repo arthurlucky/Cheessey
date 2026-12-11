@@ -1,90 +1,194 @@
 package dev.xzyyysh.chessengine;
 
 import android.content.Context;
+
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
- * Initialize Maia3 model file on first run
- * Auto-extract from assets to cache directory
+ * Makes the bundled Maia 3 model available to the engine.
+ *
+ * <p>Extraction is atomic (temp file + rename) and the cached copy is validated against the
+ * size stored in the APK, so a half-written file can never be handed to ONNX Runtime.</p>
  */
-public class MaiaModelInitializer {
+public final class MaiaModelInitializer {
 
-    private static final String MODEL_FILENAME = "maia3-5m.onnx";
-    private static final String INIT_MARKER = ".maia_initialized";
+    public static final String MODEL_FILENAME = "maia3-5m.onnx";
 
-    /**
-     * Initialize Maia3 model - should be called once on app startup
-     */
+    private static final long MIN_BYTES = 20L * 1024L * 1024L;
+    private static final Object LOCK = new Object();
+
+    private static volatile long expected = -1L;
+
+    private MaiaModelInitializer() {
+    }
+
+    /** Should be called once on app startup; safe to call repeatedly. */
     public static void initialize(Context context) {
         if (context == null) {
             return;
         }
-
-        // Check if already initialized
-        File marker = new File(context.getCacheDir(), INIT_MARKER);
-        if (marker.exists()) {
-            CheesseyInit.d("maia model already initialized");
-            return;
-        }
-
-        // Try to extract model from assets
-        extractModelFromAssets(context);
-
-        // Mark as initialized
         try {
-            marker.createNewFile();
-            CheesseyInit.i("maia initialization marker created");
-        } catch (Exception ex) {
-            CheesseyInit.d("cannot create marker: " + ex.getMessage());
+            ensure(context);
+        } catch (Throwable throwable) {
+            CheesseyInit.e("maia init failed: " + throwable, throwable);
         }
     }
 
-    private static void extractModelFromAssets(Context context) {
-        File cacheDir = context.getCacheDir();
-        File modelFile = new File(cacheDir, MODEL_FILENAME);
-
-        // Check if model already exists
-        if (modelFile.exists() && modelFile.length() > 20 * 1024 * 1024) {
-            CheesseyInit.i("maia model already in cache: " + modelFile.getAbsolutePath());
-            return;
+    /** True when a complete model already exists. Does not extract. */
+    public static boolean ready(Context context) {
+        if (context == null) {
+            return false;
         }
-
-        try (InputStream assetStream = context.getAssets().open(MODEL_FILENAME);
-             FileOutputStream fos = new FileOutputStream(modelFile)) {
-
-            byte[] buffer = new byte[64 * 1024];
-            int length;
-            long totalBytes = 0;
-
-            while ((length = assetStream.read(buffer)) > 0) {
-                fos.write(buffer, 0, length);
-                totalBytes += length;
-            }
-
-            fos.flush();
-            CheesseyInit.i("extracted maia model: " + modelFile.getAbsolutePath() + 
-                          " (" + (totalBytes / (1024 * 1024)) + "MB)");
-
-        } catch (Exception ex) {
-            CheesseyInit.e("cannot extract maia model: " + ex.getMessage(), ex);
-            // Fallback to Stockfish if model extraction fails
-        }
+        return valid(context, cached(context)) || valid(context, files(context));
     }
 
     /**
-     * Reset initialization (for testing)
+     * Return a valid model file, extracting it atomically from the assets if needed.
+     * Returns null when the model is missing or could not be written.
      */
+    public static File ensure(Context context) {
+        if (context == null) {
+            return null;
+        }
+        synchronized (LOCK) {
+            File cache = cached(context);
+            if (valid(context, cache)) {
+                return cache;
+            }
+            File internal = files(context);
+            if (valid(context, internal)) {
+                return internal;
+            }
+            if (extract(context, cache)) {
+                return cache;
+            }
+            CheesseyInit.e("maia model unavailable");
+            return null;
+        }
+    }
+
     public static void reset(Context context) {
         if (context == null) {
             return;
         }
+        synchronized (LOCK) {
+            delete(cached(context));
+            delete(files(context));
+            delete(new File(context.getCacheDir(), MODEL_FILENAME + ".tmp"));
+        }
+    }
 
-        File marker = new File(context.getCacheDir(), INIT_MARKER);
-        if (marker.exists()) {
-            marker.delete();
-            CheesseyInit.i("maia initialization reset");
+    private static File cached(Context context) {
+        return new File(context.getCacheDir(), MODEL_FILENAME);
+    }
+
+    private static File files(Context context) {
+        return new File(context.getFilesDir(), MODEL_FILENAME);
+    }
+
+    private static void delete(File file) {
+        try {
+            if (file != null && file.exists() && !file.delete()) {
+                CheesseyInit.d("cannot delete " + file);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static boolean valid(Context context, File file) {
+        if (file == null || !file.isFile()) {
+            return false;
+        }
+        long size = expected(context);
+        long length = file.length();
+        if (size > 0) {
+            return length == size;
+        }
+        return length >= MIN_BYTES;
+    }
+
+    private static long expected(Context context) {
+        long cachedSize = expected;
+        if (cachedSize > 0) {
+            return cachedSize;
+        }
+        long found = -1L;
+        try (ZipFile zip = new ZipFile(context.getPackageCodePath())) {
+            ZipEntry entry = zip.getEntry("assets/" + MODEL_FILENAME);
+            if (entry != null && entry.getSize() > 0) {
+                found = entry.getSize();
+            }
+        } catch (Throwable throwable) {
+            CheesseyInit.d("maia asset size unavailable: " + throwable.getMessage());
+        }
+        if (found > 0) {
+            expected = found;
+        }
+        return found;
+    }
+
+    private static boolean extract(Context context, File target) {
+        File parent = target.getParentFile();
+        if (parent != null && !parent.isDirectory() && !parent.mkdirs()) {
+            CheesseyInit.e("maia cache dir failed " + parent.getAbsolutePath());
+            return false;
+        }
+        File tmp = new File(parent, MODEL_FILENAME + ".tmp");
+        delete(tmp);
+        try (InputStream input = context.getAssets().open(MODEL_FILENAME);
+             FileOutputStream output = new FileOutputStream(tmp)) {
+            byte[] buffer = new byte[128 * 1024];
+            long total = 0L;
+            int read;
+            while ((read = input.read(buffer)) > 0) {
+                output.write(buffer, 0, read);
+                total += read;
+            }
+            output.flush();
+            try {
+                output.getFD().sync();
+            } catch (Throwable ignored) {
+            }
+            if (!valid(context, tmp)) {
+                CheesseyInit.e("maia extract incomplete bytes=" + total);
+                delete(tmp);
+                return false;
+            }
+            delete(target);
+            if (!tmp.renameTo(target)) {
+                copy(tmp, target);
+                delete(tmp);
+            }
+            if (valid(context, target)) {
+                CheesseyInit.i("maia model ready " + target.getAbsolutePath()
+                        + " (" + (total / (1024L * 1024L)) + "MB)");
+                return true;
+            }
+            CheesseyInit.e("maia extract rename failed");
+            return false;
+        } catch (Throwable throwable) {
+            CheesseyInit.e("maia extract failed: " + throwable, throwable);
+            delete(tmp);
+            return false;
+        }
+    }
+
+    private static void copy(File from, File to) {
+        try (FileInputStream input = new FileInputStream(from);
+             FileOutputStream output = new FileOutputStream(to)) {
+            byte[] buffer = new byte[128 * 1024];
+            int read;
+            while ((read = input.read(buffer)) > 0) {
+                output.write(buffer, 0, read);
+            }
+            output.flush();
+        } catch (Throwable throwable) {
+            CheesseyInit.e("maia copy failed: " + throwable, throwable);
         }
     }
 }

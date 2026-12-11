@@ -46,6 +46,7 @@ public final class ChessyMaia {
     public static final String GAME_OVER = "game over";
 
     private static final String MOVES_ASSET = "all_moves.json";
+    private static final long MIN_MODEL_BYTES = 20L * 1024L * 1024L;
     private static final int HISTORY = 8;
     private static final int FEATURES = HISTORY * 12 + 1; // 97
     private static final int VOCAB = 4352;
@@ -60,11 +61,13 @@ public final class ChessyMaia {
     }
 
     public static boolean available(Context context, File maiaModel) {
-        return maiaModel != null && maiaModel.isFile();
+        return maiaModel != null && maiaModel.isFile()
+                && maiaModel.length() >= MIN_MODEL_BYTES;
     }
 
     public static boolean start(Context context, File maiaModel) {
-        if (maiaModel == null || !maiaModel.isFile()) {
+        if (maiaModel == null || !maiaModel.isFile()
+                || maiaModel.length() < MIN_MODEL_BYTES) {
             CheesseyInit.e("maia model file missing or invalid");
             return false;
         }
@@ -127,7 +130,13 @@ public final class ChessyMaia {
             }
 
             // 1. Legal moves (mask) come from the bundled Stockfish.
-            List<String> legal = ChessyUci.legalMoves(context, full);
+            List<String> legal;
+            try {
+                legal = ChessyUci.legalMoves(context, full);
+            } catch (Throwable throwable) {
+                CheesseyInit.e("maia move generation failed " + throwable, throwable);
+                return ChessyEngine.Analysis.failed("move generator failed");
+            }
             if (legal.isEmpty()) {
                 if (!ChessyUci.available(context)) {
                     return ChessyEngine.Analysis.failed("move generator unavailable");

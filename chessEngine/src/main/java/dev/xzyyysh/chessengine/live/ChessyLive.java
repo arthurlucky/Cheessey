@@ -410,8 +410,22 @@ public final class ChessyLive {
             lastError = null;
             long began = System.currentTimeMillis();
             android.content.Context app = activity.getApplicationContext();
-            ChessyEngine.Analysis analysis = ChessyEngineManager.analyze(
-                    app, current, fen, settings.depth(), Math.max(1, settings.arrows()));
+            ChessyEngine.Analysis analysis;
+            try {
+                analysis = ChessyEngineManager.analyze(
+                        app, current, fen, settings.depth(), Math.max(1, settings.arrows()));
+            } catch (Throwable throwable) {
+                // Never let an engine failure (including OOM/native linkage) kill the app.
+                CheesseyInit.e("live analyze crashed fen=" + fen, throwable);
+                analyzing = false;
+                lastBest = null;
+                lastLine = null;
+                lastArrows = null;
+                lastCp = 0;
+                lastMate = 0;
+                lastError = "Engine error: " + throwable.getMessage();
+                continue;
+            }
             // no fallback to the game's cee on purpose: if our local stockfish dies we want the error
             // and its stack trace, not a quiet engine_id=0 (torch) gameplan
             long elapsed = System.currentTimeMillis() - began;
@@ -425,9 +439,15 @@ public final class ChessyLive {
                 CheesseyInit.i("live discard stale analysis fen=" + fen);
                 continue;
             }
+            if (!fen.equals(lastFen)) {
+                // The position moved while we were thinking; never paint arrows on the new board.
+                analyzing = false;
+                CheesseyInit.i("live drop moved result fen=" + fen + " live=" + lastFen);
+                continue;
+            }
             analyzing = false;
             lastDepth = settings.depth();
-            lastPlayerTurn = (turnOf(fen) == 'b') == ChessyOverlay.flipped(activity);
+            lastPlayerTurn = ChessyOverlay.ourTurn(activity, turnOf(fen));
             if (analysis.ok) {
                 lastBest = analysis.move;
                 lastCp = analysis.cp;

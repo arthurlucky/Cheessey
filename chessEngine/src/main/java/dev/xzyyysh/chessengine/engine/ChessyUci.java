@@ -402,10 +402,14 @@ public final class ChessyUci {
     }
 
     private static void send(String command) {
+        java.io.Writer writer = input;
+        if (writer == null) {
+            return;
+        }
         try {
-            input.write(command);
-            input.write('\n');
-            input.flush();
+            writer.write(command);
+            writer.write('\n');
+            writer.flush();
         } catch (IOException ioException) {
             if (closing) {
                 CheesseyInit.d("uci write closed " + command);

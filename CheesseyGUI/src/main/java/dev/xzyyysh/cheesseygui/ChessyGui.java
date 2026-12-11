@@ -53,6 +53,7 @@ import java.util.function.IntConsumer;
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.ChessyConfig;
 import dev.xzyyysh.chessengine.ChessySettings;
+import dev.xzyyysh.chessengine.MaiaModelInitializer;
 import dev.xzyyysh.chessengine.engine.ChessyHuman;
 import dev.xzyyysh.chessengine.engine.ChessyUci;
 import dev.xzyyysh.chessengine.live.ChessyLive;
@@ -300,6 +301,33 @@ public final class ChessyGui {
                         return;
                     }
                     selectEngine(host, type);
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                }
+            });
+        }
+
+        Spinner playerSpinner = panel.findViewById(R.id.chessy_gui_player_spinner);
+        if (playerSpinner != null) {
+            ArrayAdapter<CharSequence> playerAdapter = ArrayAdapter.createFromResource(
+                    panel.getContext(), R.array.chessy_gui_player_entries,
+                    R.layout.chessy_gui_spinner_item);
+            playerAdapter.setDropDownViewResource(R.layout.chessy_gui_spinner_dropdown_item);
+            playerSpinner.setAdapter(playerAdapter);
+            playerSpinner.setSelection(
+                    playerPosition(ChessySettings.active().playerColor()), false);
+            playerSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    int color = playerColor(position);
+                    if (color == ChessySettings.active().playerColor()) {
+                        return;
+                    }
+                    ChessySettings.active().withPlayerColor(color)
+                            .save(CheesseyPaths.of(host).getRoot());
+                    refresh();
                 }
 
                 @Override
@@ -635,6 +663,13 @@ public final class ChessyGui {
         if (eloValue != null) {
             eloValue.setText(text(host, R.string.chessy_gui_elo_value, settings.elo()));
         }
+        Spinner playerSpinner = panel.findViewById(R.id.chessy_gui_player_spinner);
+        if (playerSpinner != null) {
+            int position = playerPosition(settings.playerColor());
+            if (playerSpinner.getSelectedItemPosition() != position) {
+                playerSpinner.setSelection(position, false);
+            }
+        }
         updateEngineVisibility(panel);
         refresh();
     }
@@ -753,14 +788,28 @@ public final class ChessyGui {
         return ChessySettings.ENGINE_AUTO;
     }
 
+    private static int playerPosition(int color) {
+        if (color == ChessySettings.PLAYER_WHITE) {
+            return 1;
+        }
+        if (color == ChessySettings.PLAYER_BLACK) {
+            return 2;
+        }
+        return 0;
+    }
+
+    private static int playerColor(int position) {
+        if (position == 1) {
+            return ChessySettings.PLAYER_WHITE;
+        }
+        if (position == 2) {
+            return ChessySettings.PLAYER_BLACK;
+        }
+        return ChessySettings.PLAYER_AUTO;
+    }
+
     private static boolean maiaReady(Context host) {
-        if (host == null) {
-            return false;
-        }
-        if (new File(host.getCacheDir(), "maia3-5m.onnx").isFile()) {
-            return true;
-        }
-        return new File(host.getFilesDir(), "maia3-5m.onnx").isFile();
+        return host != null && MaiaModelInitializer.ready(host);
     }
 
     private static void selectEngine(Context host, int type) {

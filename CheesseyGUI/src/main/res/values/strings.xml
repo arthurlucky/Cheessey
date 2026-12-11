@@ -31,6 +31,7 @@
     <string name="chessy_gui_need_game">no game found to analyze.</string>
     <string name="chessy_gui_engine">Engine: %1$s</string>
     <string name="chessy_gui_engine_label">Engine</string>
+    <string name="chessy_gui_player_label">I play</string>
     <string name="chessy_gui_elo_label">Maia ELO</string>
     <string name="chessy_gui_elo_value">%1$d</string>
     <string name="chessy_gui_engine_na">%1$s (unavailable)</string>

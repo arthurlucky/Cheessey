@@ -29,5 +29,6 @@ android {
 dependencies {
     implementation(project(":cheessey"))
     // ONNX Runtime for the bundled Maia 3 neural network
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.19.2")
+    // 1.22.0+ is required for 16 KB page-size Android 15/16 compatibility.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
 }

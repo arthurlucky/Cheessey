@@ -72,20 +72,77 @@ public final class ChessyOverlay {
         return flipped(board(activity.getWindow().getDecorView()));
     }
 
+    /**
+     * True when the given side is the one the user is playing. When the user has not picked a
+     * colour ("Auto"), the board orientation is used, which is correct as long as the target
+     * app keeps the user's pieces at the bottom.
+     */
+    public static boolean ourTurn(Activity activity, char turn) {
+        if (activity == null) {
+            return turn == 'w';
+        }
+        return ourTurn(board(activity.getWindow().getDecorView()), turn);
+    }
+
+    private static boolean ourTurn(View board, char turn) {
+        int player = ChessySettings.active().playerColor();
+        if (player == ChessySettings.PLAYER_WHITE) {
+            return turn == 'w';
+        }
+        if (player == ChessySettings.PLAYER_BLACK) {
+            return turn == 'b';
+        }
+        return (turn == 'b') == flipped(board);
+    }
+
     private static boolean flipped(View board) {
         if (board == null) {
             return false;
         }
-        String[] methods = {"getFlipBoard", "isBoardFlipped", "isFlipped"};
+        String[] methods = {"getFlipBoard", "isBoardFlipped", "isFlipped",
+                "getBoardFlip", "isFlippedBoard", "getFlipped"};
         for (String name : methods) {
             try {
                 Method method = board.getClass().getMethod(name);
-                Object value = method.invoke(board);
-                return value instanceof Boolean && (Boolean) value;
+                Boolean value = truth(method.invoke(board));
+                if (value != null) {
+                    return value;
+                }
             } catch (Throwable throwable) {
             }
         }
         return false;
+    }
+
+    private static Boolean truth(Object value) {
+        if (value instanceof Boolean) {
+            return (Boolean) value;
+        }
+        if (value instanceof Number) {
+            return ((Number) value).intValue() != 0;
+        }
+        if (value instanceof Enum) {
+            String name = ((Enum<?>) value).name().toUpperCase(java.util.Locale.US);
+            if (name.contains("FLIP") || name.contains("BLACK")) {
+                return true;
+            }
+            if (name.contains("WHITE") || name.contains("NORMAL")) {
+                return false;
+            }
+            return null;
+        }
+        if (value instanceof CharSequence) {
+            String text = value.toString().trim().toUpperCase(java.util.Locale.US);
+            if (text.equals("TRUE") || text.equals("1")
+                    || text.contains("FLIP") || text.contains("BLACK")) {
+                return true;
+            }
+            if (text.equals("FALSE") || text.equals("0")
+                    || text.contains("WHITE") || text.contains("NORMAL")) {
+                return false;
+            }
+        }
+        return null;
     }
 
     private static void draw(Activity activity, List<String> moves, char turn, int attempt) {
@@ -109,8 +166,9 @@ public final class ChessyOverlay {
             }
             boolean flip = flipped(board);
             boolean puzzle = activity.getClass().getName().contains("puzzle");
-            boolean ours = (turn == 'b') == flip;
-            CheesseyInit.d("overlay ours=" + ours + " flip=" + flip + " puzzle=" + puzzle
+            boolean ours = ourTurn(board, turn);
+            CheesseyInit.d("overlay ours=" + ours + " player=" + ChessySettings.active().playerName()
+                    + " flip=" + flip + " puzzle=" + puzzle
                     + " board=" + board.getWidth() + "x" + board.getHeight());
             view.setMoves(board, ours ? moves : null);
         } catch (Throwable throwable) {
