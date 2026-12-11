@@ -21,6 +21,7 @@ import java.util.Optional;
 import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OnnxValue;
 import ai.onnxruntime.OrtEnvironment;
+import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
 
 import dev.xzyyysh.chessengine.CheesseyInit;
@@ -376,7 +377,7 @@ public final class ChessyMaia {
     // ONNX output handling
     // ------------------------------------------------------------------------------------
 
-    private static float[] flatten(OnnxValue value) {
+    private static float[] flatten(OnnxValue value) throws OrtException {
         Object raw = value.getValue();
         if (raw instanceof float[]) {
             return (float[]) raw;
@@ -405,7 +406,7 @@ public final class ChessyMaia {
     // Move vocabulary
     // ------------------------------------------------------------------------------------
 
-    private static void loadMoveVocabulary(Context context) throws IOException {
+    private static void loadMoveVocabulary(Context context) throws Exception {
         InputStream stream = null;
         if (context != null) {
             try {
