@@ -12,6 +12,9 @@ import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.os.IBinder;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -22,9 +25,11 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
+import android.view.SurfaceControl;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -42,12 +47,16 @@ import androidx.annotation.Keep;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.view.ContextThemeWrapper;
 
+import org.lsposed.hiddenapibypass.HiddenApiBypass;
+
 import android.widget.Toast;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.io.File;
 import java.lang.ref.WeakReference;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.function.IntConsumer;
 
 import dev.xzyyysh.chessengine.Cheessey;
@@ -57,6 +66,7 @@ import dev.xzyyysh.chessengine.MaiaModelInitializer;
 import dev.xzyyysh.chessengine.engine.ChessyHuman;
 import dev.xzyyysh.chessengine.engine.ChessyUci;
 import dev.xzyyysh.chessengine.live.ChessyLive;
+import dev.xzyyysh.chessengine.live.ChessyOverlay;
 import dev.xzyyysh.chessengine.runtime.ChessyContext;
 import dev.xzyyysh.chessengine.storage.CheesseyPaths;
 
@@ -101,6 +111,12 @@ public final class ChessyGui {
     private static boolean open;
     private static boolean announced;
     private static boolean configOpen;
+    private static WindowManager window;
+    private static WindowManager.LayoutParams windowParams;
+    private static boolean windowHosted;
+    private static ViewTreeObserver.OnComputeInternalInsetsListener touchInsets;
+    private static boolean streamGuard;
+    private static boolean hiddenApiReady;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private static final Runnable titleTick = new Runnable() {
@@ -194,14 +210,22 @@ public final class ChessyGui {
         if (grip != null) {
             grip.setOnTouchListener(new Resize(panel));
         }
-        ((ViewGroup) activity.getWindow().getDecorView()).addView(root);
-        if (root.getParent() == null) {
-            return false;
-        }
-
         overlay = root;
         button = pill;
         menu = panel;
+        if (!attachWindow(activity, root)) {
+            ((ViewGroup) activity.getWindow().getDecorView()).addView(root);
+            if (ChessySettings.active().streaming()) {
+                ChessySettings.active().withStreaming(false).save(CheesseyPaths.of(host).getRoot());
+            }
+        }
+        if (root.getParent() == null) {
+            overlay = null;
+            button = null;
+            menu = null;
+            return false;
+        }
+        ChessyOverlay.host(root, activity);
         open = false;
         configOpen = false;
         attached = new WeakReference<>(activity);
@@ -218,6 +242,7 @@ public final class ChessyGui {
         CheckBox suggestions = panel.findViewById(R.id.chessy_gui_arrows);
         CheckBox auto = panel.findViewById(R.id.chessy_gui_auto);
         CheckBox humanize = panel.findViewById(R.id.chessy_gui_humanize);
+        CheckBox streaming = panel.findViewById(R.id.chessy_gui_streaming);
         Button presetPrev = panel.findViewById(R.id.chessy_gui_preset_prev);
         Button presetNext = panel.findViewById(R.id.chessy_gui_preset_next);
         Button analyze = panel.findViewById(R.id.chessy_gui_analyze);
@@ -235,6 +260,13 @@ public final class ChessyGui {
             save(host, settings.enabled(), settings.autoRun(), settings.depth(), settings.humanize(),
                     settings.preset(),
                     checked ? ChessySettings.MAX_ARROWS : ChessySettings.MIN_ARROWS);
+            if (!checked) {
+                // Clear immediately so stale arrows disappear even when auto-analysis is off.
+                Activity activity = attached == null ? null : attached.get();
+                if (activity != null) {
+                    ChessyOverlay.clear(activity);
+                }
+            }
         });
         auto.setOnCheckedChangeListener((view, checked) -> {
             ChessySettings settings = ChessySettings.active();
@@ -248,6 +280,10 @@ public final class ChessyGui {
                     settings.preset(), settings.arrows());
             updatePreset(panel, checked, ChessyHuman.preset(settings.preset()));
         });
+        if (streaming != null) {
+            streaming.setChecked(ChessySettings.active().streaming());
+            streaming.setOnCheckedChangeListener((view, checked) -> toggleStreaming(host, checked));
+        }
         presetPrev.setOnClickListener(clicked -> shiftPreset(host, panel, -1));
         presetNext.setOnClickListener(clicked -> shiftPreset(host, panel, 1));
         analyze.setOnClickListener(clicked -> {
@@ -327,6 +363,11 @@ public final class ChessyGui {
                     }
                     ChessySettings.active().withPlayerColor(color)
                             .save(CheesseyPaths.of(host).getRoot());
+                    Activity activity = attached == null ? null : attached.get();
+                    if (activity != null) {
+                        // The old suggestions belonged to the previous side; clear until re-analysis.
+                        ChessyOverlay.clear(activity);
+                    }
                     refresh();
                 }
 
@@ -426,16 +467,371 @@ public final class ChessyGui {
         MAIN.removeCallbacks(titleTick);
         title = null;
         titleLabel = null;
+        ChessyOverlay.host(null, null);
         if (overlay != null) {
-            ViewGroup parent = (ViewGroup) overlay.getParent();
-            if (parent != null) {
-                parent.removeView(overlay);
+            ViewTreeObserver observer = overlay.getViewTreeObserver();
+            if (touchInsets != null && observer.isAlive()) {
+                try {
+                    observer.removeOnComputeInternalInsetsListener(touchInsets);
+                } catch (Throwable ignored) {
+                }
+            }
+            if (windowHosted && window != null) {
+                try {
+                    window.removeView(overlay);
+                } catch (Throwable throwable) {
+                    Cheessey.e("gui window remove failed", throwable);
+                }
+            } else {
+                ViewGroup parent = overlay.getParent() instanceof ViewGroup
+                        ? (ViewGroup) overlay.getParent() : null;
+                if (parent != null) {
+                    parent.removeView(overlay);
+                }
             }
         }
+        touchInsets = null;
+        windowHosted = false;
+        window = null;
+        windowParams = null;
         overlay = null;
         button = null;
         menu = null;
         attached = null;
+    }
+
+    private static boolean attachWindow(Activity activity, View root) {
+        try {
+            WindowManager manager = activity.getWindowManager();
+            IBinder token = activity.getWindow().getDecorView().getWindowToken();
+            if (token == null) {
+                token = activity.getWindow().getAttributes().token;
+            }
+            if (manager == null || token == null) {
+                Cheessey.e("gui overlay window token unavailable");
+                return false;
+            }
+            WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.TYPE_APPLICATION_PANEL,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                            | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    PixelFormat.TRANSLUCENT);
+            params.token = token;
+            params.gravity = Gravity.TOP | Gravity.START;
+            params.x = 0;
+            params.y = 0;
+            manager.addView(root, params);
+            window = manager;
+            windowParams = params;
+            windowHosted = true;
+            installTouchRegion(root);
+            if (ChessySettings.active().streaming()) {
+                scheduleSkip(root, true, 0, false);
+            }
+            Cheessey.i("gui overlay window ready streaming="
+                    + ChessySettings.active().streaming());
+            return true;
+        } catch (Throwable throwable) {
+            Cheessey.e("gui overlay window failed, using decor fallback", throwable);
+            if (windowHosted && window != null && root.getParent() != null) {
+                try {
+                    window.removeView(root);
+                } catch (Throwable ignored) {
+                }
+            }
+            window = null;
+            windowParams = null;
+            windowHosted = false;
+            return false;
+        }
+    }
+
+    /**
+     * A full-screen window would normally swallow every touch. Mark only the visible panel/button
+     * rectangles as touchable so the chessboard underneath keeps working.
+     */
+    private static void installTouchRegion(View root) {
+        ViewTreeObserver observer = root.getViewTreeObserver();
+        if (!observer.isAlive()) {
+            return;
+        }
+        touchInsets = info -> {
+            info.setTouchableInsets(ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_REGION);
+            Rect region = info.touchableRegion;
+            region.setEmpty();
+            addTouchable(region, button);
+            addTouchable(region, menu);
+        };
+        observer.addOnComputeInternalInsetsListener(touchInsets);
+    }
+
+    private static void addTouchable(Rect region, View view) {
+        if (view == null || view.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        if (view.getWidth() <= 0 || view.getHeight() <= 0) {
+            return;
+        }
+        region.union(view.getLeft(), view.getTop(), view.getRight(), view.getBottom());
+    }
+
+    private static boolean applyStreaming(boolean on) {
+        if (!windowHosted || overlay == null) {
+            return false;
+        }
+        return applySkipScreenshot(overlay, on);
+    }
+
+    /**
+     * Hide the overlay window from screenshots/recordings while keeping it visible on the physical
+     * display. FLAG_SECURE would paint a black rectangle over the window bounds, so the proper tool
+     * is SurfaceControl's hidden SKIP_SCREENSHOT flag (setSkipScreenshot / setSkipCapture).
+     */
+    private static boolean applySkipScreenshot(View root, boolean skip) {
+        if (root == null) {
+            return false;
+        }
+        try {
+            prepareHiddenApi();
+            SurfaceControl surface = surfaceOf(root);
+            if (surface == null || !surface.isValid()) {
+                return false;
+            }
+            Class<?> transactionClass = Class.forName("android.view.SurfaceControl$Transaction");
+            Object transaction = transactionClass.getDeclaredConstructor().newInstance();
+            boolean applied = false;
+            try {
+                Method method = skipMethod(transactionClass, skip);
+                if (method == null) {
+                    return false;
+                }
+                method.setAccessible(true);
+                if (method.getParameterCount() == 2) {
+                    method.invoke(transaction, surface, skip);
+                } else {
+                    method.invoke(transaction, surface);
+                }
+                Method apply = transactionClass.getMethod("apply");
+                apply.setAccessible(true);
+                apply.invoke(transaction);
+                applied = true;
+            } finally {
+                closeQuietly(transaction);
+            }
+            return applied;
+        } catch (Throwable throwable) {
+            Cheessey.e("streaming skip=" + skip + " failed", throwable);
+            return false;
+        }
+    }
+
+    private static Method skipMethod(Class<?> transactionClass, boolean skip) {
+        for (String name : new String[]{"setSkipScreenshot", "setSkipCapture"}) {
+            try {
+                return transactionClass.getDeclaredMethod(name, SurfaceControl.class, boolean.class);
+            } catch (NoSuchMethodException ignored) {
+            }
+        }
+        if (skip) {
+            for (String name : new String[]{"setSkipScreenshot", "setSkipCapture"}) {
+                try {
+                    return transactionClass.getDeclaredMethod(name, SurfaceControl.class);
+                } catch (NoSuchMethodException ignored) {
+                }
+            }
+        }
+        return null;
+    }
+
+    private static SurfaceControl surfaceOf(View root) {
+        Object viewRoot = viewRootOf(root);
+        if (viewRoot != null) {
+            try {
+                Method method = viewRoot.getClass().getMethod("getSurfaceControl");
+                method.setAccessible(true);
+                Object value = method.invoke(viewRoot);
+                if (value instanceof SurfaceControl && ((SurfaceControl) value).isValid()) {
+                    return (SurfaceControl) value;
+                }
+            } catch (Throwable ignored) {
+            }
+            for (String name : new String[]{"mSurface", "mSurfaceControl"}) {
+                try {
+                    Field field = viewRoot.getClass().getDeclaredField(name);
+                    field.setAccessible(true);
+                    Object value = field.get(viewRoot);
+                    if (value instanceof SurfaceControl && ((SurfaceControl) value).isValid()) {
+                        return (SurfaceControl) value;
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        try {
+            Field attachField = View.class.getDeclaredField("mAttachInfo");
+            attachField.setAccessible(true);
+            Object attachInfo = attachField.get(root);
+            if (attachInfo != null) {
+                Field surfaceField = attachInfo.getClass()
+                        .getDeclaredField("mRootViewSurfaceControl");
+                surfaceField.setAccessible(true);
+                Object value = surfaceField.get(attachInfo);
+                if (value instanceof SurfaceControl && ((SurfaceControl) value).isValid()) {
+                    return (SurfaceControl) value;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            Method method = View.class.getDeclaredMethod("getRootSurfaceControl");
+            method.setAccessible(true);
+            Object value = method.invoke(root);
+            if (value instanceof SurfaceControl && ((SurfaceControl) value).isValid()) {
+                return (SurfaceControl) value;
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static Object viewRootOf(View root) {
+        try {
+            Method method = View.class.getDeclaredMethod("getViewRootImpl");
+            method.setAccessible(true);
+            Object value = method.invoke(root);
+            if (value != null) {
+                return value;
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            Field attachField = View.class.getDeclaredField("mAttachInfo");
+            attachField.setAccessible(true);
+            Object attachInfo = attachField.get(root);
+            if (attachInfo == null) {
+                return null;
+            }
+            Field viewRootField = attachInfo.getClass().getDeclaredField("mViewRootImpl");
+            viewRootField.setAccessible(true);
+            return viewRootField.get(attachInfo);
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static void prepareHiddenApi() {
+        if (hiddenApiReady) {
+            return;
+        }
+        hiddenApiReady = true;
+        try {
+            HiddenApiBypass.addHiddenApiExemptions("Landroid/view");
+            Cheessey.i("hidden api exemptions installed for streaming");
+        } catch (Throwable throwable) {
+            Cheessey.e("hidden api exemptions failed", throwable);
+        }
+    }
+
+    private static void closeQuietly(Object transaction) {
+        if (transaction == null) {
+            return;
+        }
+        try {
+            Method close = transaction.getClass().getMethod("close");
+            close.setAccessible(true);
+            close.invoke(transaction);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void scheduleSkip(View root, boolean skip, int attempt, boolean notify) {
+        if (root == null) {
+            return;
+        }
+        root.postDelayed(() -> {
+            if (root != overlay || ChessySettings.active().streaming() != skip) {
+                return;
+            }
+            if (applySkipScreenshot(root, skip)) {
+                Cheessey.i("streaming skip=" + skip + " applied attempt=" + attempt);
+                if (skip && notify) {
+                    note(root.getContext(), text(root.getContext(),
+                            R.string.chessy_gui_streaming_on));
+                }
+                return;
+            }
+            if (attempt < 12) {
+                scheduleSkip(root, skip, attempt + 1, notify);
+                return;
+            }
+            Cheessey.e("streaming skip=" + skip + " unavailable");
+            if (skip) {
+                Context context = root.getContext();
+                ChessySettings.active().withStreaming(false)
+                        .save(CheesseyPaths.of(context).getRoot());
+                CheckBox box = menu == null ? null
+                        : menu.findViewById(R.id.chessy_gui_streaming);
+                if (box != null) {
+                    streamGuard = true;
+                    try {
+                        box.setChecked(false);
+                    } finally {
+                        streamGuard = false;
+                    }
+                }
+                note(context, text(context, R.string.chessy_gui_streaming_unavailable));
+            }
+        }, attempt == 0 ? 60L : 120L);
+    }
+
+    private static void toggleStreaming(Context host, boolean on) {
+        if (streamGuard) {
+            return;
+        }
+        streamGuard = true;
+        try {
+            CheckBox box = menu == null ? null : menu.findViewById(R.id.chessy_gui_streaming);
+            if (on && !windowHosted) {
+                if (box != null) {
+                    box.setChecked(false);
+                }
+                note(host, text(host, R.string.chessy_gui_streaming_unavailable));
+                return;
+            }
+            ChessySettings next = ChessySettings.active().withStreaming(on);
+            next.save(CheessyPaths.of(host).getRoot());
+            if (on) {
+                if (applyStreaming(true)) {
+                    note(host, text(host, R.string.chessy_gui_streaming_on));
+                } else {
+                    scheduleSkip(overlay, true, 1, true);
+                }
+            } else {
+                if (!applyStreaming(false)) {
+                    Cheessey.w("streaming flag clear failed; recreating overlay window");
+                    recreateWindow();
+                }
+                note(host, text(host, R.string.chessy_gui_streaming_off));
+            }
+        } finally {
+            streamGuard = false;
+        }
+    }
+
+    private static void recreateWindow() {
+        Activity activity = attached == null ? null : attached.get();
+        if (activity == null) {
+            return;
+        }
+        try {
+            detach(activity);
+            attach(activity);
+        } catch (Throwable throwable) {
+            Cheessey.e("overlay window recreate failed", throwable);
+        }
     }
 
     private static void showConfig(Context host, boolean config) {
@@ -644,6 +1040,7 @@ public final class ChessyGui {
         CheckBox suggestions = panel.findViewById(R.id.chessy_gui_arrows);
         CheckBox auto = panel.findViewById(R.id.chessy_gui_auto);
         CheckBox humanize = panel.findViewById(R.id.chessy_gui_humanize);
+        CheckBox streaming = panel.findViewById(R.id.chessy_gui_streaming);
         Button analyze = panel.findViewById(R.id.chessy_gui_analyze);
         SeekBar depth = panel.findViewById(R.id.chessy_gui_depth);
         TextView depthValue = panel.findViewById(R.id.chessy_gui_depth_value);
@@ -651,6 +1048,9 @@ public final class ChessyGui {
         suggestions.setChecked(settings.arrows() > ChessySettings.MIN_ARROWS);
         auto.setChecked(settings.autoRun());
         humanize.setChecked(settings.humanize());
+        if (streaming != null) {
+            streaming.setChecked(settings.streaming());
+        }
         updateAnalyze(analyze, auto, settings.autoRun(), manualBusy(ChessyLive.status()));
         updatePreset(panel, settings.humanize(), ChessyHuman.preset(settings.preset()));
         depth.setProgress(settings.depth() - ChessySettings.MIN_DEPTH);
@@ -733,8 +1133,12 @@ public final class ChessyGui {
         } else if (status.error() != null) {
             eval.setText(text(host, R.string.chessy_gui_eval_error, status.error()));
         } else if (status.best() != null) {
-            eval.setText(text(host, R.string.chessy_gui_eval_depth, evaluation(host, status),
-                    status.depth()));
+            if (maia) {
+                eval.setText(text(host, R.string.chessy_gui_eval_maia, settings.elo()));
+            } else {
+                eval.setText(text(host, R.string.chessy_gui_eval_depth, evaluation(host, status),
+                        status.depth()));
+            }
         } else {
             eval.setText(R.string.chessy_gui_eval_idle);
         }
@@ -817,8 +1221,14 @@ public final class ChessyGui {
         if (menu != null) {
             updateEngineVisibility(menu);
         }
+        Activity activity = attached == null ? null : attached.get();
+        if (activity != null) {
+            // Do not keep the previous engine's arrows on screen after switching.
+            ChessyOverlay.clear(activity);
+        }
         refresh();
         if (type == ChessySettings.ENGINE_MAIA3 && !maiaReady(host)) {
+            new Thread(() -> MaiaModelInitializer.initialize(host), "maia-prepare").start();
             note(host, "Maia 3 model is still preparing, please wait…");
         }
     }

@@ -39,6 +39,7 @@
     <string name="chessy_gui_eval_depth">Eval: %1$s  depth %2$d</string>
     <string name="chessy_gui_eval_error">Eval: %1$s</string>
     <string name="chessy_gui_eval_idle">Eval: idle</string>
+    <string name="chessy_gui_eval_maia">Maia 3 · humanlike (Elo %1$d)</string>
     <string name="chessy_gui_eval_mate">M%1$d</string>
     <string name="chessy_gui_best">Best: %1$s</string>
     <string name="chessy_gui_depth_stat">Depth %1$d  |  threads %2$d  |  hash %3$d</string>
@@ -48,4 +49,19 @@
     <string name="chessy_gui_copied">Copied</string>
     <string name="chessy_gui_clip_label">Cheessey error</string>
     <string name="chessy_gui_resize">Resize panel</string>
+    <string name="chessy_gui_streaming">Streaming mode</string>
+    <string name="chessy_gui_streaming_hint">Hide the panel &amp; arrows from screen recordings</string>
+    <string name="chessy_gui_streaming_on">Streaming mode ON · overlay hidden from recordings</string>
+    <string name="chessy_gui_streaming_off">Streaming mode OFF</string>
+    <string name="chessy_gui_streaming_unavailable">Streaming mode is not supported by this device.</string>
+    <string name="chessy_gui_section_engine">ENGINE</string>
+    <string name="chessy_gui_section_display">DISPLAY</string>
+    <string name="chessy_gui_section_assist">ASSIST</string>
+    <string name="chessy_gui_legend_best">Best</string>
+    <string name="chessy_gui_legend_second">2nd</string>
+    <string name="chessy_gui_legend_third">3rd</string>
+    <string name="chessy_gui_hint_arrows">Blue = best · green = second · yellow = third</string>
+    <string name="chessy_gui_live">LIVE</string>
+    <string name="chessy_gui_ready">READY</string>
+    <string name="chessy_gui_idle">IDLE</string>
 </resources>

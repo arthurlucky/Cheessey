@@ -3,8 +3,8 @@
     android:id="@+id/chessy_gui_menu"
     android:clipChildren="false"
     android:clipToPadding="false"
-    android:layout_width="330dp"
-    android:layout_height="330dp"
+    android:layout_width="340dp"
+    android:layout_height="360dp"
     android:background="@drawable/chessy_gui_panel_bg"
     android:clickable="true"
     android:focusable="true">
@@ -21,7 +21,14 @@
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="38dp">
+                android:layout_height="44dp">
+
+                <View
+                    android:layout_width="3dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:layout_marginStart="12dp"
+                    android:background="?attr/chessy_accent" />
 
                 <TextView
                     android:id="@+id/chessy_gui_title"
@@ -29,11 +36,11 @@
                     android:layout_height="match_parent"
                     android:fontFamily="@font/chessy_walter"
                     android:gravity="center"
-                    android:letterSpacing="0.02"
-                    android:paddingStart="46dp"
-                    android:paddingEnd="46dp"
+                    android:letterSpacing="0.03"
+                    android:paddingStart="48dp"
+                    android:paddingEnd="48dp"
                     android:textColor="?attr/chessy_text"
-                    android:textSize="14sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <ImageButton
@@ -41,7 +48,7 @@
                     android:layout_width="34dp"
                     android:layout_height="34dp"
                     android:layout_gravity="end|center_vertical"
-                    android:layout_marginEnd="6dp"
+                    android:layout_marginEnd="7dp"
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/chessy_gui_settings"
                     android:padding="6dp"
@@ -52,7 +59,7 @@
             <dev.xzyyysh.cheesseygui.ChessyMarqueeTextView
                 android:id="@+id/chessy_gui_footer"
                 android:layout_width="match_parent"
-                android:layout_height="20dp"
+                android:layout_height="18dp"
                 android:ellipsize="marquee"
                 android:fontFamily="sans-serif"
                 android:gravity="center_vertical"
@@ -86,27 +93,45 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:paddingStart="14dp"
-                    android:paddingTop="12dp"
-                    android:paddingEnd="14dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
                     android:paddingBottom="10dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="42dp"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/chessy_gui_hero_bg"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingStart="2dp"
-                        android:paddingEnd="2dp">
+                        android:paddingStart="12dp"
+                        android:paddingTop="9dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="9dp">
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="@string/chessy_gui_cheat_enabled"
-                            android:textColor="?attr/chessy_text"
-                            android:textSize="13sp" />
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/chessy_gui_cheat_enabled"
+                                android:textColor="?attr/chessy_text"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="1dp"
+                                android:fontFamily="sans-serif"
+                                android:text="@string/chessy_gui_engine_label"
+                                android:textColor="?attr/chessy_muted"
+                                android:textSize="10sp" />
+                        </LinearLayout>
 
                         <Switch
                             android:id="@+id/chessy_gui_enable"
@@ -114,6 +139,168 @@
                             android:layout_height="wrap_content"
                             android:thumbTint="@color/chessy_gui_switch_thumb"
                             android:trackTint="@color/chessy_gui_switch_track" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp">
+
+                        <View
+                            android:layout_width="3dp"
+                            android:layout_height="12dp"
+                            android:background="?attr/chessy_accent" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="7dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.12"
+                            android:text="@string/chessy_gui_section_engine"
+                            android:textAllCaps="true"
+                            android:textColor="?attr/chessy_muted"
+                            android:textSize="9sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:background="@drawable/chessy_gui_card_bg"
+                        android:orientation="vertical"
+                        android:paddingStart="10dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="4dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/chessy_gui_engine_label"
+                                android:textColor="?attr/chessy_text"
+                                android:textSize="12sp" />
+
+                            <Spinner
+                                android:id="@+id/chessy_gui_engine_spinner"
+                                android:layout_width="wrap_content"
+                                android:layout_height="36dp"
+                                android:gravity="end|center_vertical"
+                                android:minWidth="126dp" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="?attr/chessy_line" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/chessy_gui_player_label"
+                                android:textColor="?attr/chessy_text"
+                                android:textSize="12sp" />
+
+                            <Spinner
+                                android:id="@+id/chessy_gui_player_spinner"
+                                android:layout_width="wrap_content"
+                                android:layout_height="36dp"
+                                android:gravity="end|center_vertical"
+                                android:minWidth="126dp" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="?attr/chessy_line" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingTop="7dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/chessy_gui_depth_label"
+                                android:textColor="?attr/chessy_text"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/chessy_gui_depth_value"
+                                android:layout_width="38dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:gravity="end"
+                                android:textColor="?attr/chessy_accent"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/chessy_gui_depth"
+                            android:layout_width="match_parent"
+                            android:layout_height="28dp"
+                            android:max="25"
+                            android:progress="3" />
+
+                        <LinearLayout
+                            android:id="@+id/chessy_gui_elo_row"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/chessy_gui_elo_label"
+                                android:textColor="?attr/chessy_text"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/chessy_gui_elo_value"
+                                android:layout_width="52dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:gravity="end"
+                                android:textColor="?attr/chessy_accent"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/chessy_gui_elo"
+                            android:layout_width="match_parent"
+                            android:layout_height="28dp"
+                            android:max="22"
+                            android:progress="8"
+                            android:visibility="gone" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -136,7 +323,7 @@
                             android:id="@+id/chessy_gui_eval"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="3dp"
                             android:fontFamily="monospace"
                             android:textColor="?attr/chessy_accent"
                             android:textSize="12sp" />
@@ -145,7 +332,7 @@
                             android:id="@+id/chessy_gui_line"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="3dp"
                             android:fontFamily="monospace"
                             android:textColor="?attr/chessy_text"
                             android:textSize="11sp" />
@@ -154,225 +341,260 @@
                             android:id="@+id/chessy_gui_depth_stat"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="3dp"
                             android:fontFamily="monospace"
                             android:textColor="?attr/chessy_muted"
-                            android:textSize="11sp" />
+                            android:textSize="10sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:layout_marginTop="8dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp">
 
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="@string/chessy_gui_engine_label"
-                            android:textColor="?attr/chessy_text"
-                            android:textSize="12sp" />
+                        <View
+                            android:layout_width="3dp"
+                            android:layout_height="12dp"
+                            android:background="?attr/chessy_accent" />
 
-                        <Spinner
-                            android:id="@+id/chessy_gui_engine_spinner"
+                        <TextView
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
-                            android:gravity="end|center_vertical"
-                            android:minWidth="124dp" />
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="7dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.12"
+                            android:text="@string/chessy_gui_section_assist"
+                            android:textAllCaps="true"
+                            android:textColor="?attr/chessy_muted"
+                            android:textSize="9sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_marginTop="5dp"
+                        android:background="@drawable/chessy_gui_card_bg"
+                        android:orientation="vertical"
+                        android:paddingStart="8dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="8dp"
+                        android:paddingBottom="6dp">
+
+                        <CheckBox
+                            android:id="@+id/chessy_gui_arrows"
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:buttonTint="?attr/chessy_accent"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/chessy_gui_suggestions"
+                            android:textColor="?attr/chessy_text"
+                            android:textSize="12sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="32dp"
+                            android:layout_marginBottom="2dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:text="●"
+                                android:textColor="#3B82F6"
+                                android:textSize="10sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="3dp"
+                                android:layout_marginEnd="10dp"
+                                android:text="@string/chessy_gui_legend_best"
+                                android:textColor="?attr/chessy_muted"
+                                android:textSize="9sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:text="●"
+                                android:textColor="#22C55E"
+                                android:textSize="10sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="3dp"
+                                android:layout_marginEnd="10dp"
+                                android:text="@string/chessy_gui_legend_second"
+                                android:textColor="?attr/chessy_muted"
+                                android:textSize="9sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:text="●"
+                                android:textColor="#EAB308"
+                                android:textSize="10sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="3dp"
+                                android:text="@string/chessy_gui_legend_third"
+                                android:textColor="?attr/chessy_muted"
+                                android:textSize="9sp" />
+                        </LinearLayout>
+
+                        <CheckBox
+                            android:id="@+id/chessy_gui_auto"
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:buttonTint="?attr/chessy_accent"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/chessy_gui_auto_analyze"
+                            android:textColor="?attr/chessy_text"
+                            android:textSize="12sp" />
+
+                        <Button
+                            android:id="@+id/chessy_gui_analyze"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:layout_marginTop="2dp"
+                            android:background="@drawable/chessy_gui_green_bg"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/chessy_gui_analyze"
+                            android:textAllCaps="false"
+                            android:textColor="?attr/chessy_on_accent"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <CheckBox
+                            android:id="@+id/chessy_gui_humanize"
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:layout_marginTop="2dp"
+                            android:buttonTint="?attr/chessy_accent"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/chessy_gui_humanize"
+                            android:textColor="?attr/chessy_text"
+                            android:textSize="12sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="36dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <Button
+                                android:id="@+id/chessy_gui_preset_prev"
+                                android:layout_width="36dp"
+                                android:layout_height="30dp"
+                                android:background="@drawable/chessy_gui_secondary_bg"
+                                android:fontFamily="sans-serif"
+                                android:gravity="center"
+                                android:includeFontPadding="false"
+                                android:minWidth="0dp"
+                                android:minHeight="0dp"
+                                android:padding="0dp"
+                                android:stateListAnimator="@null"
+                                android:text="@string/chessy_gui_preset_prev"
+                                android:textAllCaps="false"
+                                android:textColor="?attr/chessy_text"
+                                android:textSize="18sp" />
+
+                            <TextView
+                                android:id="@+id/chessy_gui_preset_value"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:fontFamily="monospace"
+                                android:gravity="center"
+                                android:textColor="?attr/chessy_accent"
+                                android:textSize="12sp" />
+
+                            <Button
+                                android:id="@+id/chessy_gui_preset_next"
+                                android:layout_width="36dp"
+                                android:layout_height="30dp"
+                                android:background="@drawable/chessy_gui_secondary_bg"
+                                android:fontFamily="sans-serif"
+                                android:gravity="center"
+                                android:includeFontPadding="false"
+                                android:minWidth="0dp"
+                                android:minHeight="0dp"
+                                android:padding="0dp"
+                                android:stateListAnimator="@null"
+                                android:text="@string/chessy_gui_preset_next"
+                                android:textAllCaps="false"
+                                android:textColor="?attr/chessy_text"
+                                android:textSize="18sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp">
 
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="@string/chessy_gui_player_label"
-                            android:textColor="?attr/chessy_text"
-                            android:textSize="12sp" />
+                        <View
+                            android:layout_width="3dp"
+                            android:layout_height="12dp"
+                            android:background="?attr/chessy_accent" />
 
-                        <Spinner
-                            android:id="@+id/chessy_gui_player_spinner"
+                        <TextView
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
-                            android:gravity="end|center_vertical"
-                            android:minWidth="124dp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/chessy_gui_elo_row"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:visibility="gone">
-
-                        <TextView
-                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
+                            android:layout_marginStart="7dp"
                             android:fontFamily="sans-serif-medium"
-                            android:text="@string/chessy_gui_elo_label"
-                            android:textColor="?attr/chessy_text"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:id="@+id/chessy_gui_elo_value"
-                            android:layout_width="52dp"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:gravity="end"
-                            android:textColor="?attr/chessy_accent"
-                            android:textSize="12sp" />
+                            android:letterSpacing="0.12"
+                            android:text="@string/chessy_gui_section_display"
+                            android:textAllCaps="true"
+                            android:textColor="?attr/chessy_muted"
+                            android:textSize="9sp" />
                     </LinearLayout>
-
-                    <SeekBar
-                        android:id="@+id/chessy_gui_elo"
-                        android:layout_width="match_parent"
-                        android:layout_height="30dp"
-                        android:max="22"
-                        android:progress="8"
-                        android:visibility="gone" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:layout_marginTop="5dp"
+                        android:background="@drawable/chessy_gui_card_bg"
+                        android:orientation="vertical"
+                        android:paddingStart="8dp"
+                        android:paddingTop="2dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="8dp">
 
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
+                        <CheckBox
+                            android:id="@+id/chessy_gui_streaming"
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:buttonTint="?attr/chessy_accent"
                             android:fontFamily="sans-serif-medium"
-                            android:text="@string/chessy_gui_depth_label"
+                            android:text="@string/chessy_gui_streaming"
                             android:textColor="?attr/chessy_text"
                             android:textSize="12sp" />
 
                         <TextView
-                            android:id="@+id/chessy_gui_depth_value"
-                            android:layout_width="34dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:gravity="end"
-                            android:textColor="?attr/chessy_accent"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <SeekBar
-                        android:id="@+id/chessy_gui_depth"
-                        android:layout_width="match_parent"
-                        android:layout_height="30dp"
-                        android:max="25"
-                        android:progress="3" />
-
-                    <CheckBox
-                        android:id="@+id/chessy_gui_arrows"
-                        android:layout_width="match_parent"
-                        android:layout_height="34dp"
-                        android:buttonTint="?attr/chessy_accent"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="@string/chessy_gui_suggestions"
-                        android:textColor="?attr/chessy_text"
-                        android:textSize="12sp" />
-
-                    <CheckBox
-                        android:id="@+id/chessy_gui_auto"
-                        android:layout_width="match_parent"
-                        android:layout_height="34dp"
-                        android:buttonTint="?attr/chessy_accent"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="@string/chessy_gui_auto_analyze"
-                        android:textColor="?attr/chessy_text"
-                        android:textSize="12sp" />
-
-                    <Button
-                        android:id="@+id/chessy_gui_analyze"
-                        android:layout_width="match_parent"
-                        android:layout_height="38dp"
-                        android:layout_marginTop="2dp"
-                        android:background="@drawable/chessy_gui_green_bg"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="@string/chessy_gui_analyze"
-                        android:textAllCaps="false"
-                        android:textColor="?attr/chessy_on_accent"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <CheckBox
-                        android:id="@+id/chessy_gui_humanize"
-                        android:layout_width="match_parent"
-                        android:layout_height="34dp"
-                        android:buttonTint="?attr/chessy_accent"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="@string/chessy_gui_humanize"
-                        android:textColor="?attr/chessy_text"
-                        android:textSize="12sp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="34dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <Button
-                            android:id="@+id/chessy_gui_preset_prev"
-                            android:layout_width="34dp"
-                            android:layout_height="30dp"
-                            android:background="@drawable/chessy_gui_secondary_bg"
+                            android:layout_marginStart="32dp"
+                            android:layout_marginEnd="2dp"
                             android:fontFamily="sans-serif"
-                            android:gravity="center"
-                            android:includeFontPadding="false"
-                            android:minWidth="0dp"
-                            android:minHeight="0dp"
-                            android:padding="0dp"
-                            android:stateListAnimator="@null"
-                            android:text="@string/chessy_gui_preset_prev"
-                            android:textAllCaps="false"
-                            android:textColor="?attr/chessy_text"
-                            android:textSize="18sp" />
-
-                        <TextView
-                            android:id="@+id/chessy_gui_preset_value"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:fontFamily="monospace"
-                            android:gravity="center"
-                            android:textColor="?attr/chessy_accent"
-                            android:textSize="12sp" />
-
-                        <Button
-                            android:id="@+id/chessy_gui_preset_next"
-                            android:layout_width="34dp"
-                            android:layout_height="30dp"
-                            android:background="@drawable/chessy_gui_secondary_bg"
-                            android:fontFamily="sans-serif"
-                            android:gravity="center"
-                            android:includeFontPadding="false"
-                            android:minWidth="0dp"
-                            android:minHeight="0dp"
-                            android:padding="0dp"
-                            android:stateListAnimator="@null"
-                            android:text="@string/chessy_gui_preset_next"
-                            android:textAllCaps="false"
-                            android:textColor="?attr/chessy_text"
-                            android:textSize="18sp" />
+                            android:text="@string/chessy_gui_streaming_hint"
+                            android:textColor="?attr/chessy_muted"
+                            android:textSize="10sp" />
                     </LinearLayout>
 
                 </LinearLayout>
@@ -390,116 +612,161 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:paddingStart="14dp"
-                    android:paddingTop="8dp"
-                    android:paddingEnd="14dp"
-                    android:paddingBottom="8dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
-                        android:letterSpacing="0.08"
-                        android:text="@string/chessy_gui_appearance"
-                        android:textAllCaps="true"
-                        android:textColor="?attr/chessy_muted"
-                        android:textSize="10sp" />
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:layout_marginTop="2dp"
+                        android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp">
+                        android:paddingStart="2dp">
+
+                        <View
+                            android:layout_width="3dp"
+                            android:layout_height="12dp"
+                            android:background="?attr/chessy_accent" />
 
                         <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="@string/chessy_gui_appearance_label"
-                            android:textColor="?attr/chessy_text"
-                            android:textSize="12sp" />
-
-                        <Spinner
-                            android:id="@+id/chessy_gui_appearance_spinner"
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
-                            android:gravity="end|center_vertical"
-                            android:minWidth="96dp" />
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="7dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.12"
+                            android:text="@string/chessy_gui_appearance"
+                            android:textAllCaps="true"
+                            android:textColor="?attr/chessy_muted"
+                            android:textSize="9sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="@string/chessy_gui_opacity"
-                            android:textColor="?attr/chessy_text"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:id="@+id/chessy_gui_opacity_value"
-                            android:layout_width="44dp"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:gravity="end"
-                            android:textColor="?attr/chessy_accent"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <SeekBar
-                        android:id="@+id/chessy_gui_opacity"
-                        android:layout_width="match_parent"
-                        android:layout_height="26dp"
-                        android:max="80" />
-
-                    <TextView
-                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:fontFamily="sans-serif-medium"
-                        android:letterSpacing="0.08"
-                        android:text="@string/chessy_gui_language"
-                        android:textAllCaps="true"
-                        android:textColor="?attr/chessy_muted"
-                        android:textSize="10sp" />
+                        android:layout_marginTop="5dp"
+                        android:background="@drawable/chessy_gui_card_bg"
+                        android:orientation="vertical"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/chessy_gui_appearance_label"
+                                android:textColor="?attr/chessy_text"
+                                android:textSize="12sp" />
+
+                            <Spinner
+                                android:id="@+id/chessy_gui_appearance_spinner"
+                                android:layout_width="wrap_content"
+                                android:layout_height="36dp"
+                                android:gravity="end|center_vertical"
+                                android:minWidth="96dp" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="?attr/chessy_line" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingTop="7dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/chessy_gui_opacity"
+                                android:textColor="?attr/chessy_text"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/chessy_gui_opacity_value"
+                                android:layout_width="44dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:gravity="end"
+                                android:textColor="?attr/chessy_accent"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/chessy_gui_opacity"
+                            android:layout_width="match_parent"
+                            android:layout_height="26dp"
+                            android:max="80" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:layout_marginTop="2dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp">
+                        android:paddingStart="2dp">
+
+                        <View
+                            android:layout_width="3dp"
+                            android:layout_height="12dp"
+                            android:background="?attr/chessy_accent" />
 
                         <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="@string/chessy_gui_language_label"
-                            android:textColor="?attr/chessy_text"
-                            android:textSize="12sp" />
-
-                        <Spinner
-                            android:id="@+id/chessy_gui_language_spinner"
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
-                            android:gravity="end|center_vertical"
-                            android:minWidth="96dp" />
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="7dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.12"
+                            android:text="@string/chessy_gui_language"
+                            android:textAllCaps="true"
+                            android:textColor="?attr/chessy_muted"
+                            android:textSize="9sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:background="@drawable/chessy_gui_card_bg"
+                        android:orientation="vertical"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/chessy_gui_language_label"
+                                android:textColor="?attr/chessy_text"
+                                android:textSize="12sp" />
+
+                            <Spinner
+                                android:id="@+id/chessy_gui_language_spinner"
+                                android:layout_width="wrap_content"
+                                android:layout_height="36dp"
+                                android:gravity="end|center_vertical"
+                                android:minWidth="96dp" />
+                        </LinearLayout>
                     </LinearLayout>
 
                 </LinearLayout>
@@ -520,7 +787,7 @@
             <Button
                 android:id="@+id/chessy_gui_close"
                 android:layout_width="match_parent"
-                android:layout_height="34dp"
+                android:layout_height="36dp"
                 android:layout_gravity="center_vertical"
                 android:background="@drawable/chessy_gui_red_bg"
                 android:fontFamily="sans-serif-medium"
@@ -531,7 +798,6 @@
                 android:textStyle="bold" />
         </FrameLayout>
     </LinearLayout>
-
 
     <ImageView
         android:id="@+id/chessy_gui_resize"

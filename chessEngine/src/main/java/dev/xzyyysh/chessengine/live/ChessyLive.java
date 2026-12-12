@@ -191,25 +191,31 @@ public final class ChessyLive {
             return;
         }
         if (ChessyConfig.HOME_ACTIVITY.equals(name)) {
-            if (paths == null) {
-                paths = resolve(activity);
-            }
-            if (paths != null) {
-                ChessySettings.load(paths.getRoot());
-            }
+            loadSettings(activity);
             guiHome(activity);
             return;
         }
+        loadSettings(activity);
         gui(activity, true);
         if (!isGameScreen(name)) {
             return;
         }
         CheesseyInit.i("live attach " + name);
         ChessyFlags.apply(activity.getClass().getClassLoader());
+        new Handler(Looper.getMainLooper()).postDelayed(() -> start(activity), SETTLE_MS);
+    }
+
+    /**
+     * Load persisted settings before the GUI is attached so streaming mode, arrow count and the
+     * engine choice are correct from the first frame.
+     */
+    private static void loadSettings(Activity activity) {
         if (paths == null) {
             paths = resolve(activity);
         }
-        new Handler(Looper.getMainLooper()).postDelayed(() -> start(activity), SETTLE_MS);
+        if (paths != null) {
+            ChessySettings.load(paths.getRoot());
+        }
     }
 
     public static void detach(Activity activity) {
@@ -232,13 +238,18 @@ public final class ChessyLive {
 
     private static List<String> moves(ChessyEngine.Analysis analysis) {
         List<String> moves = new ArrayList<>();
+        int want = Math.min(ChessySettings.MAX_ARROWS,
+                Math.max(ChessySettings.MIN_ARROWS, ChessySettings.active().arrows()));
+        if (want == 0) {
+            return moves;
+        }
         if (analysis.move != null) {
             moves.add(analysis.move);
         }
         if (analysis.lines != null) {
             for (ChessyCandidate candidate : analysis.lines) {
                 if (candidate.move != null && !moves.contains(candidate.move)
-                        && moves.size() < ChessySettings.MAX_ARROWS) {
+                        && moves.size() < want) {
                     moves.add(candidate.move);
                 }
             }
@@ -394,7 +405,9 @@ public final class ChessyLive {
             pendingFen = null;
             CheesseyPaths current = paths;
             Activity activity = target;
-            if (current == null || activity == null) {
+            // Maia and Stockfish do not need the target APK's native library paths. Only skip when
+            // there is no activity to read a position from.
+            if (activity == null) {
                 continue;
             }
             ChessySettings settings = ChessySettings.active();

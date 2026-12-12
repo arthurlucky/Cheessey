@@ -3,11 +3,13 @@ agp = "9.5.3"
 appcompat = "1.6.1"
 material = "1.10.0"
 shadowhook = "1.1.1"
+hiddenapibypass = "6.2"
 
 [libraries]
 appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 shadowhook = { group = "com.bytedance.android", name = "shadowhook", version.ref = "shadowhook" }
+hiddenapibypass = { group = "org.lsposed.hiddenapibypass", name = "hiddenapibypass", version.ref = "hiddenapibypass" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -35,7 +35,7 @@ jobs:
       run: |
         find app/build/outputs/apk/release -type f
         mkdir -p dist
-        cp app/build/outputs/apk/release/*.apk dist/Cheessey-v1.6.apk
+        cp app/build/outputs/apk/release/*.apk dist/Cheessey-v1.7.apk
         ls -lh dist/
 
     - name: Upload release APK artifact
@@ -49,17 +49,19 @@ jobs:
       if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/')
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v1.6-build${{ github.run_number }}
-        name: Cheessey v1.6 (build ${{ github.run_number }})
-        files: dist/Cheessey-v1.6.apk
+        tag_name: v1.7-build${{ github.run_number }}
+        name: Cheessey v1.7 (build ${{ github.run_number }})
+        files: dist/Cheessey-v1.7.apk
         body: |
           Signed release build of Cheessey.
 
           - Engines: Native, Stockfish, Maia 3 (neural, humanlike)
-          - ONNX Runtime 1.22 (16 KB page-size / Android 15+ fix)
-          - Maia model extraction is atomic + validated (no more "model not ready")
-          - New "I play" setting keeps arrows on your side
-          - Version: 1.6 (versionCode 7)
+          - Maia 3 now generates its own legal moves (no Stockfish dependency)
+          - 3 suggestion arrows: blue = best, green = second, yellow = third
+          - Streaming mode hides the panel and arrows from screen recordings
+          - Refreshed overlay panel with sections, cards and a colour legend
+          - ONNX Runtime 1.22 (16 KB page-size / Android 15+)
+          - Version: 1.7 (versionCode 8)
         generate_release_notes: false
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

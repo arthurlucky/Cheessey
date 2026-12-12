@@ -20,7 +20,7 @@ public final class ChessySettings {
     public static final int MAX_SCALE = 200;
     public static final int MIN_HUMAN_TIME = 0;
     public static final int MAX_HUMAN_TIME = 8000;
-    public static final int MIN_ARROWS = 1;
+    public static final int MIN_ARROWS = 0;
     public static final int MAX_ARROWS = 3;
 
     // Engine selection
@@ -48,6 +48,7 @@ public final class ChessySettings {
     private static final String KEY_ENGINE_TYPE = "engine_type";
     private static final String KEY_ELO = "elo";
     private static final String KEY_PLAYER_COLOR = "player_color";
+    private static final String KEY_STREAMING = "streaming";
 
     private static final boolean DEFAULT_ENABLED = false;
     private static final boolean DEFAULT_OVERLAY = true;
@@ -60,16 +61,17 @@ public final class ChessySettings {
     private static final boolean DEFAULT_HUMANIZE = false;
     private static final String DEFAULT_PRESET = "master";
     private static final int DEFAULT_HUMAN_TIME = 0;
-    private static final int DEFAULT_ARROWS = MIN_ARROWS;
+    private static final int DEFAULT_ARROWS = MAX_ARROWS;
     private static final int DEFAULT_ENGINE_TYPE = ENGINE_AUTO;
     private static final int DEFAULT_ELO = 1600;
     private static final int DEFAULT_PLAYER_COLOR = PLAYER_AUTO;
+    private static final boolean DEFAULT_STREAMING = false;
 
     private static volatile ChessySettings active = new ChessySettings(DEFAULT_ENABLED,
             DEFAULT_OVERLAY, DEFAULT_AUTO_RUN, DEFAULT_DEPTH, DEFAULT_THREADS, DEFAULT_HASH,
             DEFAULT_ARROW_COLOR, DEFAULT_ARROW_SCALE, DEFAULT_HUMANIZE, DEFAULT_PRESET,
             DEFAULT_HUMAN_TIME, DEFAULT_ARROWS, DEFAULT_ENGINE_TYPE, DEFAULT_ELO,
-            DEFAULT_PLAYER_COLOR);
+            DEFAULT_PLAYER_COLOR, DEFAULT_STREAMING);
 
     private final boolean enabled;
     private final boolean overlay;
@@ -86,10 +88,12 @@ public final class ChessySettings {
     private final int engineType;
     private final int elo;
     private final int playerColor;
+    private final boolean streaming;
 
     private ChessySettings(boolean enabled, boolean overlay, boolean autoRun, int depth, int threads,
                            int hash, int arrowColor, int arrowScale, boolean humanize, String preset,
-                           int humanTime, int arrows, int engineType, int elo, int playerColor) {
+                           int humanTime, int arrows, int engineType, int elo, int playerColor,
+                           boolean streaming) {
         this.enabled = enabled;
         this.overlay = overlay;
         this.autoRun = autoRun;
@@ -105,6 +109,7 @@ public final class ChessySettings {
         this.engineType = engineType;
         this.elo = elo;
         this.playerColor = playerColor;
+        this.streaming = streaming;
     }
 
     public static ChessySettings active() {
@@ -127,7 +132,8 @@ public final class ChessySettings {
                                     boolean humanize, String preset, int humanTime, int arrows) {
         ChessySettings current = active;
         return of(enabled, overlay, autoRun, depth, threads, hash, arrowColor, arrowScale,
-                humanize, preset, humanTime, arrows, current.engineType, current.elo);
+                humanize, preset, humanTime, arrows, current.engineType, current.elo,
+                current.playerColor, current.streaming);
     }
 
     /**
@@ -138,7 +144,8 @@ public final class ChessySettings {
                                     boolean humanize, String preset, int humanTime, int arrows,
                                     int engineType, int elo) {
         return of(enabled, overlay, autoRun, depth, threads, hash, arrowColor, arrowScale,
-                humanize, preset, humanTime, arrows, engineType, elo, active.playerColor);
+                humanize, preset, humanTime, arrows, engineType, elo, active.playerColor,
+                active.streaming);
     }
 
     /**
@@ -148,13 +155,25 @@ public final class ChessySettings {
                                     int threads, int hash, int arrowColor, int arrowScale,
                                     boolean humanize, String preset, int humanTime, int arrows,
                                     int engineType, int elo, int playerColor) {
+        return of(enabled, overlay, autoRun, depth, threads, hash, arrowColor, arrowScale,
+                humanize, preset, humanTime, arrows, engineType, elo, playerColor,
+                active.streaming);
+    }
+
+    /**
+     * Build a new settings instance including engine selection, elo, player colour and streaming.
+     */
+    public static ChessySettings of(boolean enabled, boolean overlay, boolean autoRun, int depth,
+                                    int threads, int hash, int arrowColor, int arrowScale,
+                                    boolean humanize, String preset, int humanTime, int arrows,
+                                    int engineType, int elo, int playerColor, boolean streaming) {
         return new ChessySettings(enabled, overlay, autoRun, clamp(depth, MIN_DEPTH, MAX_DEPTH),
                 clamp(threads, MIN_THREADS, MAX_THREADS), clamp(hash, MIN_HASH, MAX_HASH),
                 arrowColor, clamp(arrowScale, MIN_SCALE, MAX_SCALE), humanize,
                 preset == null ? DEFAULT_PRESET : preset.trim().toLowerCase(),
                 clamp(humanTime, MIN_HUMAN_TIME, MAX_HUMAN_TIME),
                 clamp(arrows, MIN_ARROWS, MAX_ARROWS),
-                clampEngine(engineType), clamp(elo, 800, 3000), clampPlayer(playerColor));
+                clampEngine(engineType), clamp(elo, 800, 3000), clampPlayer(playerColor), streaming);
     }
 
     public static ChessySettings load(File root) {
@@ -181,6 +200,11 @@ public final class ChessySettings {
             return active;
         }
         ChessySettings current = active;
+        int arrows = number(properties, KEY_ARROWS, current.arrows);
+        if (arrows == 1) {
+            // Migrate the old "one arrow" default to the new 3-arrow default.
+            arrows = MAX_ARROWS;
+        }
         return of(flag(properties, KEY_ENABLED, current.enabled),
                 flag(properties, KEY_OVERLAY, current.overlay),
                 flag(properties, KEY_AUTO_RUN, current.autoRun),
@@ -192,10 +216,11 @@ public final class ChessySettings {
                 flag(properties, KEY_HUMANIZE, current.humanize),
                 text(properties, KEY_PRESET, current.preset),
                 number(properties, KEY_HUMAN_TIME, current.humanTime),
-                number(properties, KEY_ARROWS, current.arrows),
+                arrows,
                 number(properties, KEY_ENGINE_TYPE, current.engineType),
                 number(properties, KEY_ELO, current.elo),
-                number(properties, KEY_PLAYER_COLOR, current.playerColor));
+                number(properties, KEY_PLAYER_COLOR, current.playerColor),
+                flag(properties, KEY_STREAMING, current.streaming));
     }
 
     public boolean save(File root) {
@@ -224,6 +249,7 @@ public final class ChessySettings {
         properties.setProperty(KEY_ENGINE_TYPE, Integer.toString(engineType));
         properties.setProperty(KEY_ELO, Integer.toString(elo));
         properties.setProperty(KEY_PLAYER_COLOR, Integer.toString(playerColor));
+        properties.setProperty(KEY_STREAMING, Boolean.toString(streaming));
         try (FileOutputStream stream = new FileOutputStream(file)) {
             properties.store(stream, null);
         } catch (Throwable throwable) {
@@ -298,6 +324,10 @@ public final class ChessySettings {
         return playerColor;
     }
 
+    public boolean streaming() {
+        return streaming;
+    }
+
     public String playerName() {
         switch (playerColor) {
             case PLAYER_WHITE:
@@ -327,7 +357,8 @@ public final class ChessySettings {
      */
     public ChessySettings withEngineType(int type) {
         return new ChessySettings(enabled, overlay, autoRun, depth, threads, hash, arrowColor,
-                arrowScale, humanize, preset, humanTime, arrows, clampEngine(type), elo, playerColor);
+                arrowScale, humanize, preset, humanTime, arrows, clampEngine(type), elo, playerColor,
+                streaming);
     }
 
     /**
@@ -336,7 +367,7 @@ public final class ChessySettings {
     public ChessySettings withElo(int value) {
         return new ChessySettings(enabled, overlay, autoRun, depth, threads, hash, arrowColor,
                 arrowScale, humanize, preset, humanTime, arrows, engineType,
-                clamp(value, 800, 3000), playerColor);
+                clamp(value, 800, 3000), playerColor, streaming);
     }
 
     /**
@@ -345,7 +376,16 @@ public final class ChessySettings {
     public ChessySettings withPlayerColor(int value) {
         return new ChessySettings(enabled, overlay, autoRun, depth, threads, hash, arrowColor,
                 arrowScale, humanize, preset, humanTime, arrows, engineType, elo,
-                clampPlayer(value));
+                clampPlayer(value), streaming);
+    }
+
+    /**
+     * Return a copy of these settings with streaming mode enabled/disabled.
+     */
+    public ChessySettings withStreaming(boolean value) {
+        return new ChessySettings(enabled, overlay, autoRun, depth, threads, hash, arrowColor,
+                arrowScale, humanize, preset, humanTime, arrows, engineType, elo, playerColor,
+                value);
     }
 
     /**
@@ -364,7 +404,7 @@ public final class ChessySettings {
                 + " color=" + Integer.toHexString(arrowColor) + " scale=" + arrowScale
                 + " humanize=" + humanize + " preset=" + preset + " humanTime=" + humanTime
                 + " arrows=" + arrows + " engine=" + engineName() + " elo=" + elo
-                + " player=" + playerName();
+                + " player=" + playerName() + " streaming=" + streaming;
     }
 
     private static int clampEngine(int value) {

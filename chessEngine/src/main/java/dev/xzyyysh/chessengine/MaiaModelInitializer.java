@@ -6,6 +6,9 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.RandomAccessFile;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -39,12 +42,29 @@ public final class MaiaModelInitializer {
         }
     }
 
+    /**
+     * The virtual app context points its AssetManager at the target APK (com.chess), but the Maia
+     * model and move vocabulary are packaged in the loader APK. Use the host/loader context when
+     * available so asset lookups succeed.
+     */
+    public static Context assets(Context context) {
+        try {
+            Context host = dev.xzyyysh.chessengine.runtime.ChessyContext.host();
+            if (host != null) {
+                return host;
+            }
+        } catch (Throwable ignored) {
+        }
+        return context;
+    }
+
     /** True when a complete model already exists. Does not extract. */
     public static boolean ready(Context context) {
         if (context == null) {
             return false;
         }
-        return valid(context, cached(context)) || valid(context, files(context));
+        Context source = assets(context);
+        return valid(source, cached(source)) || valid(source, files(source));
     }
 
     /**
@@ -55,31 +75,47 @@ public final class MaiaModelInitializer {
         if (context == null) {
             return null;
         }
+        Context source = assets(context);
         synchronized (LOCK) {
-            File cache = cached(context);
-            if (valid(context, cache)) {
-                return cache;
+            // The loader pre-extracts the model in one process while the target app may extract it
+            // in :chessy. Serialize across processes so a half-written temp file is never renamed.
+            File lockFile = new File(source.getCacheDir(), MODEL_FILENAME + ".lock");
+            try (RandomAccessFile raf = new RandomAccessFile(lockFile, "rw");
+                 FileChannel channel = raf.getChannel();
+                 FileLock ignored = channel.lock()) {
+                return ensureLocked(source);
+            } catch (Throwable throwable) {
+                CheesseyInit.d("maia file lock unavailable: " + throwable.getMessage());
+                return ensureLocked(source);
             }
-            File internal = files(context);
-            if (valid(context, internal)) {
-                return internal;
-            }
-            if (extract(context, cache)) {
-                return cache;
-            }
-            CheesseyInit.e("maia model unavailable");
-            return null;
         }
+    }
+
+    private static File ensureLocked(Context source) {
+        File cache = cached(source);
+        if (valid(source, cache)) {
+            return cache;
+        }
+        File internal = files(source);
+        if (valid(source, internal)) {
+            return internal;
+        }
+        if (extract(source, cache)) {
+            return cache;
+        }
+        CheesseyInit.e("maia model unavailable");
+        return null;
     }
 
     public static void reset(Context context) {
         if (context == null) {
             return;
         }
+        Context source = assets(context);
         synchronized (LOCK) {
-            delete(cached(context));
-            delete(files(context));
-            delete(new File(context.getCacheDir(), MODEL_FILENAME + ".tmp"));
+            delete(cached(source));
+            delete(files(source));
+            delete(new File(source.getCacheDir(), MODEL_FILENAME + ".tmp"));
         }
     }
 

@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,12 +24,27 @@ public final class ChessyOverlay {
     private static final String BOARD_VIEW = "com.chess.chessboard.view.ChessBoardView";
     private static final String TAG = "cheessy-overlay";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static volatile ViewGroup host;
+    private static volatile WeakReference<Activity> hostOwner;
 
     private ChessyOverlay() {
     }
 
+    /**
+     * Register the GUI's overlay window as the drawing host. When set, arrows are rendered inside
+     * the same window as the panel, so streaming mode can hide both from screen capture.
+     */
+    public static void host(ViewGroup view, Activity owner) {
+        host = view;
+        hostOwner = owner == null ? null : new WeakReference<>(owner);
+    }
+
     public static void update(Activity activity, List<String> moves, char turn) {
-        if (activity == null || moves == null || moves.isEmpty()) {
+        if (activity == null) {
+            return;
+        }
+        if (moves == null || moves.isEmpty()) {
+            clear(activity);
             return;
         }
         if (!ChessySettings.active().enabled()) {
@@ -162,7 +178,11 @@ public final class ChessyOverlay {
                 view.setTag(TAG);
                 FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-                group.addView(view, params);
+                if (group == host) {
+                    group.addView(view, 0, params);
+                } else {
+                    group.addView(view, params);
+                }
             }
             boolean flip = flipped(board);
             boolean puzzle = activity.getClass().getName().contains("puzzle");
@@ -177,6 +197,13 @@ public final class ChessyOverlay {
     }
 
     private static View content(Activity activity) {
+        ViewGroup registered = host;
+        WeakReference<Activity> owner = hostOwner;
+        if (registered != null && (owner == null || owner.get() == activity)) {
+            // While the overlay window is being attached, wait for it instead of drawing into the
+            // activity decor. That avoids a stale duplicate arrow left behind after the switch.
+            return registered.isAttachedToWindow() ? registered : null;
+        }
         return activity.findViewById(android.R.id.content);
     }
 
@@ -289,7 +316,7 @@ public final class ChessyOverlay {
                     continue;
                 }
                 float scale = total > 1 ? 1f - 0.5f * index / (total - 1) : 1f;
-                int color = index == 0 ? settings.arrowColor() : secondary(scale);
+                int color = rankColor(index);
                 arrow.setColor(color);
                 shaft.setColor(color);
                 drawArrow(canvas, left, top, cell, factor * scale,
@@ -299,8 +326,19 @@ public final class ChessyOverlay {
             canvas.restoreToCount(checkpoint);
         }
 
-        private static int secondary(float scale) {
-            return ((int) (0.7f * scale * 255f) << 24) | 0x3B82F6;
+        /**
+         * Rank-based arrow colours: blue = best, green = second best, yellow = third / less good.
+         * Alpha fades slightly so the primary suggestion stays the most prominent.
+         */
+        private static int rankColor(int rank) {
+            switch (rank) {
+                case 0:
+                    return 0xF23B82F6; // blue
+                case 1:
+                    return 0xDE22C55E; // green
+                default:
+                    return 0xC8EAB308; // yellow
+            }
         }
 
         private void drawArrow(Canvas canvas, float left, float top, float cell, float factor,

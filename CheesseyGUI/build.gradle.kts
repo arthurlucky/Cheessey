@@ -26,4 +26,5 @@ dependencies {
     implementation(project(":chessEngine"))
     implementation(libs.appcompat)
     implementation(libs.material)
+    implementation(libs.hiddenapibypass)
 }
