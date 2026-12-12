@@ -57,6 +57,7 @@ import java.io.File;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.function.IntConsumer;
 
 import dev.xzyyysh.chessengine.Cheessey;
@@ -114,7 +115,7 @@ public final class ChessyGui {
     private static WindowManager window;
     private static WindowManager.LayoutParams windowParams;
     private static boolean windowHosted;
-    private static ViewTreeObserver.OnComputeInternalInsetsListener touchInsets;
+    private static Object touchInsets;
     private static boolean streamGuard;
     private static boolean hiddenApiReady;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -262,9 +263,9 @@ public final class ChessyGui {
                     checked ? ChessySettings.MAX_ARROWS : ChessySettings.MIN_ARROWS);
             if (!checked) {
                 // Clear immediately so stale arrows disappear even when auto-analysis is off.
-                Activity activity = attached == null ? null : attached.get();
-                if (activity != null) {
-                    ChessyOverlay.clear(activity);
+                Activity screen = attached == null ? null : attached.get();
+                if (screen != null) {
+                    ChessyOverlay.clear(screen);
                 }
             }
         });
@@ -363,10 +364,10 @@ public final class ChessyGui {
                     }
                     ChessySettings.active().withPlayerColor(color)
                             .save(CheesseyPaths.of(host).getRoot());
-                    Activity activity = attached == null ? null : attached.get();
-                    if (activity != null) {
+                    Activity screen = attached == null ? null : attached.get();
+                    if (screen != null) {
                         // The old suggestions belonged to the previous side; clear until re-analysis.
-                        ChessyOverlay.clear(activity);
+                        ChessyOverlay.clear(screen);
                     }
                     refresh();
                 }
@@ -472,7 +473,12 @@ public final class ChessyGui {
             ViewTreeObserver observer = overlay.getViewTreeObserver();
             if (touchInsets != null && observer.isAlive()) {
                 try {
-                    observer.removeOnComputeInternalInsetsListener(touchInsets);
+                    Class<?> listener = Class.forName(
+                            "android.view.ViewTreeObserver$OnComputeInternalInsetsListener");
+                    Method remove = ViewTreeObserver.class.getDeclaredMethod(
+                            "removeOnComputeInternalInsetsListener", listener);
+                    remove.setAccessible(true);
+                    remove.invoke(observer, touchInsets);
                 } catch (Throwable ignored) {
                 }
             }
@@ -527,7 +533,17 @@ public final class ChessyGui {
             window = manager;
             windowParams = params;
             windowHosted = true;
-            installTouchRegion(root);
+            if (!installTouchRegion(root)) {
+                Cheessey.w("gui touch region unavailable, using decor fallback");
+                try {
+                    manager.removeView(root);
+                } catch (Throwable ignored) {
+                }
+                window = null;
+                windowParams = null;
+                windowHosted = false;
+                return false;
+            }
             if (ChessySettings.active().streaming()) {
                 scheduleSkip(root, true, 0, false);
             }
@@ -553,19 +569,77 @@ public final class ChessyGui {
      * A full-screen window would normally swallow every touch. Mark only the visible panel/button
      * rectangles as touchable so the chessboard underneath keeps working.
      */
-    private static void installTouchRegion(View root) {
+    private static boolean installTouchRegion(View root) {
         ViewTreeObserver observer = root.getViewTreeObserver();
         if (!observer.isAlive()) {
+            return false;
+        }
+        prepareHiddenApi();
+        try {
+            // OnComputeInternalInsetsListener / InternalInsetsInfo are hidden framework classes,
+            // so the listener is a dynamic proxy and the region is updated through reflection.
+            Class<?> listener = Class.forName(
+                    "android.view.ViewTreeObserver$OnComputeInternalInsetsListener");
+            Object proxy = Proxy.newProxyInstance(listener.getClassLoader(),
+                    new Class<?>[]{listener}, (instance, method, args) -> {
+                        switch (method.getName()) {
+                            case "onComputeInternalInsets":
+                                if (args != null && args.length == 1) {
+                                    applyTouchRegion(args[0]);
+                                }
+                                return null;
+                            case "equals":
+                                return args != null && args.length == 1 && instance == args[0];
+                            case "hashCode":
+                                return System.identityHashCode(instance);
+                            case "toString":
+                                return "ChessyTouchRegion";
+                            default:
+                                break;
+                        }
+                        Class<?> type = method.getReturnType();
+                        if (type == boolean.class) {
+                            return false;
+                        }
+                        if (type == int.class) {
+                            return 0;
+                        }
+                        return null;
+                    });
+            Method add = ViewTreeObserver.class.getDeclaredMethod(
+                    "addOnComputeInternalInsetsListener", listener);
+            add.setAccessible(true);
+            add.invoke(observer, proxy);
+            touchInsets = proxy;
+            return true;
+        } catch (Throwable throwable) {
+            Cheessey.e("touch region unavailable", throwable);
+            touchInsets = null;
+            return false;
+        }
+    }
+
+    private static void applyTouchRegion(Object info) {
+        if (info == null) {
             return;
         }
-        touchInsets = info -> {
-            info.setTouchableInsets(ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_REGION);
-            Rect region = info.touchableRegion;
+        try {
+            Method touchable = info.getClass().getDeclaredMethod("setTouchableInsets", int.class);
+            touchable.setAccessible(true);
+            touchable.invoke(info, 3); // InternalInsetsInfo.TOUCHABLE_INSETS_REGION
+            Field field = info.getClass().getDeclaredField("touchableRegion");
+            field.setAccessible(true);
+            Object value = field.get(info);
+            if (!(value instanceof Rect)) {
+                return;
+            }
+            Rect region = (Rect) value;
             region.setEmpty();
             addTouchable(region, button);
             addTouchable(region, menu);
-        };
-        observer.addOnComputeInternalInsetsListener(touchInsets);
+        } catch (Throwable throwable) {
+            Cheessey.e("touch region update failed", throwable);
+        }
     }
 
     private static void addTouchable(Rect region, View view) {
@@ -802,7 +876,7 @@ public final class ChessyGui {
                 return;
             }
             ChessySettings next = ChessySettings.active().withStreaming(on);
-            next.save(CheessyPaths.of(host).getRoot());
+            next.save(CheesseyPaths.of(host).getRoot());
             if (on) {
                 if (applyStreaming(true)) {
                     note(host, text(host, R.string.chessy_gui_streaming_on));
