@@ -1137,6 +1137,12 @@ public final class ChessyGui {
         if (root == null) {
             return;
         }
+        // Skip screenshot on system overlay may cause the entire board to appear black
+        // on some OEM devices (Realme/ColorOS). Only apply skip on panel windows.
+        if (systemHosted) {
+            Cheessey.i("streaming skip disabled on system overlay to prevent black screen");
+            return;
+        }
         root.postDelayed(() -> {
             if (root != overlay || ChessySettings.active().streaming() != skip) {
                 return;
