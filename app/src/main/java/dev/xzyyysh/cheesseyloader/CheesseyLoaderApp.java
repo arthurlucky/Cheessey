@@ -13,6 +13,8 @@ import dev.xzyyysh.chessengine.ChessyConfig;
 import dev.xzyyysh.chessengine.crash.CrashReporter;
 import dev.xzyyysh.chessengine.storage.CheesseyPaths;
 
+import org.lsposed.hiddenapibypass.HiddenApiBypass;
+
 public class CheesseyLoaderApp extends Application {
 
     private static final String CHESSY_PROCESS_SUFFIX = ":chessy";
@@ -20,6 +22,16 @@ public class CheesseyLoaderApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+
+        // Install this before any window/view is created. SurfaceControl's skip-screenshot
+        // methods are hidden APIs and ART caches their access flags on first use, so a late
+        // exemption can leave streaming permanently unavailable (notably on Android 13).
+        try {
+            boolean ok = HiddenApiBypass.addHiddenApiExemptions("");
+            Cheessey.i("early hidden api exemptions=" + ok);
+        } catch (Throwable throwable) {
+            Cheessey.e("early hidden api exemptions failed", throwable);
+        }
 
         CrashReporter.install(this);
         dev.xzyyysh.cheessey.CheesseyDebug.bind(

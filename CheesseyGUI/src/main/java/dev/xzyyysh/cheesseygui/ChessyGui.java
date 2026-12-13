@@ -675,29 +675,80 @@ public final class ChessyGui {
                 return false;
             }
             Class<?> transactionClass = Class.forName("android.view.SurfaceControl$Transaction");
-            Object transaction = transactionClass.getDeclaredConstructor().newInstance();
+            Object transaction = newTransaction(transactionClass);
             boolean applied = false;
             try {
-                Method method = skipMethod(transactionClass, skip);
-                if (method == null) {
+                if (!setSkip(transactionClass, transaction, surface, skip)) {
                     return false;
                 }
-                method.setAccessible(true);
-                if (method.getParameterCount() == 2) {
-                    method.invoke(transaction, surface, skip);
-                } else {
-                    method.invoke(transaction, surface);
+                if (!applyTransaction(transactionClass, transaction)) {
+                    return false;
                 }
-                Method apply = transactionClass.getMethod("apply");
-                apply.setAccessible(true);
-                apply.invoke(transaction);
                 applied = true;
             } finally {
-                closeQuietly(transaction);
+                closeQuietly(transactionClass, transaction);
             }
             return applied;
         } catch (Throwable throwable) {
             Cheessey.e("streaming skip=" + skip + " failed", throwable);
+            return false;
+        }
+    }
+
+    private static Object newTransaction(Class<?> transactionClass) throws Throwable {
+        try {
+            return transactionClass.getDeclaredConstructor().newInstance();
+        } catch (Throwable throwable) {
+            // Public SDK class, but keep a hidden-API-safe path in case a vendor blocks it.
+            return HiddenApiBypass.newInstance(transactionClass);
+        }
+    }
+
+    /**
+     * Calls the hidden method through HiddenApiBypass first. That path uses Unsafe instead of
+     * reflection access checks, which is what makes SKIP_SCREENSHOT work on Android 13 even when
+     * the process started before the exemption was installed.
+     */
+    private static boolean setSkip(Class<?> transactionClass, Object transaction,
+                                   SurfaceControl surface, boolean skip) {
+        try {
+            HiddenApiBypass.invoke(transactionClass, transaction, "setSkipScreenshot", surface, skip);
+            return true;
+        } catch (Throwable throwable) {
+            Cheessey.w("setSkipScreenshot via bypass failed: " + throwable);
+        }
+        try {
+            Method method = skipMethod(transactionClass, skip);
+            if (method == null) {
+                return false;
+            }
+            method.setAccessible(true);
+            if (method.getParameterCount() == 2) {
+                method.invoke(transaction, surface, skip);
+            } else {
+                method.invoke(transaction, surface);
+            }
+            return true;
+        } catch (Throwable throwable) {
+            Cheessey.e("setSkipScreenshot via reflection failed", throwable);
+            return false;
+        }
+    }
+
+    private static boolean applyTransaction(Class<?> transactionClass, Object transaction) {
+        try {
+            HiddenApiBypass.invoke(transactionClass, transaction, "apply");
+            return true;
+        } catch (Throwable throwable) {
+            Cheessey.w("transaction apply via bypass failed: " + throwable);
+        }
+        try {
+            Method apply = transactionClass.getMethod("apply");
+            apply.setAccessible(true);
+            apply.invoke(transaction);
+            return true;
+        } catch (Throwable throwable) {
+            Cheessey.e("transaction apply via reflection failed", throwable);
             return false;
         }
     }
@@ -724,10 +775,18 @@ public final class ChessyGui {
         Object viewRoot = viewRootOf(root);
         if (viewRoot != null) {
             try {
+                Object value = HiddenApiBypass.invoke(
+                        viewRoot.getClass(), viewRoot, "getSurfaceControl");
+                if (surfaceValid(value)) {
+                    return (SurfaceControl) value;
+                }
+            } catch (Throwable ignored) {
+            }
+            try {
                 Method method = viewRoot.getClass().getMethod("getSurfaceControl");
                 method.setAccessible(true);
                 Object value = method.invoke(viewRoot);
-                if (value instanceof SurfaceControl && ((SurfaceControl) value).isValid()) {
+                if (surfaceValid(value)) {
                     return (SurfaceControl) value;
                 }
             } catch (Throwable ignored) {
@@ -737,7 +796,7 @@ public final class ChessyGui {
                     Field field = viewRoot.getClass().getDeclaredField(name);
                     field.setAccessible(true);
                     Object value = field.get(viewRoot);
-                    if (value instanceof SurfaceControl && ((SurfaceControl) value).isValid()) {
+                    if (surfaceValid(value)) {
                         return (SurfaceControl) value;
                     }
                 } catch (Throwable ignored) {
@@ -749,13 +808,24 @@ public final class ChessyGui {
             attachField.setAccessible(true);
             Object attachInfo = attachField.get(root);
             if (attachInfo != null) {
-                Field surfaceField = attachInfo.getClass()
-                        .getDeclaredField("mRootViewSurfaceControl");
-                surfaceField.setAccessible(true);
-                Object value = surfaceField.get(attachInfo);
-                if (value instanceof SurfaceControl && ((SurfaceControl) value).isValid()) {
-                    return (SurfaceControl) value;
+                for (String name : new String[]{"mRootViewSurfaceControl", "mViewRootSurfaceControl"}) {
+                    try {
+                        Field surfaceField = attachInfo.getClass().getDeclaredField(name);
+                        surfaceField.setAccessible(true);
+                        Object value = surfaceField.get(attachInfo);
+                        if (surfaceValid(value)) {
+                            return (SurfaceControl) value;
+                        }
+                    } catch (Throwable ignored) {
+                    }
                 }
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            Object value = HiddenApiBypass.invoke(View.class, root, "getRootSurfaceControl");
+            if (surfaceValid(value)) {
+                return (SurfaceControl) value;
             }
         } catch (Throwable ignored) {
         }
@@ -763,7 +833,7 @@ public final class ChessyGui {
             Method method = View.class.getDeclaredMethod("getRootSurfaceControl");
             method.setAccessible(true);
             Object value = method.invoke(root);
-            if (value instanceof SurfaceControl && ((SurfaceControl) value).isValid()) {
+            if (surfaceValid(value)) {
                 return (SurfaceControl) value;
             }
         } catch (Throwable ignored) {
@@ -771,7 +841,18 @@ public final class ChessyGui {
         return null;
     }
 
+    private static boolean surfaceValid(Object value) {
+        return value instanceof SurfaceControl && ((SurfaceControl) value).isValid();
+    }
+
     private static Object viewRootOf(View root) {
+        try {
+            Object value = HiddenApiBypass.invoke(View.class, root, "getViewRootImpl");
+            if (value != null) {
+                return value;
+            }
+        } catch (Throwable ignored) {
+        }
         try {
             Method method = View.class.getDeclaredMethod("getViewRootImpl");
             method.setAccessible(true);
@@ -800,21 +881,26 @@ public final class ChessyGui {
         if (hiddenApiReady) {
             return;
         }
-        hiddenApiReady = true;
         try {
-            HiddenApiBypass.addHiddenApiExemptions("Landroid/view");
-            Cheessey.i("hidden api exemptions installed for streaming");
+            boolean ok = HiddenApiBypass.addHiddenApiExemptions("Landroid/view");
+            hiddenApiReady = ok;
+            Cheessey.i("hidden api exemptions=" + ok);
         } catch (Throwable throwable) {
             Cheessey.e("hidden api exemptions failed", throwable);
         }
     }
 
-    private static void closeQuietly(Object transaction) {
+    private static void closeQuietly(Class<?> transactionClass, Object transaction) {
         if (transaction == null) {
             return;
         }
         try {
-            Method close = transaction.getClass().getMethod("close");
+            HiddenApiBypass.invoke(transactionClass, transaction, "close");
+            return;
+        } catch (Throwable ignored) {
+        }
+        try {
+            Method close = transactionClass.getMethod("close");
             close.setAccessible(true);
             close.invoke(transaction);
         } catch (Throwable ignored) {
@@ -837,7 +923,7 @@ public final class ChessyGui {
                 }
                 return;
             }
-            if (attempt < 12) {
+            if (attempt < 20) {
                 scheduleSkip(root, skip, attempt + 1, notify);
                 return;
             }

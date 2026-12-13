@@ -16,8 +16,8 @@ android {
         applicationId = "dev.xzyyysh.cheesseyloader"
         minSdk = 28
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.7"
+        versionCode = 9
+        versionName = "1.7.1"
     }
 
     signingConfigs {
@@ -66,4 +66,5 @@ dependencies {
     implementation(project(":CheesseyGUI"))
     implementation(libs.appcompat)
     implementation(libs.material)
+    implementation(libs.hiddenapibypass)
 }
