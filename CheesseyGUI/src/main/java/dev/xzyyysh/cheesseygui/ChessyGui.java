@@ -14,6 +14,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.graphics.Region;
 import android.os.IBinder;
 import android.provider.Settings;
 import android.text.SpannableString;
@@ -754,49 +755,74 @@ public final class ChessyGui {
             return;
         }
         try {
-            try {
-                HiddenApiBypass.invoke(info.getClass(), info, "setTouchableInsets", 3);
-            } catch (Throwable throwable) {
-                Cheessey.w("touch insets via bypass failed: " + throwable);
-                Method touchable = info.getClass().getDeclaredMethod(
-                        "setTouchableInsets", int.class);
-                touchable.setAccessible(true);
-                touchable.invoke(info, 3); // InternalInsetsInfo.TOUCHABLE_INSETS_REGION
-            }
-            Object value = null;
-            try {
-                Field field = info.getClass().getDeclaredField("touchableRegion");
-                field.setAccessible(true);
-                value = field.get(info);
-            } catch (Throwable throwable) {
-                for (Field field : HiddenApiBypass.getInstanceFields(info.getClass())) {
-                    if ("touchableRegion".equals(field.getName())) {
-                        field.setAccessible(true);
-                        value = field.get(info);
-                        break;
-                    }
-                }
-            }
-            if (!(value instanceof Rect)) {
-                return;
-            }
-            Rect region = (Rect) value;
-            region.setEmpty();
-            addTouchable(region, button);
-            addTouchable(region, menu);
+            boolean regionSet = setTouchableRegion(info);
+            // InternalInsetsInfo.touchableRegion is a Region, not a Rect. Only switch to
+            // TOUCHABLE_INSETS_REGION after the region has been populated; otherwise an empty
+            // region makes the whole overlay window untouchable.
+            setTouchableInsets(info, regionSet ? 3 : 0);
         } catch (Throwable throwable) {
             Cheessey.e("touch region update failed", throwable);
         }
     }
 
-    private static void addTouchable(Rect region, View view) {
-        if (view == null || view.getVisibility() != View.VISIBLE) {
-            return;
+    private static boolean setTouchableRegion(Object info) throws Throwable {
+        Object value = null;
+        try {
+            Field field = info.getClass().getDeclaredField("touchableRegion");
+            field.setAccessible(true);
+            value = field.get(info);
+        } catch (Throwable throwable) {
+            for (Field field : HiddenApiBypass.getInstanceFields(info.getClass())) {
+                if ("touchableRegion".equals(field.getName())) {
+                    field.setAccessible(true);
+                    value = field.get(info);
+                    break;
+                }
+            }
         }
-        if (view.getWidth() <= 0 || view.getHeight() <= 0) {
-            return;
+        if (value instanceof Region) {
+            Region region = (Region) value;
+            region.setEmpty();
+            return addTouchable(region, button) | addTouchable(region, menu);
+        }
+        if (value instanceof Rect) {
+            Rect region = (Rect) value;
+            region.setEmpty();
+            return addTouchable(region, button) | addTouchable(region, menu);
+        }
+        Cheessey.w("touch region has unexpected type: "
+                + (value == null ? "null" : value.getClass().getName()));
+        return false;
+    }
+
+    private static void setTouchableInsets(Object info, int mode) throws Throwable {
+        try {
+            HiddenApiBypass.invoke(info.getClass(), info, "setTouchableInsets", mode);
+        } catch (Throwable throwable) {
+            Cheessey.w("touch insets via bypass failed: " + throwable);
+            Method touchable = info.getClass().getDeclaredMethod(
+                    "setTouchableInsets", int.class);
+            touchable.setAccessible(true);
+            touchable.invoke(info, mode);
+        }
+    }
+
+    private static boolean addTouchable(Region region, View view) {
+        if (view == null || view.getVisibility() != View.VISIBLE
+                || view.getWidth() <= 0 || view.getHeight() <= 0) {
+            return false;
         }
         region.union(view.getLeft(), view.getTop(), view.getRight(), view.getBottom());
+        return true;
+    }
+
+    private static boolean addTouchable(Rect region, View view) {
+        if (view == null || view.getVisibility() != View.VISIBLE
+                || view.getWidth() <= 0 || view.getHeight() <= 0) {
+            return false;
+        }
+        region.union(view.getLeft(), view.getTop(), view.getRight(), view.getBottom());
+        return true;
     }
 
     private static boolean applyStreaming(boolean on) {
