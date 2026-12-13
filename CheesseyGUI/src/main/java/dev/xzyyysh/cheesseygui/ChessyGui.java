@@ -812,7 +812,8 @@ public final class ChessyGui {
                 || view.getWidth() <= 0 || view.getHeight() <= 0) {
             return false;
         }
-        region.union(view.getLeft(), view.getTop(), view.getRight(), view.getBottom());
+        region.op(view.getLeft(), view.getTop(), view.getRight(), view.getBottom(),
+                Region.Op.UNION);
         return true;
     }
 
