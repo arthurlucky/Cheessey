@@ -54,6 +54,7 @@
     <string name="chessy_gui_streaming_on">Streaming mode ON · overlay hidden from recordings</string>
     <string name="chessy_gui_streaming_off">Streaming mode OFF</string>
     <string name="chessy_gui_streaming_unavailable">Streaming mode is not supported by this device.</string>
+    <string name="chessy_gui_streaming_permission">Allow \"Display over other apps\" for Cheessey, or grant SYSTEM_ALERT_WINDOW with Shizuku.</string>
     <string name="chessy_gui_section_engine">ENGINE</string>
     <string name="chessy_gui_section_display">DISPLAY</string>
     <string name="chessy_gui_section_assist">ASSIST</string>

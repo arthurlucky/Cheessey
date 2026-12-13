@@ -15,6 +15,7 @@ import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.os.IBinder;
+import android.provider.Settings;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -97,6 +98,7 @@ public final class ChessyGui {
     private static final long STATUS_MS = 500L;
     private static final long TITLE_MS = 60L;
     private static final long MANUAL_GRACE_MS = 1500L;
+    private static final long[] HOST_RETRY_MS = {80L, 220L, 480L, 900L, 1500L};
 
     private static volatile boolean switchingTheme;
     private static volatile boolean warming;
@@ -119,6 +121,8 @@ public final class ChessyGui {
     private static boolean streamGuard;
     private static boolean hiddenApiReady;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static int hostRetryAttempt;
+    private static WeakReference<Activity> hostRetryTarget;
 
     private static final Runnable titleTick = new Runnable() {
         @Override
@@ -171,6 +175,9 @@ public final class ChessyGui {
         boolean restoreConfig = configOpen;
         Activity current = attached == null ? null : attached.get();
         if (current == activity && overlay != null && overlay.getParent() != null) {
+            if (!windowHosted) {
+                scheduleHostRetry(activity);
+            }
             return true;
         }
         if (current != null && current != activity) {
@@ -216,9 +223,7 @@ public final class ChessyGui {
         menu = panel;
         if (!attachWindow(activity, root)) {
             ((ViewGroup) activity.getWindow().getDecorView()).addView(root);
-            if (ChessySettings.active().streaming()) {
-                ChessySettings.active().withStreaming(false).save(CheesseyPaths.of(host).getRoot());
-            }
+            scheduleHostRetry(activity);
         }
         if (root.getParent() == null) {
             overlay = null;
@@ -464,6 +469,9 @@ public final class ChessyGui {
         if (current != activity) {
             return;
         }
+        MAIN.removeCallbacks(hostRetryRunnable);
+        hostRetryTarget = null;
+        hostRetryAttempt = 0;
         MAIN.removeCallbacks(status);
         MAIN.removeCallbacks(titleTick);
         title = null;
@@ -512,25 +520,61 @@ public final class ChessyGui {
     }
 
     private static boolean attachWindow(Activity activity, View root) {
+        return attachWindow(activity, root, false);
+    }
+
+    private static boolean attachWindow(Activity activity, View root, boolean allowSystem) {
+        if (activity == null || root == null) {
+            return false;
+        }
+        WindowManager manager = activity.getWindowManager();
+        if (manager == null) {
+            Cheessey.e("gui overlay window manager unavailable");
+            return false;
+        }
+        IBinder token = activity.getWindow().getDecorView().getWindowToken();
+        if (token == null) {
+            token = activity.getWindow().getAttributes().token;
+        }
+        if (token == null) {
+            Cheessey.e("gui overlay window token unavailable");
+            if (allowSystem && Settings.canDrawOverlays(activity)) {
+                return addWindow(manager, root, null);
+            }
+            return false;
+        }
+        if (addWindow(manager, root, token)) {
+            return true;
+        }
+        if (allowSystem && Settings.canDrawOverlays(activity)) {
+            Cheessey.w("gui panel window failed, trying system overlay");
+            return addWindow(manager, root, null);
+        }
+        return false;
+    }
+
+    /**
+     * Add the overlay as a separate window. A null token means TYPE_APPLICATION_OVERLAY, which
+     * requires the SYSTEM_ALERT_WINDOW app-op. This path is used when the activity decor has no
+     * window token yet (for example immediately after onCreate/onResume).
+     */
+    private static boolean addWindow(WindowManager manager, View root, IBinder token) {
+        boolean system = token == null;
+        int type = system
+                ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                : WindowManager.LayoutParams.TYPE_APPLICATION_PANEL;
         try {
-            WindowManager manager = activity.getWindowManager();
-            IBinder token = activity.getWindow().getDecorView().getWindowToken();
-            if (token == null) {
-                token = activity.getWindow().getAttributes().token;
-            }
-            if (manager == null || token == null) {
-                Cheessey.e("gui overlay window token unavailable");
-                return false;
-            }
             WindowManager.LayoutParams params = new WindowManager.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.TYPE_APPLICATION_PANEL,
+                    type,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                             | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                             | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                             | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                     PixelFormat.TRANSLUCENT);
-            params.token = token;
+            if (!system) {
+                params.token = token;
+            }
             params.gravity = Gravity.TOP | Gravity.START;
             params.x = 0;
             params.y = 0;
@@ -552,11 +596,12 @@ public final class ChessyGui {
             if (ChessySettings.active().streaming()) {
                 scheduleSkip(root, true, 0, false);
             }
-            Cheessey.i("gui overlay window ready streaming="
-                    + ChessySettings.active().streaming());
+            Cheessey.i("gui overlay window ready type=" + (system ? "system" : "panel")
+                    + " streaming=" + ChessySettings.active().streaming());
             return true;
         } catch (Throwable throwable) {
-            Cheessey.e("gui overlay window failed, using decor fallback", throwable);
+            Cheessey.e("gui overlay window failed type=" + (system ? "system" : "panel")
+                    + ", using decor fallback", throwable);
             if (windowHosted && window != null && root.getParent() != null) {
                 try {
                     window.removeView(root);
@@ -569,6 +614,80 @@ public final class ChessyGui {
             return false;
         }
     }
+
+    private static boolean rehost(Activity activity, View root, boolean allowSystem) {
+        if (activity == null || root == null || windowHosted) {
+            return false;
+        }
+        ViewGroup parent = root.getParent() instanceof ViewGroup
+                ? (ViewGroup) root.getParent() : null;
+        ViewGroup.LayoutParams parentParams = root.getLayoutParams();
+        if (parent != null) {
+            try {
+                parent.removeView(root);
+            } catch (Throwable throwable) {
+                Cheessey.w("gui overlay detach for rehost failed: " + throwable);
+            }
+        }
+        if (attachWindow(activity, root, allowSystem)) {
+            return true;
+        }
+        if (parent != null && root.getParent() == null) {
+            try {
+                if (parentParams == null) {
+                    parent.addView(root);
+                } else {
+                    parent.addView(root, parentParams);
+                }
+            } catch (Throwable throwable) {
+                Cheessey.e("gui overlay decor restore failed", throwable);
+            }
+        }
+        return false;
+    }
+
+    private static void scheduleHostRetry(Activity activity) {
+        if (activity == null || windowHosted) {
+            return;
+        }
+        MAIN.removeCallbacks(hostRetryRunnable);
+        hostRetryTarget = new WeakReference<>(activity);
+        hostRetryAttempt = 0;
+        MAIN.postDelayed(hostRetryRunnable, HOST_RETRY_MS[0]);
+    }
+
+    private static final Runnable hostRetryRunnable = new Runnable() {
+        @Override
+        public void run() {
+            Activity activity = hostRetryTarget == null ? null : hostRetryTarget.get();
+            if (activity == null || attached == null || attached.get() != activity) {
+                hostRetryTarget = null;
+                hostRetryAttempt = 0;
+                return;
+            }
+            if (windowHosted || overlay == null) {
+                hostRetryTarget = null;
+                hostRetryAttempt = 0;
+                return;
+            }
+            int attempt = hostRetryAttempt;
+            boolean last = attempt >= HOST_RETRY_MS.length - 1;
+            if (rehost(activity, overlay, last)) {
+                Cheessey.i("gui overlay window hosted after retry attempt=" + attempt);
+                hostRetryTarget = null;
+                hostRetryAttempt = 0;
+                return;
+            }
+            if (!last) {
+                hostRetryAttempt = attempt + 1;
+                MAIN.postDelayed(this, HOST_RETRY_MS[hostRetryAttempt]);
+                return;
+            }
+            Cheessey.w("gui overlay window retry exhausted");
+            hostRetryTarget = null;
+            hostRetryAttempt = 0;
+        }
+    };
 
     /**
      * A full-screen window would normally swallow every touch. Mark only the visible panel/button
@@ -983,11 +1102,17 @@ public final class ChessyGui {
         try {
             CheckBox box = menu == null ? null : menu.findViewById(R.id.chessy_gui_streaming);
             if (on && !windowHosted) {
-                if (box != null) {
-                    box.setChecked(false);
+                Activity screen = attached == null ? null : attached.get();
+                if (screen == null || overlay == null || !rehost(screen, overlay, true)) {
+                    if (box != null) {
+                        box.setChecked(false);
+                    }
+                    scheduleHostRetry(screen);
+                    note(host, text(host, Settings.canDrawOverlays(host)
+                            ? R.string.chessy_gui_streaming_unavailable
+                            : R.string.chessy_gui_streaming_permission));
+                    return;
                 }
-                note(host, text(host, R.string.chessy_gui_streaming_unavailable));
-                return;
             }
             ChessySettings next = ChessySettings.active().withStreaming(on);
             next.save(CheesseyPaths.of(host).getRoot());
