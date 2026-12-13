@@ -6,9 +6,11 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ContextWrapper;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.res.Resources;
+import android.net.Uri;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -118,6 +120,7 @@ public final class ChessyGui {
     private static WindowManager window;
     private static WindowManager.LayoutParams windowParams;
     private static boolean windowHosted;
+    private static boolean systemHosted;
     private static Object touchInsets;
     private static boolean streamGuard;
     private static boolean hiddenApiReady;
@@ -222,7 +225,7 @@ public final class ChessyGui {
         overlay = root;
         button = pill;
         menu = panel;
-        if (!attachWindow(activity, root)) {
+        if (!attachWindow(activity, root, true, streamingWindow(activity))) {
             ((ViewGroup) activity.getWindow().getDecorView()).addView(root);
             scheduleHostRetry(activity);
         }
@@ -512,6 +515,7 @@ public final class ChessyGui {
         }
         touchInsets = null;
         windowHosted = false;
+        systemHosted = false;
         window = null;
         windowParams = null;
         overlay = null;
@@ -525,12 +529,25 @@ public final class ChessyGui {
     }
 
     private static boolean attachWindow(Activity activity, View root, boolean allowSystem) {
+        return attachWindow(activity, root, allowSystem,
+                allowSystem && streamingWindow(activity));
+    }
+
+    private static boolean attachWindow(Activity activity, View root, boolean allowSystem,
+                                        boolean forceSystem) {
         if (activity == null || root == null) {
             return false;
         }
         WindowManager manager = activity.getWindowManager();
         if (manager == null) {
             Cheessey.e("gui overlay window manager unavailable");
+            return false;
+        }
+        if (forceSystem && Settings.canDrawOverlays(activity)) {
+            if (addWindow(manager, root, null)) {
+                return true;
+            }
+            Cheessey.w("gui system overlay window failed while streaming");
             return false;
         }
         IBinder token = activity.getWindow().getDecorView().getWindowToken();
@@ -552,6 +569,12 @@ public final class ChessyGui {
             return addWindow(manager, root, null);
         }
         return false;
+    }
+
+    private static boolean streamingWindow(Activity activity) {
+        return activity != null
+                && ChessySettings.active().streaming()
+                && Settings.canDrawOverlays(activity);
     }
 
     /**
@@ -583,6 +606,7 @@ public final class ChessyGui {
             window = manager;
             windowParams = params;
             windowHosted = true;
+            systemHosted = system;
             if (!installTouchRegion(root)) {
                 Cheessey.w("gui touch region unavailable, using decor fallback");
                 try {
@@ -592,10 +616,19 @@ public final class ChessyGui {
                 window = null;
                 windowParams = null;
                 windowHosted = false;
+                systemHosted = false;
                 return false;
             }
             if (ChessySettings.active().streaming()) {
-                scheduleSkip(root, true, 0, false);
+                if (system) {
+                    scheduleSkip(root, true, 0, false);
+                } else {
+                    // Skipping the full-screen panel window makes some OEM recorders
+                    // capture an entirely black frame. Streaming must use the independent
+                    // application-overlay window instead.
+                    Cheessey.w("streaming needs system overlay; disabling on panel host");
+                    disableStreaming(root);
+                }
             }
             Cheessey.i("gui overlay window ready type=" + (system ? "system" : "panel")
                     + " streaming=" + ChessySettings.active().streaming());
@@ -612,8 +645,27 @@ public final class ChessyGui {
             window = null;
             windowParams = null;
             windowHosted = false;
+            systemHosted = false;
             return false;
         }
+    }
+
+    private static void disableStreaming(View root) {
+        Context context = root == null ? null : root.getContext();
+        if (context == null) {
+            return;
+        }
+        ChessySettings.active().withStreaming(false).save(CheesseyPaths.of(context).getRoot());
+        CheckBox box = menu == null ? null : menu.findViewById(R.id.chessy_gui_streaming);
+        if (box != null) {
+            streamGuard = true;
+            try {
+                box.setChecked(false);
+            } finally {
+                streamGuard = false;
+            }
+        }
+        note(context, text(context, R.string.chessy_gui_streaming_unavailable));
     }
 
     private static boolean rehost(Activity activity, View root, boolean allowSystem) {
@@ -1128,36 +1180,51 @@ public final class ChessyGui {
         streamGuard = true;
         try {
             CheckBox box = menu == null ? null : menu.findViewById(R.id.chessy_gui_streaming);
-            if (on && !windowHosted) {
-                Activity screen = attached == null ? null : attached.get();
-                if (screen == null || overlay == null || !rehost(screen, overlay, true)) {
-                    if (box != null) {
-                        box.setChecked(false);
-                    }
-                    scheduleHostRetry(screen);
-                    note(host, text(host, Settings.canDrawOverlays(host)
-                            ? R.string.chessy_gui_streaming_unavailable
-                            : R.string.chessy_gui_streaming_permission));
-                    return;
+            if (on && !Settings.canDrawOverlays(host)) {
+                if (box != null) {
+                    box.setChecked(false);
                 }
+                requestOverlayPermission(host);
+                note(host, text(host, R.string.chessy_gui_streaming_permission));
+                return;
             }
             ChessySettings next = ChessySettings.active().withStreaming(on);
             next.save(CheesseyPaths.of(host).getRoot());
+            // Streaming must live in an independent application-overlay window. Rebuilding the
+            // overlay also switches back to the normal panel window when streaming is disabled.
+            recreateWindow();
             if (on) {
-                if (applyStreaming(true)) {
-                    note(host, text(host, R.string.chessy_gui_streaming_on));
-                } else {
-                    scheduleSkip(overlay, true, 1, true);
+                if (!systemHosted) {
+                    disableStreaming(overlay);
+                    return;
                 }
+                scheduleSkip(overlay, true, 1, true);
             } else {
-                if (!applyStreaming(false)) {
-                    Cheessey.w("streaming flag clear failed; recreating overlay window");
-                    recreateWindow();
-                }
                 note(host, text(host, R.string.chessy_gui_streaming_off));
             }
         } finally {
             streamGuard = false;
+        }
+    }
+
+    private static void requestOverlayPermission(Context context) {
+        if (context == null) {
+            return;
+        }
+        try {
+            Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + context.getPackageName()));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+        } catch (Throwable throwable) {
+            Cheessey.w("overlay permission screen unavailable: " + throwable);
+            try {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(intent);
+            } catch (Throwable ignored) {
+                Cheessey.e("settings screen unavailable", ignored);
+            }
         }
     }
 
