@@ -35,7 +35,7 @@ jobs:
       run: |
         find app/build/outputs/apk/release -type f
         mkdir -p dist
-        cp app/build/outputs/apk/release/*.apk dist/Cheessey-v1.7.1.apk
+        cp app/build/outputs/apk/release/*.apk dist/Cheessey-v1.7.2.apk
         ls -lh dist/
 
     - name: Upload release APK artifact
@@ -49,9 +49,9 @@ jobs:
       if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/')
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v1.7.1-build${{ github.run_number }}
-        name: Cheessey v1.7.1 (build ${{ github.run_number }})
-        files: dist/Cheessey-v1.7.1.apk
+        tag_name: v1.7.2-build${{ github.run_number }}
+        name: Cheessey v1.7.2 (build ${{ github.run_number }})
+        files: dist/Cheessey-v1.7.2.apk
         body: |
           Signed release build of Cheessey.
 
@@ -62,7 +62,7 @@ jobs:
           - Refreshed overlay panel with sections, cards and a colour legend
           - ONNX Runtime 1.22 (16 KB page-size / Android 15+)
           - Android 13: streaming mode now uses a direct HiddenApiBypass call
-          - Version: 1.7.1 (versionCode 9)
+          - Version: 1.7.2 (versionCode 10)
         generate_release_notes: false
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -473,13 +473,18 @@ public final class ChessyGui {
             ViewTreeObserver observer = overlay.getViewTreeObserver();
             if (touchInsets != null && observer.isAlive()) {
                 try {
-                    Class<?> listener = Class.forName(
-                            "android.view.ViewTreeObserver$OnComputeInternalInsetsListener");
-                    Method remove = ViewTreeObserver.class.getDeclaredMethod(
-                            "removeOnComputeInternalInsetsListener", listener);
-                    remove.setAccessible(true);
-                    remove.invoke(observer, touchInsets);
+                    HiddenApiBypass.invoke(ViewTreeObserver.class, observer,
+                            "removeOnComputeInternalInsetsListener", touchInsets);
                 } catch (Throwable ignored) {
+                    try {
+                        Class<?> listener = Class.forName(
+                                "android.view.ViewTreeObserver$OnComputeInternalInsetsListener");
+                        Method remove = ViewTreeObserver.class.getDeclaredMethod(
+                                "removeOnComputeInternalInsetsListener", listener);
+                        remove.setAccessible(true);
+                        remove.invoke(observer, touchInsets);
+                    } catch (Throwable ignoredToo) {
+                    }
                 }
             }
             if (windowHosted && window != null) {
@@ -606,10 +611,16 @@ public final class ChessyGui {
                         }
                         return null;
                     });
-            Method add = ViewTreeObserver.class.getDeclaredMethod(
-                    "addOnComputeInternalInsetsListener", listener);
-            add.setAccessible(true);
-            add.invoke(observer, proxy);
+            try {
+                HiddenApiBypass.invoke(ViewTreeObserver.class, observer,
+                        "addOnComputeInternalInsetsListener", proxy);
+            } catch (Throwable throwable) {
+                Cheessey.w("touch region add via bypass failed: " + throwable);
+                Method add = ViewTreeObserver.class.getDeclaredMethod(
+                        "addOnComputeInternalInsetsListener", listener);
+                add.setAccessible(true);
+                add.invoke(observer, proxy);
+            }
             touchInsets = proxy;
             return true;
         } catch (Throwable throwable) {
@@ -624,12 +635,29 @@ public final class ChessyGui {
             return;
         }
         try {
-            Method touchable = info.getClass().getDeclaredMethod("setTouchableInsets", int.class);
-            touchable.setAccessible(true);
-            touchable.invoke(info, 3); // InternalInsetsInfo.TOUCHABLE_INSETS_REGION
-            Field field = info.getClass().getDeclaredField("touchableRegion");
-            field.setAccessible(true);
-            Object value = field.get(info);
+            try {
+                HiddenApiBypass.invoke(info.getClass(), info, "setTouchableInsets", 3);
+            } catch (Throwable throwable) {
+                Cheessey.w("touch insets via bypass failed: " + throwable);
+                Method touchable = info.getClass().getDeclaredMethod(
+                        "setTouchableInsets", int.class);
+                touchable.setAccessible(true);
+                touchable.invoke(info, 3); // InternalInsetsInfo.TOUCHABLE_INSETS_REGION
+            }
+            Object value = null;
+            try {
+                Field field = info.getClass().getDeclaredField("touchableRegion");
+                field.setAccessible(true);
+                value = field.get(info);
+            } catch (Throwable throwable) {
+                for (Field field : HiddenApiBypass.getInstanceFields(info.getClass())) {
+                    if ("touchableRegion".equals(field.getName())) {
+                        field.setAccessible(true);
+                        value = field.get(info);
+                        break;
+                    }
+                }
+            }
             if (!(value instanceof Rect)) {
                 return;
             }
