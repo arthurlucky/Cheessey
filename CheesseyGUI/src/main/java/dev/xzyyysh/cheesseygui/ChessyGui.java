@@ -225,7 +225,7 @@ public final class ChessyGui {
         overlay = root;
         button = pill;
         menu = panel;
-        if (!attachWindow(activity, root, true, streamingWindow(activity))) {
+        if (!attachWindow(activity, root)) {
             ((ViewGroup) activity.getWindow().getDecorView()).addView(root);
             scheduleHostRetry(activity);
         }
@@ -529,25 +529,12 @@ public final class ChessyGui {
     }
 
     private static boolean attachWindow(Activity activity, View root, boolean allowSystem) {
-        return attachWindow(activity, root, allowSystem,
-                allowSystem && streamingWindow(activity));
-    }
-
-    private static boolean attachWindow(Activity activity, View root, boolean allowSystem,
-                                        boolean forceSystem) {
         if (activity == null || root == null) {
             return false;
         }
         WindowManager manager = activity.getWindowManager();
         if (manager == null) {
             Cheessey.e("gui overlay window manager unavailable");
-            return false;
-        }
-        if (forceSystem && Settings.canDrawOverlays(activity)) {
-            if (addWindow(manager, root, null)) {
-                return true;
-            }
-            Cheessey.w("gui system overlay window failed while streaming");
             return false;
         }
         IBinder token = activity.getWindow().getDecorView().getWindowToken();
@@ -569,12 +556,6 @@ public final class ChessyGui {
             return addWindow(manager, root, null);
         }
         return false;
-    }
-
-    private static boolean streamingWindow(Activity activity) {
-        return activity != null
-                && ChessySettings.active().streaming()
-                && Settings.canDrawOverlays(activity);
     }
 
     /**
@@ -619,19 +600,7 @@ public final class ChessyGui {
                 systemHosted = false;
                 return false;
             }
-            if (ChessySettings.active().streaming()) {
-                if (system) {
-                    scheduleSkip(root, true, 0, false);
-                } else {
-                    // Skipping the full-screen panel window makes some OEM recorders
-                    // capture an entirely black frame. Streaming must use the independent
-                    // application-overlay window instead.
-                    Cheessey.w("streaming needs system overlay; disabling on panel host");
-                    disableStreaming(root);
-                }
-            }
-            Cheessey.i("gui overlay window ready type=" + (system ? "system" : "panel")
-                    + " streaming=" + ChessySettings.active().streaming());
+            Cheessey.i("gui overlay window ready type=" + (system ? "system" : "panel"));
             return true;
         } catch (Throwable throwable) {
             Cheessey.e("gui overlay window failed type=" + (system ? "system" : "panel")
@@ -648,24 +617,6 @@ public final class ChessyGui {
             systemHosted = false;
             return false;
         }
-    }
-
-    private static void disableStreaming(View root) {
-        Context context = root == null ? null : root.getContext();
-        if (context == null) {
-            return;
-        }
-        ChessySettings.active().withStreaming(false).save(CheesseyPaths.of(context).getRoot());
-        CheckBox box = menu == null ? null : menu.findViewById(R.id.chessy_gui_streaming);
-        if (box != null) {
-            streamGuard = true;
-            try {
-                box.setChecked(false);
-            } finally {
-                streamGuard = false;
-            }
-        }
-        note(context, text(context, R.string.chessy_gui_streaming_unavailable));
     }
 
     private static boolean rehost(Activity activity, View root, boolean allowSystem) {
@@ -1137,12 +1088,6 @@ public final class ChessyGui {
         if (root == null) {
             return;
         }
-        // Skip screenshot on system overlay may cause the entire board to appear black
-        // on some OEM devices (Realme/ColorOS). Only apply skip on panel windows.
-        if (systemHosted) {
-            Cheessey.i("streaming skip disabled on system overlay to prevent black screen");
-            return;
-        }
         root.postDelayed(() -> {
             if (root != overlay || ChessySettings.active().streaming() != skip) {
                 return;
@@ -1186,51 +1131,25 @@ public final class ChessyGui {
         streamGuard = true;
         try {
             CheckBox box = menu == null ? null : menu.findViewById(R.id.chessy_gui_streaming);
-            if (on && !Settings.canDrawOverlays(host)) {
-                if (box != null) {
-                    box.setChecked(false);
-                }
-                requestOverlayPermission(host);
-                note(host, text(host, R.string.chessy_gui_streaming_permission));
-                return;
-            }
             ChessySettings next = ChessySettings.active().withStreaming(on);
             next.save(CheesseyPaths.of(host).getRoot());
-            // Streaming must live in an independent application-overlay window. Rebuilding the
-            // overlay also switches back to the normal panel window when streaming is disabled.
-            recreateWindow();
             if (on) {
-                if (!systemHosted) {
-                    disableStreaming(overlay);
-                    return;
+                // Hide overlay during recording to avoid black screen on some OEM recorders.
+                // Streaming mode is a tradeoff: clean recording without overlay, but no arrows visible during recording.
+                if (overlay != null) {
+                    overlay.setVisibility(View.GONE);
+                    ChessyOverlay.hide(attached == null ? null : attached.get());
                 }
-                scheduleSkip(overlay, true, 1, true);
+                note(host, text(host, R.string.chessy_gui_streaming_on));
             } else {
+                // Show overlay again when streaming is disabled.
+                if (overlay != null) {
+                    overlay.setVisibility(View.VISIBLE);
+                }
                 note(host, text(host, R.string.chessy_gui_streaming_off));
             }
         } finally {
             streamGuard = false;
-        }
-    }
-
-    private static void requestOverlayPermission(Context context) {
-        if (context == null) {
-            return;
-        }
-        try {
-            Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:" + context.getPackageName()));
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(intent);
-        } catch (Throwable throwable) {
-            Cheessey.w("overlay permission screen unavailable: " + throwable);
-            try {
-                Intent intent = new Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS);
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                context.startActivity(intent);
-            } catch (Throwable ignored) {
-                Cheessey.e("settings screen unavailable", ignored);
-            }
         }
     }
 
