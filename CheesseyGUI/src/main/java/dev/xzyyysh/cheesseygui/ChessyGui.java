@@ -1134,15 +1134,14 @@ public final class ChessyGui {
             ChessySettings next = ChessySettings.active().withStreaming(on);
             next.save(CheesseyPaths.of(host).getRoot());
             if (on) {
-                // Hide overlay during recording to avoid black screen on some OEM recorders.
-                // Streaming mode is a tradeoff: clean recording without overlay, but no arrows visible during recording.
+                // The game's own FLAG_SECURE is cleared by ChessyInstrumentation. Hide only the
+                // suggestion arrows so the panel stays usable while streaming.
                 if (overlay != null) {
-                    overlay.setVisibility(View.GONE);
-                    ChessyOverlay.hide(attached == null ? null : attached.get());
+                    overlay.setVisibility(View.VISIBLE);
                 }
+                ChessyOverlay.clear(attached == null ? null : attached.get());
                 note(host, text(host, R.string.chessy_gui_streaming_on));
             } else {
-                // Show overlay again when streaming is disabled.
                 if (overlay != null) {
                     overlay.setVisibility(View.VISIBLE);
                 }
