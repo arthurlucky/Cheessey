@@ -57,7 +57,7 @@ public final class ChessyLive {
     private static volatile String lastFen;
     private static volatile String lastBest;
     private static volatile String lastLine;
-    private static volatile List<String> lastArrows;
+    private static volatile List<ChessyArrow> lastArrows;
     private static volatile String lastError;
     private static volatile int lastCp;
     private static volatile int lastMate;
@@ -236,25 +236,119 @@ public final class ChessyLive {
         }
     }
 
-    private static List<String> moves(ChessyEngine.Analysis analysis) {
-        List<String> moves = new ArrayList<>();
+    private static List<ChessyArrow> arrows(ChessyEngine.Analysis analysis) {
+        List<ChessyArrow> result = new ArrayList<>();
         int want = Math.min(ChessySettings.MAX_ARROWS,
                 Math.max(ChessySettings.MIN_ARROWS, ChessySettings.active().arrows()));
         if (want == 0) {
-            return moves;
+            return result;
         }
+        List<ChessyCandidate> ranked = new ArrayList<>();
         if (analysis.move != null) {
-            moves.add(analysis.move);
+            ChessyCandidate selected = null;
+            if (analysis.lines != null) {
+                for (ChessyCandidate candidate : analysis.lines) {
+                    if (candidate.move != null && candidate.move.equals(analysis.move)) {
+                        selected = candidate;
+                        break;
+                    }
+                }
+            }
+            if (selected == null) {
+                selected = new ChessyCandidate(1, analysis.move, analysis.line,
+                        analysis.cp, analysis.mate, analysis.depth);
+            }
+            ranked.add(selected);
         }
         if (analysis.lines != null) {
             for (ChessyCandidate candidate : analysis.lines) {
-                if (candidate.move != null && !moves.contains(candidate.move)
-                        && moves.size() < want) {
-                    moves.add(candidate.move);
+                if (candidate.move == null || contains(ranked, candidate.move)) {
+                    continue;
                 }
+                ranked.add(candidate);
             }
         }
-        return moves;
+        if (ranked.isEmpty()) {
+            return result;
+        }
+        ChessyCandidate best = ranked.get(0);
+        int bestScore = score(best);
+        boolean policy = best.probability > 0d;
+        for (int index = 0; index < ranked.size() && result.size() < want; index++) {
+            ChessyCandidate candidate = ranked.get(index);
+            int percent = percent(candidate);
+            int quality = quality(index, best, candidate, bestScore, policy);
+            result.add(new ChessyArrow(candidate.move, percent, quality));
+        }
+        return result;
+    }
+
+    private static boolean contains(List<ChessyCandidate> candidates, String move) {
+        for (ChessyCandidate candidate : candidates) {
+            if (move.equals(candidate.move)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static int score(ChessyCandidate candidate) {
+        if (candidate.mate > 0) {
+            return 100_000 - candidate.mate * 100;
+        }
+        if (candidate.mate < 0) {
+            return -100_000 - candidate.mate * 100;
+        }
+        return candidate.cp;
+    }
+
+    private static int percent(ChessyCandidate candidate) {
+        if (candidate.probability > 0d) {
+            return clampPercent((int) Math.round(candidate.probability * 100d));
+        }
+        if (candidate.mate > 0) {
+            return 100;
+        }
+        if (candidate.mate < 0) {
+            return 0;
+        }
+        double probability = 1d / (1d + Math.exp(-0.00368208d * candidate.cp));
+        return clampPercent((int) Math.round(probability * 100d));
+    }
+
+    private static int quality(int index, ChessyCandidate best, ChessyCandidate candidate,
+                               int bestScore, boolean policy) {
+        if (index == 0) {
+            return ChessyArrow.BEST;
+        }
+        if (policy && best.probability > 0d && candidate.probability > 0d) {
+            double ratio = candidate.probability / best.probability;
+            if (ratio >= 0.70d) {
+                return ChessyArrow.GOOD;
+            }
+            if (ratio >= 0.45d) {
+                return ChessyArrow.INACCURACY;
+            }
+            if (ratio >= 0.25d) {
+                return ChessyArrow.MISTAKE;
+            }
+            return ChessyArrow.BLUNDER;
+        }
+        int loss = bestScore - score(candidate);
+        if (loss <= 50) {
+            return ChessyArrow.GOOD;
+        }
+        if (loss <= 100) {
+            return ChessyArrow.INACCURACY;
+        }
+        if (loss <= 250) {
+            return ChessyArrow.MISTAKE;
+        }
+        return ChessyArrow.BLUNDER;
+    }
+
+    private static int clampPercent(int value) {
+        return value < 0 ? 0 : (value > 100 ? 100 : value);
     }
 
     private static void resetAnalysis() {
@@ -466,7 +560,7 @@ public final class ChessyLive {
                 lastCp = analysis.cp;
                 lastMate = analysis.mate;
                 lastLine = analysis.line;
-                lastArrows = moves(analysis);
+                lastArrows = arrows(analysis);
                 lastFen = fen;
             } else {
                 lastBest = null;

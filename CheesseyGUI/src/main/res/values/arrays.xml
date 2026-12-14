@@ -17,4 +17,11 @@
         <item>White</item>
         <item>Black</item>
     </string-array>
+    <string-array name="chessy_gui_arrow_palette_entries">
+        <item>@string/chessy_gui_palette_classic</item>
+        <item>@string/chessy_gui_palette_neon</item>
+        <item>@string/chessy_gui_palette_fire</item>
+        <item>@string/chessy_gui_palette_ice</item>
+        <item>@string/chessy_gui_palette_mono</item>
+    </string-array>
 </resources>

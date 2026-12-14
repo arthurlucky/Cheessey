@@ -39,7 +39,7 @@ public final class ChessyOverlay {
         hostOwner = owner == null ? null : new WeakReference<>(owner);
     }
 
-    public static void update(Activity activity, List<String> moves, char turn) {
+    public static void update(Activity activity, List<ChessyArrow> moves, char turn) {
         if (activity == null) {
             return;
         }
@@ -52,6 +52,22 @@ public final class ChessyOverlay {
             return;
         }
         MAIN.post(() -> draw(activity, moves, turn, 0));
+    }
+
+    /** Repaint existing arrows after a colour-palette change. */
+    public static void refresh(Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        MAIN.post(() -> {
+            View content = content(activity);
+            if (content instanceof ViewGroup) {
+                View view = ((ViewGroup) content).findViewWithTag(TAG);
+                if (view != null) {
+                    view.invalidate();
+                }
+            }
+        });
     }
 
     public static void clear(Activity activity) {
@@ -161,7 +177,7 @@ public final class ChessyOverlay {
         return null;
     }
 
-    private static void draw(Activity activity, List<String> moves, char turn, int attempt) {
+    private static void draw(Activity activity, List<ChessyArrow> moves, char turn, int attempt) {
         try {
             View board = board(activity.getWindow().getDecorView());
             View root = content(activity);
@@ -249,11 +265,15 @@ public final class ChessyOverlay {
 
         private final Paint arrow = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint shaft = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint labelBackground = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint labelBadge = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
         private final Path head = new Path();
         private boolean logged;
         private View board;
-        private List<String> moves;
+        private List<ChessyArrow> moves;
 
         private Arrow(Activity activity) {
             super(activity);
@@ -268,7 +288,7 @@ public final class ChessyOverlay {
             shaft.setColor(ChessySettings.active().arrowColor());
         }
 
-        private void setMoves(View board, List<String> moves) {
+        private void setMoves(View board, List<ChessyArrow> moves) {
             this.board = board;
             this.moves = moves;
             invalidate();
@@ -311,38 +331,26 @@ public final class ChessyOverlay {
             float factor = settings.arrowFactor();
             int total = moves.size();
             for (int index = 0; index < total; index++) {
-                String move = moves.get(index);
+                ChessyArrow suggestion = moves.get(index);
+                String move = suggestion == null ? null : suggestion.move;
                 if (move == null || move.length() < 4) {
                     continue;
                 }
                 float scale = total > 1 ? 1f - 0.5f * index / (total - 1) : 1f;
-                int color = rankColor(index);
+                int color = settings.arrowColorForRank(index);
                 arrow.setColor(color);
                 shaft.setColor(color);
                 drawArrow(canvas, left, top, cell, factor * scale,
                         column(move.charAt(0), flip), row(move.charAt(1), flip),
-                        column(move.charAt(2), flip), row(move.charAt(3), flip));
+                        column(move.charAt(2), flip), row(move.charAt(3), flip),
+                        suggestion.percent, suggestion.quality, color, index);
             }
             canvas.restoreToCount(checkpoint);
         }
 
-        /**
-         * Rank-based arrow colours: blue = best, green = second best, yellow = third / less good.
-         * Alpha fades slightly so the primary suggestion stays the most prominent.
-         */
-        private static int rankColor(int rank) {
-            switch (rank) {
-                case 0:
-                    return 0xF23B82F6; // blue
-                case 1:
-                    return 0xDE22C55E; // green
-                default:
-                    return 0xC8EAB308; // yellow
-            }
-        }
-
         private void drawArrow(Canvas canvas, float left, float top, float cell, float factor,
-                               int fromColumn, int fromRow, int toColumn, int toRow) {
+                               int fromColumn, int fromRow, int toColumn, int toRow,
+                               int percent, int quality, int color, int index) {
             float headLength = cell / 2.75f;
             float center = cell / 2.0f;
             float headWidth = (cell / 4.0f) * factor;
@@ -388,6 +396,68 @@ public final class ChessyOverlay {
             matrix.postTranslate(baseX, baseY);
             head.transform(matrix);
             canvas.drawPath(head, arrow);
+            drawLabel(canvas, startX, startY, baseX, baseY, cell, percent, quality, color, index);
+        }
+
+        /**
+         * Small game-review badge + winning chance. It is intentionally compact so five arrows
+         * still fit on a phone board.
+         */
+        private void drawLabel(Canvas canvas, float startX, float startY, float endX, float endY,
+                               float cell, int percent, int quality, int color, int index) {
+            String value = percent + "%";
+            String icon = ChessyArrow.icon(quality);
+            float text = Math.max(cell * 0.17f, 10f);
+            float pad = text * 0.34f;
+            float circle = text * 1.14f;
+            float gap = text * 0.18f;
+            labelPaint.setTextSize(text);
+            labelPaint.setFakeBoldText(true);
+            iconPaint.setTextSize(text * 0.82f);
+            iconPaint.setFakeBoldText(true);
+            float valueWidth = labelPaint.measureText(value);
+            float width = pad + circle + gap + valueWidth + pad;
+            float height = text * 1.55f;
+            float dx = endX - startX;
+            float dy = endY - startY;
+            float length = (float) Math.hypot(dx, dy);
+            if (length < 1f) {
+                return;
+            }
+            float midX = (startX + endX) * 0.5f;
+            float midY = (startY + endY) * 0.5f;
+            float normalX = -dy / length;
+            float normalY = dx / length;
+            float offset = cell * (0.30f + 0.12f * (index % 2));
+            float centerX = midX + normalX * offset;
+            float centerY = midY + normalY * offset;
+            float left = centerX - width * 0.5f;
+            float top = centerY - height * 0.5f;
+            float right = left + width;
+            float bottom = top + height;
+            float radius = height * 0.5f;
+            labelBackground.setColor(0xD90B1220);
+            canvas.drawRoundRect(left, top, right, bottom, radius, radius, labelBackground);
+            float badgeX = left + pad + circle * 0.5f;
+            float badgeY = top + height * 0.5f;
+            labelBadge.setColor(color);
+            canvas.drawCircle(badgeX, badgeY, circle * 0.5f, labelBadge);
+            iconPaint.setColor(contrast(color));
+            iconPaint.setTextAlign(Paint.Align.CENTER);
+            canvas.drawText(icon, badgeX, badgeY - (iconPaint.ascent() + iconPaint.descent()) * 0.5f,
+                    iconPaint);
+            labelPaint.setColor(0xFFF8FAFC);
+            labelPaint.setTextAlign(Paint.Align.LEFT);
+            canvas.drawText(value, left + pad + circle + gap,
+                    badgeY - (labelPaint.ascent() + labelPaint.descent()) * 0.5f, labelPaint);
+        }
+
+        private static int contrast(int color) {
+            int red = (color >> 16) & 0xff;
+            int green = (color >> 8) & 0xff;
+            int blue = color & 0xff;
+            return (red * 299 + green * 587 + blue * 114) > 160000
+                    ? 0xFF111827 : 0xFFFFFFFF;
         }
 
         private static boolean knight(int fromColumn, int fromRow, int toColumn, int toRow) {

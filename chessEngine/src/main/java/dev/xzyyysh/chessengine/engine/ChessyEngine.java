@@ -2,6 +2,7 @@ package dev.xzyyysh.chessengine.engine;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 import dev.xzyyysh.cheessey.engine.CeeEngine;
@@ -332,27 +333,43 @@ public final class ChessyEngine {
                 return failed("no evaluations");
             }
             Analysis analysis = new Analysis();
+            analysis.lines = new ArrayList<>();
             CheesseyInit.d("cee analysis raw " + CheesseyInit.hex(payload));
             CheesseyInit.i("cee analysis log=" + message.string(4));
-            ChessyProto.Message evaluation = evaluations.get(0);
-            ChessyProto.Message score = evaluation.message(1);
-            ChessyProto.Message centipawns = score.message(1);
-            analysis.cp = centipawns.sint32(1, 0);
-            analysis.mate = centipawns.int32(2, 0) - centipawns.int32(3, 0);
-            analysis.depth = score.int32(2, 0);
-            StringBuilder builder = new StringBuilder();
-            for (ChessyProto.Message move : evaluation.messages(2)) {
-                String uci = square(move.int32(1, 0)) + square(move.int32(2, 0));
-                int promotion = move.int32(3, 0);
-                if (promotion != 0) {
-                    uci = uci + PROMOTION.charAt(Math.min(PROMOTION.length() - 1, Math.max(0, promotion - 2)));
+            for (int index = 0; index < evaluations.size(); index++) {
+                ChessyProto.Message evaluation = evaluations.get(index);
+                ChessyProto.Message score = evaluation.message(1);
+                ChessyProto.Message centipawns = score.message(1);
+                int cp = centipawns.sint32(1, 0);
+                int mate = centipawns.int32(2, 0) - centipawns.int32(3, 0);
+                int depth = score.int32(2, 0);
+                StringBuilder builder = new StringBuilder();
+                String first = null;
+                for (ChessyProto.Message move : evaluation.messages(2)) {
+                    String uci = square(move.int32(1, 0)) + square(move.int32(2, 0));
+                    int promotion = move.int32(3, 0);
+                    if (promotion != 0) {
+                        uci = uci + PROMOTION.charAt(Math.min(PROMOTION.length() - 1,
+                                Math.max(0, promotion - 2)));
+                    }
+                    if (first == null) {
+                        first = uci;
+                    }
+                    builder.append(uci).append(' ');
                 }
+                if (first == null) {
+                    continue;
+                }
+                String pv = builder.toString().trim();
+                analysis.lines.add(new ChessyCandidate(index + 1, first, pv, cp, mate, depth));
                 if (analysis.move == null) {
-                    analysis.move = uci;
+                    analysis.move = first;
+                    analysis.line = pv;
+                    analysis.cp = cp;
+                    analysis.mate = mate;
+                    analysis.depth = depth;
                 }
-                builder.append(uci).append(' ');
             }
-            analysis.line = builder.toString().trim();
             analysis.ok = analysis.move != null;
             if (!analysis.ok) {
                 analysis.error = "empty line";

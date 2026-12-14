@@ -16,8 +16,8 @@ android {
         applicationId = "dev.xzyyysh.cheesseyloader"
         minSdk = 28
         targetSdk = 37
-        versionCode = 14
-        versionName = "1.7.6"
+        versionCode = 15
+        versionName = "1.7.7"
     }
 
     signingConfigs {

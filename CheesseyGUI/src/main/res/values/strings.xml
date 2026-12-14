@@ -4,6 +4,16 @@
     <string name="chessy_gui_depth_label">Depth</string>
     <string name="chessy_gui_auto_analyze">Auto analyze</string>
     <string name="chessy_gui_suggestions">Suggestion arrows</string>
+    <string name="chessy_gui_arrow_count">Arrow count</string>
+    <string name="chessy_gui_arrow_count_value">%1$d</string>
+    <string name="chessy_gui_arrow_count_off">Off</string>
+    <string name="chessy_gui_arrow_palette">Arrow colors</string>
+    <string name="chessy_gui_palette_classic">Classic</string>
+    <string name="chessy_gui_palette_neon">Neon</string>
+    <string name="chessy_gui_palette_fire">Fire</string>
+    <string name="chessy_gui_palette_ice">Ice</string>
+    <string name="chessy_gui_palette_mono">Mono</string>
+    <string name="chessy_gui_review_hint">Percent + review: ★ best · ✓ good · ?! inaccuracy · ? mistake · ?? blunder</string>
     <string name="chessy_gui_humanize">Humanized mode</string>
     <string name="chessy_gui_preset_prev">&lt;</string>
     <string name="chessy_gui_preset_next">&gt;</string>
@@ -50,7 +60,7 @@
     <string name="chessy_gui_clip_label">Cheessey error</string>
     <string name="chessy_gui_resize">Resize panel</string>
     <string name="chessy_gui_streaming">Streaming mode</string>
-    <string name="chessy_gui_streaming_hint">Hide the panel &amp; arrows from screen recordings</string>
+    <string name="chessy_gui_streaming_hint">Keep arrows on screen but hide the overlay from recordings</string>
     <string name="chessy_gui_streaming_on">Streaming mode ON · overlay hidden from recordings</string>
     <string name="chessy_gui_streaming_off">Streaming mode OFF</string>
     <string name="chessy_gui_streaming_unavailable">Streaming mode is not supported by this device.</string>
@@ -61,7 +71,7 @@
     <string name="chessy_gui_legend_best">Best</string>
     <string name="chessy_gui_legend_second">2nd</string>
     <string name="chessy_gui_legend_third">3rd</string>
-    <string name="chessy_gui_hint_arrows">Blue = best · green = second · yellow = third</string>
+    <string name="chessy_gui_hint_arrows">Arrow colors follow the selected palette</string>
     <string name="chessy_gui_live">LIVE</string>
     <string name="chessy_gui_ready">READY</string>
     <string name="chessy_gui_idle">IDLE</string>

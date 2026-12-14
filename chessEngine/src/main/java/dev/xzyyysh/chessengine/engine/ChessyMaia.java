@@ -263,7 +263,7 @@ public final class ChessyMaia {
             }
 
             // 5. Build ranked candidates for the arrows / MultiPV panel.
-            int want = Math.min(Math.max(1, settings.arrows()), 3);
+            int want = Math.min(Math.max(1, settings.arrows()), ChessySettings.MAX_ARROWS);
             List<Integer> order = new ArrayList<>();
             for (int i = 0; i < size; i++) {
                 if (mask[i]) {
@@ -278,7 +278,7 @@ public final class ChessyMaia {
                 if (black) {
                     next = mirror(next);
                 }
-                lines.add(new ChessyCandidate(rank + 1, next, next, 0, 0, depth));
+                lines.add(new ChessyCandidate(rank + 1, next, next, 0, 0, depth, probs[at]));
             }
 
             int confidence = (int) Math.round(bestProb * 100d);

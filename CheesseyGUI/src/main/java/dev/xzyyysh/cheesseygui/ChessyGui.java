@@ -123,6 +123,8 @@ public final class ChessyGui {
     private static boolean systemHosted;
     private static Object touchInsets;
     private static boolean streamGuard;
+    private static boolean arrowGuard;
+    private static int lastArrowCount = 3;
     private static boolean hiddenApiReady;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static int hostRetryAttempt;
@@ -266,19 +268,79 @@ public final class ChessyGui {
             save(host, checked, settings.autoRun(), settings.depth(), settings.humanize(),
                     settings.preset(), settings.arrows());
         });
+        SeekBar arrowCount = panel.findViewById(R.id.chessy_gui_arrow_count);
+        TextView arrowCountValue = panel.findViewById(R.id.chessy_gui_arrow_count_value);
         suggestions.setOnCheckedChangeListener((view, checked) -> {
-            ChessySettings settings = ChessySettings.active();
-            save(host, settings.enabled(), settings.autoRun(), settings.depth(), settings.humanize(),
-                    settings.preset(),
-                    checked ? ChessySettings.MAX_ARROWS : ChessySettings.MIN_ARROWS);
-            if (!checked) {
-                // Clear immediately so stale arrows disappear even when auto-analysis is off.
-                Activity screen = attached == null ? null : attached.get();
-                if (screen != null) {
-                    ChessyOverlay.clear(screen);
+            if (arrowGuard) {
+                return;
+            }
+            arrowGuard = true;
+            try {
+                ChessySettings settings = ChessySettings.active();
+                int count = checked
+                        ? (settings.arrows() > 0 ? settings.arrows() : Math.max(1, lastArrowCount))
+                        : 0;
+                if (count > 0) {
+                    lastArrowCount = count;
                 }
+                save(host, settings.enabled(), settings.autoRun(), settings.depth(),
+                        settings.humanize(), settings.preset(), count);
+                if (arrowCount != null) {
+                    arrowCount.setProgress(count);
+                }
+                updateArrowCount(arrowCountValue, count);
+                if (!checked) {
+                    // Clear immediately so stale arrows disappear even when auto-analysis is off.
+                    Activity screen = attached == null ? null : attached.get();
+                    if (screen != null) {
+                        ChessyOverlay.clear(screen);
+                    }
+                }
+            } finally {
+                arrowGuard = false;
             }
         });
+        if (arrowCount != null) {
+            arrowCount.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                    updateArrowCount(arrowCountValue, progress);
+                    if (!fromUser || arrowGuard) {
+                        return;
+                    }
+                    arrowGuard = true;
+                    try {
+                        boolean want = progress > 0;
+                        if (suggestions.isChecked() != want) {
+                            suggestions.setChecked(want);
+                        }
+                    } finally {
+                        arrowGuard = false;
+                    }
+                }
+
+                @Override
+                public void onStartTrackingTouch(SeekBar bar) {
+                }
+
+                @Override
+                public void onStopTrackingTouch(SeekBar bar) {
+                    int value = bar.getProgress();
+                    if (value > 0) {
+                        lastArrowCount = value;
+                    }
+                    ChessySettings.active().withArrows(value)
+                            .save(CheesseyPaths.of(host).getRoot());
+                    updateArrowCount(arrowCountValue, value);
+                    if (value == 0) {
+                        Activity screen = attached == null ? null : attached.get();
+                        if (screen != null) {
+                            ChessyOverlay.clear(screen);
+                        }
+                    }
+                }
+            });
+        }
         auto.setOnCheckedChangeListener((view, checked) -> {
             ChessySettings settings = ChessySettings.active();
             save(host, settings.enabled(), checked, settings.depth(), settings.humanize(),
@@ -380,6 +442,34 @@ public final class ChessyGui {
                         ChessyOverlay.clear(screen);
                     }
                     refresh();
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                }
+            });
+        }
+
+        Spinner paletteSpinner = panel.findViewById(R.id.chessy_gui_palette_spinner);
+        if (paletteSpinner != null) {
+            ArrayAdapter<CharSequence> paletteAdapter = ArrayAdapter.createFromResource(
+                    panel.getContext(), R.array.chessy_gui_arrow_palette_entries,
+                    R.layout.chessy_gui_spinner_item);
+            paletteAdapter.setDropDownViewResource(R.layout.chessy_gui_spinner_dropdown_item);
+            paletteSpinner.setAdapter(paletteAdapter);
+            paletteSpinner.setSelection(ChessySettings.active().arrowPalette(), false);
+            paletteSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    if (position == ChessySettings.active().arrowPalette()) {
+                        return;
+                    }
+                    ChessySettings.active().withArrowPalette(position)
+                            .save(CheesseyPaths.of(host).getRoot());
+                    Activity screen = attached == null ? null : attached.get();
+                    if (screen != null) {
+                        ChessyOverlay.refresh(screen);
+                    }
                 }
 
                 @Override
@@ -1390,6 +1480,19 @@ public final class ChessyGui {
         TextView depthValue = panel.findViewById(R.id.chessy_gui_depth_value);
         enable.setChecked(settings.enabled());
         suggestions.setChecked(settings.arrows() > ChessySettings.MIN_ARROWS);
+        SeekBar arrowBar = panel.findViewById(R.id.chessy_gui_arrow_count);
+        if (arrowBar != null) {
+            arrowGuard = true;
+            try {
+                arrowBar.setProgress(settings.arrows());
+            } finally {
+                arrowGuard = false;
+            }
+        }
+        updateArrowCount(panel.findViewById(R.id.chessy_gui_arrow_count_value), settings.arrows());
+        if (settings.arrows() > 0) {
+            lastArrowCount = settings.arrows();
+        }
         auto.setChecked(settings.autoRun());
         humanize.setChecked(settings.humanize());
         if (streaming != null) {
@@ -1413,6 +1516,11 @@ public final class ChessyGui {
             if (playerSpinner.getSelectedItemPosition() != position) {
                 playerSpinner.setSelection(position, false);
             }
+        }
+        Spinner paletteSpinner = panel.findViewById(R.id.chessy_gui_palette_spinner);
+        if (paletteSpinner != null
+                && paletteSpinner.getSelectedItemPosition() != settings.arrowPalette()) {
+            paletteSpinner.setSelection(settings.arrowPalette(), false);
         }
         updateEngineVisibility(panel);
         refresh();
@@ -1617,6 +1725,16 @@ public final class ChessyGui {
         save(host, settings.enabled(), settings.autoRun(), settings.depth(), settings.humanize(),
                 next, settings.arrows());
         updatePreset(panel, settings.humanize(), ChessyHuman.preset(next));
+    }
+
+    private static void updateArrowCount(TextView value, int count) {
+        if (value == null) {
+            return;
+        }
+        Context context = value.getContext();
+        value.setText(count == 0
+                ? text(context, R.string.chessy_gui_arrow_count_off)
+                : text(context, R.string.chessy_gui_arrow_count_value, count));
     }
 
     private static void updatePreset(View panel, boolean enabled, ChessyHuman.Preset preset) {
