@@ -35,7 +35,7 @@ jobs:
       run: |
         find app/build/outputs/apk/release -type f
         mkdir -p dist
-        cp app/build/outputs/apk/release/*.apk dist/Cheessey-v1.7.5.apk
+        cp app/build/outputs/apk/release/*.apk dist/Cheessey-v1.7.6.apk
         ls -lh dist/
 
     - name: Upload release APK artifact
@@ -49,22 +49,22 @@ jobs:
       if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/')
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v1.7.5-build${{ github.run_number }}
-        name: Cheessey v1.7.5 (build ${{ github.run_number }})
-        files: dist/Cheessey-v1.7.5.apk
+        tag_name: v1.7.6-build${{ github.run_number }}
+        name: Cheessey v1.7.6 (build ${{ github.run_number }})
+        files: dist/Cheessey-v1.7.6.apk
         body: |
           Signed release build of Cheessey.
 
           - Engines: Native, Stockfish, Maia 3 (neural, humanlike)
           - Maia 3 now generates its own legal moves (no Stockfish dependency)
           - 3 suggestion arrows: blue = best, green = second, yellow = third
-          - Streaming mode hides the overlay and clears guest FLAG_SECURE so recordings are not black
+          - Streaming keeps arrows on screen but excludes the overlay from recordings; guest FLAG_SECURE is cleared
           - Refreshed overlay panel with sections, cards and a colour legend
           - ONNX Runtime 1.22 (16 KB page-size / Android 15+)
           - Android 13: overlay window is re-hosted after the activity decor attaches
           - Android 13: fixed panel touches by using the real Region touchable area
           - Android 13: optional SYSTEM_ALERT_WINDOW system-overlay fallback (Shizuku-friendly)
-          - Version: 1.7.5 (versionCode 13)
+          - Version: 1.7.6 (versionCode 14)
         generate_release_notes: false
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

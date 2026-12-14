@@ -43,10 +43,6 @@ public final class ChessyOverlay {
         if (activity == null) {
             return;
         }
-        if (ChessySettings.active().streaming()) {
-            clear(activity);
-            return;
-        }
         if (moves == null || moves.isEmpty()) {
             clear(activity);
             return;
@@ -167,9 +163,6 @@ public final class ChessyOverlay {
 
     private static void draw(Activity activity, List<String> moves, char turn, int attempt) {
         try {
-            if (ChessySettings.active().streaming()) {
-                return;
-            }
             View board = board(activity.getWindow().getDecorView());
             View root = content(activity);
             if (!(root instanceof ViewGroup) || board == null) {

@@ -239,6 +239,7 @@ public final class ChessyGui {
         open = false;
         configOpen = false;
         attached = new WeakReference<>(activity);
+        syncStreaming(root);
 
         title = panel.findViewById(R.id.chessy_gui_title);
         titleLabel = version(host);
@@ -678,6 +679,7 @@ public final class ChessyGui {
             boolean last = attempt >= HOST_RETRY_MS.length - 1;
             if (rehost(activity, overlay, last)) {
                 Cheessey.i("gui overlay window hosted after retry attempt=" + attempt);
+                syncStreaming(overlay);
                 hostRetryTarget = null;
                 hostRetryAttempt = 0;
                 return;
@@ -829,6 +831,18 @@ public final class ChessyGui {
         return true;
     }
 
+    private static void syncStreaming(View root) {
+        if (root == null || root != overlay || !windowHosted) {
+            return;
+        }
+        // The overlay stays visible on the physical display. SKIP_SCREENSHOT removes its
+        // SurfaceControl from screenshots/recordings, so arrows stay on the board but are absent
+        // from the captured video. Re-apply after every window re-host.
+        if (ChessySettings.active().streaming()) {
+            scheduleSkip(root, true, 0, false);
+        }
+    }
+
     private static boolean applyStreaming(boolean on) {
         if (!windowHosted || overlay == null) {
             return false;
@@ -842,7 +856,9 @@ public final class ChessyGui {
      * is SurfaceControl's hidden SKIP_SCREENSHOT flag (setSkipScreenshot / setSkipCapture).
      */
     private static boolean applySkipScreenshot(View root, boolean skip) {
-        if (root == null) {
+        // Never apply this to the activity decor or to a fallback child host: that would remove
+        // the whole game window from the recording. Only the separate overlay window is safe.
+        if (root == null || root != overlay || !windowHosted) {
             return false;
         }
         try {
@@ -1133,18 +1149,15 @@ public final class ChessyGui {
             CheckBox box = menu == null ? null : menu.findViewById(R.id.chessy_gui_streaming);
             ChessySettings next = ChessySettings.active().withStreaming(on);
             next.save(CheesseyPaths.of(host).getRoot());
+            if (overlay != null) {
+                overlay.setVisibility(View.VISIBLE);
+            }
             if (on) {
-                // The game's own FLAG_SECURE is cleared by ChessyInstrumentation. Hide only the
-                // suggestion arrows so the panel stays usable while streaming.
-                if (overlay != null) {
-                    overlay.setVisibility(View.VISIBLE);
-                }
-                ChessyOverlay.clear(attached == null ? null : attached.get());
-                note(host, text(host, R.string.chessy_gui_streaming_on));
+                // Keep arrows on the physical board, but mark the overlay SurfaceControl as
+                // SKIP_SCREENSHOT so the recorder does not capture the panel or the arrows.
+                scheduleSkip(overlay, true, 0, true);
             } else {
-                if (overlay != null) {
-                    overlay.setVisibility(View.VISIBLE);
-                }
+                scheduleSkip(overlay, false, 0, false);
                 note(host, text(host, R.string.chessy_gui_streaming_off));
             }
         } finally {
