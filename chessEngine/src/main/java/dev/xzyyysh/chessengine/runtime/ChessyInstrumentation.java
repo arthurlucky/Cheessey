@@ -6,8 +6,6 @@ import android.app.Instrumentation;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.Intent;
-import android.view.View;
-import android.view.ViewTreeObserver;
 import android.content.pm.ActivityInfo;
 import android.content.res.Resources;
 import android.graphics.drawable.ColorDrawable;
@@ -15,10 +13,14 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.PersistableBundle;
 import android.util.TypedValue;
+import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.Window;
+import android.view.WindowManager;
 
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
+import java.util.WeakHashMap;
 
 import dev.xzyyysh.chessengine.Cheessey;
 import dev.xzyyysh.chessengine.boot.ChessyWatchdog;
@@ -32,6 +34,7 @@ public class ChessyInstrumentation extends Instrumentation {
     private final ChessyContext chessyContext;
     private final ChessyPackage chessyPackage;
     private volatile WeakReference<Activity> splash;
+    private static final WeakHashMap<Activity, Boolean> SECURE_WATCHED = new WeakHashMap<>();
 
     private static final String[] STATE_FIELDS = {
             "mThread", "mAppContext", "mInstrContext", "mComponent",
@@ -103,6 +106,8 @@ public class ChessyInstrumentation extends Instrumentation {
         prepare(activity);
         base.callActivityOnCreate(activity, icicle);
         watchFirstFrame(activity);
+        clearSecure(activity);
+        watchSecure(activity);
         ChessyLive.attach(activity);
     }
 
@@ -111,6 +116,8 @@ public class ChessyInstrumentation extends Instrumentation {
         ChessyWatchdog.attach(Thread.currentThread());
         prepare(activity);
         base.callActivityOnCreate(activity, icicle, persistentState);
+        clearSecure(activity);
+        watchSecure(activity);
         watchFirstFrame(activity);
     }
 
@@ -148,6 +155,8 @@ public class ChessyInstrumentation extends Instrumentation {
     public void callActivityOnResume(Activity activity) {
         base.callActivityOnResume(activity);
         dropSplash(activity);
+        clearSecure(activity);
+        watchSecure(activity);
         ChessyLive.attach(activity);
     }
 
@@ -163,6 +172,7 @@ public class ChessyInstrumentation extends Instrumentation {
 
     @Override
     public void callActivityOnDestroy(Activity activity) {
+        SECURE_WATCHED.remove(activity);
         ChessyLive.detach(activity);
         base.callActivityOnDestroy(activity);
     }
@@ -185,6 +195,62 @@ public class ChessyInstrumentation extends Instrumentation {
     @Override
     public void callActivityOnUserLeaving(Activity activity) {
         base.callActivityOnUserLeaving(activity);
+    }
+
+    private static void clearSecure(Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        try {
+            Window window = activity.getWindow();
+            if (window == null) {
+                return;
+            }
+            WindowManager.LayoutParams attrs = window.getAttributes();
+            if (attrs == null
+                    || (attrs.flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) {
+                return;
+            }
+            // Online chess games often mark their window FLAG_SECURE, which makes every
+            // screen recording of the board black. We own this guest activity in the virtual
+            // app process, so clear the flag and keep it cleared while the activity is alive.
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            Cheessey.w("cleared FLAG_SECURE for " + activity.getClass().getName());
+        } catch (Throwable throwable) {
+            Cheessey.w("cannot clear FLAG_SECURE: " + throwable);
+        }
+    }
+
+    private static void watchSecure(Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        synchronized (SECURE_WATCHED) {
+            if (SECURE_WATCHED.containsKey(activity)) {
+                return;
+            }
+            SECURE_WATCHED.put(activity, Boolean.TRUE);
+        }
+        View decor = activity.getWindow() == null ? null : activity.getWindow().getDecorView();
+        if (decor == null) {
+            synchronized (SECURE_WATCHED) {
+                SECURE_WATCHED.remove(activity);
+            }
+            return;
+        }
+        decor.post(new Runnable() {
+            @Override
+            public void run() {
+                if (activity.isFinishing() || activity.isDestroyed()) {
+                    synchronized (SECURE_WATCHED) {
+                        SECURE_WATCHED.remove(activity);
+                    }
+                    return;
+                }
+                clearSecure(activity);
+                decor.postDelayed(this, 200L);
+            }
+        });
     }
 
     private void watchFirstFrame(Activity activity) {
