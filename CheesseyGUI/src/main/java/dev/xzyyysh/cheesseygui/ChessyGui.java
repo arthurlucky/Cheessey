@@ -78,7 +78,6 @@ import dev.xzyyysh.chessengine.storage.CheesseyPaths;
 @Keep
 public final class ChessyGui {
 
-    private static final String HOST_PACKAGE = "dev.xzyyysh.cheesseyloader";
     private static final String PREFS = "chessy_gui";
     private static final String KEY_BUTTON_X = "button_x";
     private static final String KEY_BUTTON_Y = "button_y";
@@ -1964,7 +1963,7 @@ public final class ChessyGui {
     private static boolean isHost(Context context) {
         try {
             String name = context.getResources().getResourceName(R.layout.chessy_gui_menu);
-            return name != null && name.startsWith(HOST_PACKAGE + ":");
+            return name != null && name.endsWith(":layout/chessy_gui_menu");
         } catch (Throwable throwable) {
             return false;
         }

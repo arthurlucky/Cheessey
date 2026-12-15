@@ -376,7 +376,7 @@ public final class ChessyLive {
 
     private static CheesseyPaths resolve(Activity activity) {
         CheesseyPaths known = ChessyEngine.getPaths();
-        if (known != null && library(known) != null) {
+        if (known != null) {
             return known;
         }
         try {

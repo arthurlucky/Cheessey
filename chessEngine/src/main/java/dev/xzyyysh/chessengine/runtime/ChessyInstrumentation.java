@@ -197,6 +197,15 @@ public class ChessyInstrumentation extends Instrumentation {
         base.callActivityOnUserLeaving(activity);
     }
 
+    /**
+     * Clear and keep clearing FLAG_SECURE. Exposed for integrations that own the real
+     * activity lifecycle (for example an LSPatch module) instead of replacing Instrumentation.
+     */
+    public static void keepUnsecured(Activity activity) {
+        clearSecure(activity);
+        watchSecure(activity);
+    }
+
     private static void clearSecure(Activity activity) {
         if (activity == null) {
             return;

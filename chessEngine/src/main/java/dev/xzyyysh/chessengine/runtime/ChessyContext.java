@@ -115,6 +115,15 @@ public class ChessyContext extends ContextWrapper {
         return hostContext;
     }
 
+    /**
+     * Install a host context for a non-virtual integration (for example an LSPatch module).
+     * The virtual-app loader uses the constructor above; modules can point the GUI at their
+     * own resource table without booting a second application.
+     */
+    public static void installHost(Context context) {
+        hostContext = context;
+    }
+
     @Override
     public String getPackageName() {
         return frameworkPackageName;

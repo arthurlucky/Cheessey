@@ -68,9 +68,16 @@ public final class ChessyEngineManager {
         // Priority: Native > Stockfish > Maia3
         
         // Try native engine (fastest)
-        if (paths != null && ChessyEngine.ensure(paths)) {
-            CheesseyInit.i("using native engine");
-            return ChessyEngine.analyze(paths, fen, depth, lines);
+        if (paths != null) {
+            try {
+                if (ChessyEngine.ensure(paths)) {
+                    CheesseyInit.i("using native engine");
+                    return ChessyEngine.analyze(paths, fen, depth, lines);
+                }
+            } catch (Throwable throwable) {
+                // A missing/unsupported libcee or libcheessey must not disable the other engines.
+                CheesseyInit.w("native engine unavailable: " + throwable);
+            }
         }
 
         // Try Stockfish

@@ -18,6 +18,7 @@ import java.util.concurrent.TimeUnit;
 
 import dev.xzyyysh.chessengine.CheesseyInit;
 import dev.xzyyysh.chessengine.ChessySettings;
+import dev.xzyyysh.chessengine.storage.CheesseyPaths;
 
 public final class ChessyUci {
 
@@ -363,6 +364,18 @@ public final class ChessyUci {
     }
 
     private static File binary(Context context) {
+        // LSPatch/module builds keep Stockfish in the writable engine directory instead of the
+        // target app's nativeLibraryDir. Check it before the virtual-app fallback.
+        CheesseyPaths paths = ChessyEngine.getPaths();
+        if (paths != null) {
+            File moduleLib = new File(new File(paths.getLibDir(), ChessyConfig.REQUIRED_ABI),
+                    BINARY);
+            File found = candidate(moduleLib.getParentFile() == null
+                    ? null : moduleLib.getParentFile().getAbsolutePath());
+            if (found != null) {
+                return found;
+            }
+        }
         File file = candidate(ownLibDir());
         if (file == null) {
             file = candidate(context == null ? null : context.getApplicationInfo().nativeLibraryDir);
