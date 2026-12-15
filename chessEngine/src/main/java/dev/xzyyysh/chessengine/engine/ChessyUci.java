@@ -74,7 +74,7 @@ public final class ChessyUci {
                 return false;
             }
             try {
-                ProcessBuilder builder = new ProcessBuilder(binary.getAbsolutePath());
+                ProcessBuilder builder = processBuilder(binary, context);
                 builder.redirectErrorStream(true);
                 process = builder.start();
                 input = new OutputStreamWriter(process.getOutputStream(), StandardCharsets.UTF_8);
@@ -362,6 +362,31 @@ public final class ChessyUci {
                 return 0;
             }
         }
+    }
+
+    /**
+     * Android 10+ forbids execve() on files in the writable app home directory. Stockfish is
+     * copied there by the LSPatch module, so launch it through the system linker instead. The
+     * linker itself is executable, and it maps the PIE binary from app data (mapping executable
+     * code from app_data_file is still allowed).
+     */
+    private static ProcessBuilder processBuilder(File binary, Context context) {
+        String path = binary.getAbsolutePath();
+        String nativeDir = null;
+        try {
+            nativeDir = context == null ? null : context.getApplicationInfo().nativeLibraryDir;
+        } catch (Throwable ignored) {
+        }
+        if (nativeDir != null && (path.equals(nativeDir)
+                || path.startsWith(nativeDir + File.separator))) {
+            return new ProcessBuilder(path);
+        }
+        File linker = new File("/system/bin/linker64");
+        if (linker.isFile()) {
+            CheesseyInit.i("uci launching via linker64 " + path);
+            return new ProcessBuilder(linker.getAbsolutePath(), path);
+        }
+        return new ProcessBuilder(path);
     }
 
     private static File binary(Context context) {
