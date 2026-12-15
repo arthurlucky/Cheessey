@@ -396,10 +396,10 @@ public final class ChessyUci {
         if (paths != null) {
             File moduleLib = new File(new File(paths.getLibDir(), ChessyConfig.REQUIRED_ABI),
                     BINARY);
-            File found = candidate(moduleLib.getParentFile() == null
-                    ? null : moduleLib.getParentFile().getAbsolutePath());
-            if (found != null) {
-                return found;
+            // Use the file directly: it is launched through linker64 below, and Android may
+            // report X_OK differently for app_data_file than for nativeLibraryDir.
+            if (moduleLib.isFile()) {
+                return moduleLib;
             }
         }
         File file = candidate(ownLibDir());
