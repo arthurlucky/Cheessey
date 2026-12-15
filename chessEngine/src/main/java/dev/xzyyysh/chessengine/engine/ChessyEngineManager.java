@@ -83,7 +83,12 @@ public final class ChessyEngineManager {
         // Try Stockfish
         if (ChessyUci.available(context)) {
             CheesseyInit.i("using stockfish engine");
-            return ChessyUci.analyze(context, fen, depth);
+            ChessyEngine.Analysis stockfish = ChessyUci.analyze(context, fen, depth);
+            if (stockfish != null && stockfish.error == null) {
+                return stockfish;
+            }
+            CheesseyInit.w("stockfish failed, trying next engine: "
+                    + (stockfish == null ? "null" : stockfish.error));
         }
 
         // Try Maia3
