@@ -54,18 +54,23 @@ public final class LSPatchModule {
         try {
             initialize(activity);
         } catch (Throwable throwable) {
+            ModuleLog.write("initialize failed: " + throwable);
             Cheessey.e("lspatch initialize failed", throwable);
             return;
         }
         if (!initialized) {
             return;
         }
+        ModuleLog.write("activity " + phase + " " + activity.getClass().getName());
         try {
             // Online games set FLAG_SECURE, which turns their recordings black. We are in the
             // real process now, so clear it and keep it clear while the activity lives.
             ChessyInstrumentation.keepUnsecured(activity);
+            ModuleLog.write("activity " + phase + " secure cleared");
             ChessyLive.attach(activity);
+            ModuleLog.write("activity " + phase + " attached");
         } catch (Throwable throwable) {
+            ModuleLog.write("activity " + phase + " failed: " + throwable);
             Cheessey.e("lspatch activity attach failed " + activity.getClass().getName(), throwable);
         }
     }
@@ -84,8 +89,11 @@ public final class LSPatchModule {
             initializing = true;
             try {
                 Context target = activity.getApplicationContext();
+                ModuleLog.init(target);
+                ModuleLog.write("initialize start apk=" + moduleApk);
                 ModuleContext module = new ModuleContext(target, moduleApk,
                         LSPatchModule.class.getClassLoader());
+                ModuleLog.write("module resources ready");
                 ChessyContext.installHost(module);
                 ChessyConfig.LOADER_VERSION_NAME = BuildConfig.VERSION_NAME;
                 ChessyConfig.LOADER_VERSION_CODE = BuildConfig.VERSION_CODE;
@@ -93,13 +101,17 @@ public final class LSPatchModule {
                 CheesseyPaths paths = CheesseyPaths.of(module);
                 paths.prepare();
                 ChessyEngine.setPaths(paths);
+                ModuleLog.write("paths ready " + paths.getRoot().getAbsolutePath());
 
                 copyModuleLibraries(paths);
+                ModuleLog.write("module libraries copied");
                 extractTargetLibraries(module, paths);
-                preloadNativeLibraries();
+                ModuleLog.write("target libraries extracted");
                 ChessySettings.load(paths.getRoot());
+                ModuleLog.write("settings loaded");
 
                 initialized = true;
+                ModuleLog.write("initialize complete");
                 Cheessey.i("lspatch module ready paths=" + paths.getRoot().getAbsolutePath());
             } finally {
                 initializing = false;
@@ -135,27 +147,6 @@ public final class LSPatchModule {
             new ChessyLibraries(paths, source).extract();
         } catch (Throwable throwable) {
             Cheessey.w("lspatch target library extraction failed: " + throwable);
-        }
-    }
-
-    /**
-     * Preload the shared libraries that other module libraries depend on. ONNX Runtime's JNI
-     * library is left for its own static initializer, which will find it through the child
-     * class loader's library search path.
-     */
-    private static void preloadNativeLibraries() {
-        String[] names = {"libc++_shared.so", "libshadowhook.so", "libonnxruntime.so"};
-        for (String name : names) {
-            File file = new File(moduleLibDir, name);
-            if (!file.isFile()) {
-                continue;
-            }
-            try {
-                System.load(file.getAbsolutePath());
-                Cheessey.i("lspatch preloaded " + name);
-            } catch (Throwable throwable) {
-                Cheessey.w("lspatch preload skipped " + name + ": " + throwable);
-            }
         }
     }
 

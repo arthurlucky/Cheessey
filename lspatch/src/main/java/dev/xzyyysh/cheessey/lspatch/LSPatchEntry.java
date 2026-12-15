@@ -2,6 +2,7 @@ package dev.xzyyysh.cheessey.lspatch;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.util.Log;
 
 import org.lsposed.hiddenapibypass.HiddenApiBypass;
 
@@ -35,6 +36,7 @@ public final class LSPatchEntry implements IXposedHookLoadPackage {
     private static final String TARGET = "com.chess";
     private static final String IMPLEMENTATION = "dev.xzyyysh.cheessey.lspatch.LSPatchModule";
     private static final String ABI = "arm64-v8a";
+    private static final String TAG = "CheesseyLSPatch";
 
     private static volatile Method activityMethod;
     private static volatile Method startMethod;
@@ -49,8 +51,10 @@ public final class LSPatchEntry implements IXposedHookLoadPackage {
         } catch (Throwable ignored) {
         }
 
+        Log.i(TAG, "handleLoadPackage " + lpparam.packageName);
         try {
             String moduleApk = moduleApk(LSPatchEntry.class.getClassLoader());
+            Log.i(TAG, "module apk " + moduleApk);
             if (moduleApk == null) {
                 XposedBridge.log("Cheessey LSPatch: module APK path not found");
                 return;
@@ -68,16 +72,21 @@ public final class LSPatchEntry implements IXposedHookLoadPackage {
                 return;
             }
             extractLibraries(new File(moduleApk), libs);
+            Log.i(TAG, "module libraries extracted to " + libs);
 
             DexClassLoader loader = new DexClassLoader(moduleApk, dexOut.getAbsolutePath(),
                     libs.getAbsolutePath(), lpparam.classLoader);
             Class<?> implementation = Class.forName(IMPLEMENTATION, true, loader);
+            Log.i(TAG, "implementation loaded");
             startMethod = implementation.getMethod("start", String.class, String.class);
             activityMethod = implementation.getMethod("onActivity", Activity.class, String.class);
             startMethod.invoke(null, moduleApk, libs.getAbsolutePath());
+            Log.i(TAG, "implementation started");
             XposedBridge.log("Cheessey LSPatch: module loaded from " + moduleApk);
             hookActivities();
+            Log.i(TAG, "activity hooks installed");
         } catch (Throwable throwable) {
+            Log.e(TAG, "startup failed", throwable);
             XposedBridge.log("Cheessey LSPatch: startup failed");
             XposedBridge.log(throwable);
         }
@@ -159,6 +168,7 @@ public final class LSPatchEntry implements IXposedHookLoadPackage {
                 output.setExecutable(true, false);
             }
         } catch (Throwable throwable) {
+            Log.e(TAG, "library extraction failed", throwable);
             XposedBridge.log("Cheessey LSPatch: library extraction failed");
             XposedBridge.log(throwable);
         }
