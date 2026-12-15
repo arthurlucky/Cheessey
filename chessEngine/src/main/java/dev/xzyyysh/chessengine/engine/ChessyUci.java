@@ -17,6 +17,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
 import dev.xzyyysh.chessengine.CheesseyInit;
+import dev.xzyyysh.chessengine.ChessyConfig;
 import dev.xzyyysh.chessengine.ChessySettings;
 import dev.xzyyysh.chessengine.storage.CheesseyPaths;
 
