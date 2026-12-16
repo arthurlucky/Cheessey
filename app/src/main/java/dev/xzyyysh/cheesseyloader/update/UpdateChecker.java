@@ -36,9 +36,9 @@ import dev.xzyyysh.cheesseyloader.R;
 
 public final class UpdateChecker {
 
-    public static final String REPO = "xzyyysh/Cheessey";
+    public static final String REPO = "arthurlucky/Cheessey";
     private static final String RELEASE = "https://api.github.com/repos/" + REPO + "/releases/latest";
-    private static final String README = "https://raw.githubusercontent.com/" + REPO + "/main/README.md";
+    private static final String README = "https://raw.githubusercontent.com/" + REPO + "/master/README.md";
     private static final String FOLDER = "updates";
     private static final String PREFS_NAME = "cheessey_updates";
     private static final String KEY_DISMISSED = "dismissed_version";
