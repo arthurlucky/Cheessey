@@ -307,7 +307,7 @@ public final class UpdateChecker {
         connection.setConnectTimeout(15_000);
         connection.setReadTimeout(30_000);
         connection.setInstanceFollowRedirects(true);
-        connection.setRequestProperty("User-Agent", "Cheessey/" + BuildConfig.VERSION_NAME);
+        connection.setRequestProperty("User-Agent", "LucyGreet/" + BuildConfig.VERSION_NAME);
         connection.setRequestProperty("Accept", "application/octet-stream");
         try {
             int code = connection.getResponseCode();
@@ -362,7 +362,7 @@ public final class UpdateChecker {
         connection.setConnectTimeout(15_000);
         connection.setReadTimeout(20_000);
         connection.setInstanceFollowRedirects(true);
-        connection.setRequestProperty("User-Agent", "Cheessey/" + BuildConfig.VERSION_NAME);
+        connection.setRequestProperty("User-Agent", "LucyGreet/" + BuildConfig.VERSION_NAME);
         connection.setRequestProperty("Accept", "application/vnd.github+json, text/plain");
         try {
             int code = connection.getResponseCode();

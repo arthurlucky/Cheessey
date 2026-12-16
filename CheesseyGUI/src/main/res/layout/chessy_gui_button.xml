@@ -5,6 +5,6 @@
     android:layout_height="52dp"
     android:background="@drawable/chessy_gui_button_bg"
     android:clipToOutline="true"
-    android:contentDescription="Cheessey"
+    android:contentDescription="LucyGreet"
     android:scaleType="centerCrop"
     android:src="@drawable/cheessey" />

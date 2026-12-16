@@ -56,7 +56,7 @@ public final class LSPatchEntry implements IXposedHookLoadPackage {
             String moduleApk = moduleApk(LSPatchEntry.class.getClassLoader());
             Log.i(TAG, "module apk " + moduleApk);
             if (moduleApk == null) {
-                XposedBridge.log("Cheessey LSPatch: module APK path not found");
+                XposedBridge.log("LucyGreet LSPatch: module APK path not found");
                 return;
             }
             File data = new File(lpparam.appInfo.dataDir);
@@ -64,11 +64,11 @@ public final class LSPatchEntry implements IXposedHookLoadPackage {
             File dexOut = new File(cache, "dex");
             File libs = new File(cache, "lib/" + ABI);
             if (!dexOut.isDirectory() && !dexOut.mkdirs()) {
-                XposedBridge.log("Cheessey LSPatch: cannot create " + dexOut);
+                XposedBridge.log("LucyGreet LSPatch: cannot create " + dexOut);
                 return;
             }
             if (!libs.isDirectory() && !libs.mkdirs()) {
-                XposedBridge.log("Cheessey LSPatch: cannot create " + libs);
+                XposedBridge.log("LucyGreet LSPatch: cannot create " + libs);
                 return;
             }
             extractLibraries(new File(moduleApk), libs);
@@ -82,12 +82,12 @@ public final class LSPatchEntry implements IXposedHookLoadPackage {
             activityMethod = implementation.getMethod("onActivity", Activity.class, String.class);
             startMethod.invoke(null, moduleApk, libs.getAbsolutePath());
             Log.i(TAG, "implementation started");
-            XposedBridge.log("Cheessey LSPatch: module loaded from " + moduleApk);
+            XposedBridge.log("LucyGreet LSPatch: module loaded from " + moduleApk);
             hookActivities();
             Log.i(TAG, "activity hooks installed");
         } catch (Throwable throwable) {
             Log.e(TAG, "startup failed", throwable);
-            XposedBridge.log("Cheessey LSPatch: startup failed");
+            XposedBridge.log("LucyGreet LSPatch: startup failed");
             XposedBridge.log(throwable);
         }
     }
@@ -123,7 +123,7 @@ public final class LSPatchEntry implements IXposedHookLoadPackage {
                 method.invoke(null, activity, phase);
             }
         } catch (Throwable throwable) {
-            XposedBridge.log("Cheessey LSPatch: " + phase + " failed");
+            XposedBridge.log("LucyGreet LSPatch: " + phase + " failed");
             XposedBridge.log(throwable);
         }
     }
@@ -169,7 +169,7 @@ public final class LSPatchEntry implements IXposedHookLoadPackage {
             }
         } catch (Throwable throwable) {
             Log.e(TAG, "library extraction failed", throwable);
-            XposedBridge.log("Cheessey LSPatch: library extraction failed");
+            XposedBridge.log("LucyGreet LSPatch: library extraction failed");
             XposedBridge.log(throwable);
         }
     }

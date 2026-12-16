@@ -113,7 +113,7 @@ public final class ChessyEngine {
                 .message(2, position)
                 .string(4, fen)
                 .toByteArray();
-        String pgn = "[Event \"Cheessey\"]\n[Site \"?\"]\n[SetUp \"1\"]\n[FEN \"" + fen + "\"]\n*\n";
+        String pgn = "[Event \"LucyGreet\"]\n[Site \"?\"]\n[SetUp \"1\"]\n[FEN \"" + fen + "\"]\n*\n";
         String[] labels = {"fen_only", "position_and_fen", "pgn_game"};
         byte[][] candidates = {
                 newGameRequest(new ChessyProto.Writer().string(4, fen).toByteArray(), 2),

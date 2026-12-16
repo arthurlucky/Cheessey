@@ -5,11 +5,9 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.drawable.AnimatedVectorDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.widget.ImageView;
 
 import androidx.core.content.ContextCompat;
 
@@ -36,16 +34,6 @@ public class ChessySplashActivity extends Activity {
         dev.xzyyysh.cheesseyloader.shell.ChessyTheme.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chessy_splash);
-
-        ImageView logo = findViewById(R.id.splash_logo);
-        if (logo.getDrawable() instanceof AnimatedVectorDrawable) {
-            ((AnimatedVectorDrawable) logo.getDrawable()).start();
-        }
-        logo.postDelayed(() -> {
-            if (logo.getDrawable() instanceof AnimatedVectorDrawable) {
-                ((AnimatedVectorDrawable) logo.getDrawable()).start();
-            }
-        }, 800L);
 
         ContextCompat.registerReceiver(this, firstFrame,
                 new IntentFilter(ChessyConfig.ACTION_FIRST_FRAME), ContextCompat.RECEIVER_NOT_EXPORTED);

@@ -133,7 +133,7 @@ public class CrashActivity extends Activity {
     }
 
     private void export() {
-        String name = "Cheessey-crash-"
+        String name = "LucyGreet-crash-"
                 + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date())
                 + ".log";
         Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT)

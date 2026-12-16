@@ -1,9 +1,9 @@
 <resources>
-    <string name="app_name">Cheessey</string>
-    <string name="loader_title">Cheessey Loader</string>
+    <string name="app_name">LucyGreet</string>
+    <string name="loader_title">LucyGreet Loader</string>
     <string name="launch">Launch</string>
     <string name="checking">Checking...</string>
-    <string name="unsupported_version">Installed: %1$s (%2$d)\nRequired: %3$s (%4$d)\n\nThis version of Chess is not compatible with Cheessey.</string>
+    <string name="unsupported_version">Installed: %1$s (%2$d)\nRequired: %3$s (%4$d)\n\nThis version of Chess is not compatible with LucyGreet.</string>
     <string name="unsupported_version_title">Unsupported version</string>
     <string name="unsupported_device_title">Unsupported device</string>
     <string name="unsupported_abi_title">Unsupported build</string>
@@ -14,7 +14,7 @@
     <string name="install">Install</string>
     <string name="reinstall">Reinstall</string>
     <string name="unreadable_title">Chess unreadable</string>
-    <string name="unreadable">Chess is installed, but Cheessey can\'t read its APKs.\n\nThe files may be corrupted or incomplete. Reinstall Chess from the Play Store, or clear the app data and try again.</string>
+    <string name="unreadable">Chess is installed, but LucyGreet can\'t read its APKs.\n\nThe files may be corrupted or incomplete. Reinstall Chess from the Play Store, or clear the app data and try again.</string>
     <string name="tab_main">Main</string>
     <string name="tab_settings">Settings</string>
     <string name="app_data">App Data</string>
@@ -45,7 +45,7 @@
     <string name="source_check_failed">Could not check for updates</string>
     <string name="source_update_available">Update available: v%1$s</string>
     <string name="update_available">Update available</string>
-    <string name="update_allow_install">Allow installs from Cheessey, then tap download again</string>
+    <string name="update_allow_install">Allow installs from LucyGreet, then tap download again</string>
     <string name="update_download_failed">Download failed</string>
     <string name="update_no_installer">No installer available</string>
     <string name="update_downloading">Downloading…</string>
@@ -60,7 +60,7 @@
     <string name="chessy_widget_play_description">The easiest way to start a game.</string>
     <string name="chessy_widget_streak_description">Keep your streak alive!</string>
     <string name="chessy_widget_daily_description">Never miss your move in daily games.</string>
-    <string name="crash_title">Cheessey crashed</string>
+    <string name="crash_title">LucyGreet crashed</string>
     <string name="crash_copy">Copy</string>
     <string name="crash_export">Export</string>
     <string name="crash_copied">Copied</string>

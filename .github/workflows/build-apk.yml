@@ -36,8 +36,8 @@ jobs:
         find app/build/outputs/apk/release -type f
         find lspatch/build/outputs/apk/release -type f
         mkdir -p dist
-        cp app/build/outputs/apk/release/*.apk dist/Cheessey-v1.7.8.apk
-        cp lspatch/build/outputs/apk/release/*.apk dist/Cheessey-LSPatch-v1.7.8.apk
+        cp app/build/outputs/apk/release/*.apk dist/LucyGreet-v1.7.8.apk
+        cp lspatch/build/outputs/apk/release/*.apk dist/LucyGreet-LSPatch-v1.7.8.apk
         ls -lh dist/
 
     - name: Upload release APK artifact
@@ -52,12 +52,12 @@ jobs:
       uses: softprops/action-gh-release@v2
       with:
         tag_name: v1.7.8-build${{ github.run_number }}
-        name: Cheessey v1.7.8 (build ${{ github.run_number }})
+        name: LucyGreet v1.7.8 (build ${{ github.run_number }})
         files: |
-          dist/Cheessey-v1.7.8.apk
-          dist/Cheessey-LSPatch-v1.7.8.apk
+          dist/LucyGreet-v1.7.8.apk
+          dist/LucyGreet-LSPatch-v1.7.8.apk
         body: |
-          Signed release build of Cheessey.
+          Signed release build of LucyGreet.
 
           - LSPatch module for the real Chess.com app (embed it with an LSPatch patch)
           - Engines: Native, Stockfish, Maia 3 (neural, humanlike)

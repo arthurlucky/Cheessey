@@ -24,7 +24,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Cheessey"
+rootProject.name = "LucyGreet"
 include(":app")
 include(":chessEngine")
 include(":cheessey")

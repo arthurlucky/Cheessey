@@ -108,7 +108,7 @@ public final class CrashReporter {
 
     private static String build(Context context, Thread thread, Throwable throwable) {
         StringBuilder text = new StringBuilder(4096);
-        text.append("Cheessey crash report\n\n");
+        text.append("LucyGreet crash report\n\n");
         entry(text, "app", app(context));
         entry(text, "process", process(context));
         entry(text, "device", Build.MANUFACTURER + " " + Build.MODEL);

@@ -1966,7 +1966,7 @@ public final class ChessyGui {
     }
 
     private static String version(Context host) {
-        return "Cheessey " + ChessyConfig.LOADER_VERSION_NAME
+        return "LucyGreet " + ChessyConfig.LOADER_VERSION_NAME
                 + " (" + ChessyConfig.LOADER_VERSION_CODE + ")";
     }
 

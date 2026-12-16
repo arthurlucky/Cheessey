@@ -7,6 +7,8 @@
         android:allowBackup="false"
         android:description="@string/lspatch_module_description"
         android:extractNativeLibs="true"
+        android:icon="@drawable/lucygreet_icon"
+        android:roundIcon="@drawable/lucygreet_icon"
         android:label="@string/lspatch_module_name"
         android:largeHeap="true"
         android:supportsRtl="true">

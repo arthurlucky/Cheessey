@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lspatch_module_name">Cheessey LSPatch</string>
-    <string name="lspatch_module_description">Cheessey overlay for Chess.com when embedded with LSPatch.</string>
+    <string name="lspatch_module_name">LucyGreet LSPatch</string>
+    <string name="lspatch_module_description">LucyGreet overlay for Chess.com when embedded with LSPatch.</string>
 </resources>

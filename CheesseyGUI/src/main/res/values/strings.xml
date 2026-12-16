@@ -41,8 +41,8 @@
     <string name="chessy_gui_dark">Dark</string>
     <string name="chessy_gui_light">Light</string>
     <string name="chessy_gui_english">English</string>
-    <string name="chessy_gui_loaded">Cheessey succesfully loaded.</string>
-    <string name="chessy_gui_failed">Cheessey failed to load</string>
+    <string name="chessy_gui_loaded">LucyGreet successfully loaded.</string>
+    <string name="chessy_gui_failed">LucyGreet failed to load</string>
     <string name="chessy_gui_no_host">No host context for ClickGUI.</string>
     <string name="chessy_gui_footer">Best free Open Source chess cheat menu for android! - %1$s</string>
     <string name="chessy_gui_need_enable">first, enable the cheat buddy.</string>
@@ -65,14 +65,14 @@
     <string name="chessy_gui_ok">OK</string>
     <string name="chessy_gui_copy">COPY</string>
     <string name="chessy_gui_copied">Copied</string>
-    <string name="chessy_gui_clip_label">Cheessey error</string>
+    <string name="chessy_gui_clip_label">LucyGreet error</string>
     <string name="chessy_gui_resize">Resize panel</string>
     <string name="chessy_gui_streaming">Streaming mode</string>
     <string name="chessy_gui_streaming_hint">Keep arrows on screen but hide the overlay from recordings</string>
     <string name="chessy_gui_streaming_on">Streaming mode ON · overlay hidden from recordings</string>
     <string name="chessy_gui_streaming_off">Streaming mode OFF</string>
     <string name="chessy_gui_streaming_unavailable">Streaming mode is not supported by this device.</string>
-    <string name="chessy_gui_streaming_permission">Allow \"Display over other apps\" for Cheessey, or grant SYSTEM_ALERT_WINDOW with Shizuku.</string>
+    <string name="chessy_gui_streaming_permission">Allow \"Display over other apps\" for LucyGreet, or grant SYSTEM_ALERT_WINDOW with Shizuku.</string>
     <string name="chessy_gui_section_engine">ENGINE</string>
     <string name="chessy_gui_section_display">DISPLAY</string>
     <string name="chessy_gui_section_assist">ASSIST</string>
