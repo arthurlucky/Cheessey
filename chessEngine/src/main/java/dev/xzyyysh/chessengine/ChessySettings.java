@@ -41,6 +41,14 @@ public final class ChessySettings {
     public static final int PLAYER_WHITE = 1;
     public static final int PLAYER_BLACK = 2;
 
+    // Move-review icon filter. ALL mirrors ChessHv3's "All Tags" option.
+    public static final int REVIEW_ALL = 0;
+    public static final int REVIEW_MISTAKES = 1;
+    public static final int REVIEW_GOOD = 2;
+    public static final int REVIEW_BOOK = 3;
+    public static final int REVIEW_OFF = 4;
+    public static final int REVIEW_FILTER_COUNT = 5;
+
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_OVERLAY = "overlay";
     private static final String KEY_AUTO_RUN = "auto_run";
@@ -58,6 +66,7 @@ public final class ChessySettings {
     private static final String KEY_ELO = "elo";
     private static final String KEY_PLAYER_COLOR = "player_color";
     private static final String KEY_STREAMING = "streaming";
+    private static final String KEY_REVIEW_FILTER = "review_filter";
 
     private static final boolean DEFAULT_ENABLED = false;
     private static final boolean DEFAULT_OVERLAY = true;
@@ -76,12 +85,14 @@ public final class ChessySettings {
     private static final int DEFAULT_ELO = 1600;
     private static final int DEFAULT_PLAYER_COLOR = PLAYER_AUTO;
     private static final boolean DEFAULT_STREAMING = false;
+    private static final int DEFAULT_REVIEW_FILTER = REVIEW_ALL;
 
     private static volatile ChessySettings active = new ChessySettings(DEFAULT_ENABLED,
             DEFAULT_OVERLAY, DEFAULT_AUTO_RUN, DEFAULT_DEPTH, DEFAULT_THREADS, DEFAULT_HASH,
             DEFAULT_ARROW_COLOR, DEFAULT_ARROW_SCALE, DEFAULT_HUMANIZE, DEFAULT_PRESET,
             DEFAULT_HUMAN_TIME, DEFAULT_ARROWS, DEFAULT_ENGINE_TYPE, DEFAULT_ELO,
-            DEFAULT_PLAYER_COLOR, DEFAULT_STREAMING, DEFAULT_ARROW_PALETTE);
+            DEFAULT_PLAYER_COLOR, DEFAULT_STREAMING, DEFAULT_ARROW_PALETTE,
+            DEFAULT_REVIEW_FILTER);
 
     private final boolean enabled;
     private final boolean overlay;
@@ -100,11 +111,12 @@ public final class ChessySettings {
     private final int playerColor;
     private final boolean streaming;
     private final int arrowPalette;
+    private final int reviewFilter;
 
     private ChessySettings(boolean enabled, boolean overlay, boolean autoRun, int depth, int threads,
                            int hash, int arrowColor, int arrowScale, boolean humanize, String preset,
                            int humanTime, int arrows, int engineType, int elo, int playerColor,
-                           boolean streaming, int arrowPalette) {
+                           boolean streaming, int arrowPalette, int reviewFilter) {
         this.enabled = enabled;
         this.overlay = overlay;
         this.autoRun = autoRun;
@@ -122,6 +134,7 @@ public final class ChessySettings {
         this.playerColor = playerColor;
         this.streaming = streaming;
         this.arrowPalette = clampPalette(arrowPalette);
+        this.reviewFilter = clampReviewFilter(reviewFilter);
     }
 
     public static ChessySettings active() {
@@ -145,7 +158,8 @@ public final class ChessySettings {
         ChessySettings current = active;
         return of(enabled, overlay, autoRun, depth, threads, hash, arrowColor, arrowScale,
                 humanize, preset, humanTime, arrows, current.engineType, current.elo,
-                current.playerColor, current.streaming, current.arrowPalette);
+                current.playerColor, current.streaming, current.arrowPalette,
+                current.reviewFilter);
     }
 
     /**
@@ -157,7 +171,7 @@ public final class ChessySettings {
                                     int engineType, int elo) {
         return of(enabled, overlay, autoRun, depth, threads, hash, arrowColor, arrowScale,
                 humanize, preset, humanTime, arrows, engineType, elo, active.playerColor,
-                active.streaming, active.arrowPalette);
+                active.streaming, active.arrowPalette, active.reviewFilter);
     }
 
     /**
@@ -169,7 +183,7 @@ public final class ChessySettings {
                                     int engineType, int elo, int playerColor) {
         return of(enabled, overlay, autoRun, depth, threads, hash, arrowColor, arrowScale,
                 humanize, preset, humanTime, arrows, engineType, elo, playerColor,
-                active.streaming, active.arrowPalette);
+                active.streaming, active.arrowPalette, active.reviewFilter);
     }
 
     /**
@@ -181,7 +195,7 @@ public final class ChessySettings {
                                     int engineType, int elo, int playerColor, boolean streaming) {
         return of(enabled, overlay, autoRun, depth, threads, hash, arrowColor, arrowScale,
                 humanize, preset, humanTime, arrows, engineType, elo, playerColor, streaming,
-                active.arrowPalette);
+                active.arrowPalette, active.reviewFilter);
     }
 
     /**
@@ -192,6 +206,19 @@ public final class ChessySettings {
                                     boolean humanize, String preset, int humanTime, int arrows,
                                     int engineType, int elo, int playerColor, boolean streaming,
                                     int arrowPalette) {
+        return of(enabled, overlay, autoRun, depth, threads, hash, arrowColor, arrowScale,
+                humanize, preset, humanTime, arrows, engineType, elo, playerColor, streaming,
+                arrowPalette, active.reviewFilter);
+    }
+
+    /**
+     * Build a new settings instance including the move-review icon filter.
+     */
+    public static ChessySettings of(boolean enabled, boolean overlay, boolean autoRun, int depth,
+                                    int threads, int hash, int arrowColor, int arrowScale,
+                                    boolean humanize, String preset, int humanTime, int arrows,
+                                    int engineType, int elo, int playerColor, boolean streaming,
+                                    int arrowPalette, int reviewFilter) {
         return new ChessySettings(enabled, overlay, autoRun, clamp(depth, MIN_DEPTH, MAX_DEPTH),
                 clamp(threads, MIN_THREADS, MAX_THREADS), clamp(hash, MIN_HASH, MAX_HASH),
                 arrowColor, clamp(arrowScale, MIN_SCALE, MAX_SCALE), humanize,
@@ -199,7 +226,7 @@ public final class ChessySettings {
                 clamp(humanTime, MIN_HUMAN_TIME, MAX_HUMAN_TIME),
                 clamp(arrows, MIN_ARROWS, MAX_ARROWS),
                 clampEngine(engineType), clamp(elo, 800, 3000), clampPlayer(playerColor), streaming,
-                arrowPalette);
+                arrowPalette, reviewFilter);
     }
 
     public static ChessySettings load(File root) {
@@ -243,7 +270,8 @@ public final class ChessySettings {
                 number(properties, KEY_ELO, current.elo),
                 number(properties, KEY_PLAYER_COLOR, current.playerColor),
                 flag(properties, KEY_STREAMING, current.streaming),
-                number(properties, KEY_ARROW_PALETTE, current.arrowPalette));
+                number(properties, KEY_ARROW_PALETTE, current.arrowPalette),
+                number(properties, KEY_REVIEW_FILTER, current.reviewFilter));
     }
 
     public boolean save(File root) {
@@ -274,6 +302,7 @@ public final class ChessySettings {
         properties.setProperty(KEY_ELO, Integer.toString(elo));
         properties.setProperty(KEY_PLAYER_COLOR, Integer.toString(playerColor));
         properties.setProperty(KEY_STREAMING, Boolean.toString(streaming));
+        properties.setProperty(KEY_REVIEW_FILTER, Integer.toString(reviewFilter));
         try (FileOutputStream stream = new FileOutputStream(file)) {
             properties.store(stream, null);
         } catch (Throwable throwable) {
@@ -384,6 +413,15 @@ public final class ChessySettings {
         return streaming;
     }
 
+    public int reviewFilter() {
+        return reviewFilter;
+    }
+
+    /** True when move-review icons are enabled in any filter mode. */
+    public boolean reviewIcons() {
+        return reviewFilter != REVIEW_OFF;
+    }
+
     public String playerName() {
         switch (playerColor) {
             case PLAYER_WHITE:
@@ -414,7 +452,7 @@ public final class ChessySettings {
     public ChessySettings withEngineType(int type) {
         return new ChessySettings(enabled, overlay, autoRun, depth, threads, hash, arrowColor,
                 arrowScale, humanize, preset, humanTime, arrows, clampEngine(type), elo, playerColor,
-                streaming, arrowPalette);
+                streaming, arrowPalette, reviewFilter);
     }
 
     /**
@@ -423,7 +461,7 @@ public final class ChessySettings {
     public ChessySettings withElo(int value) {
         return new ChessySettings(enabled, overlay, autoRun, depth, threads, hash, arrowColor,
                 arrowScale, humanize, preset, humanTime, arrows, engineType,
-                clamp(value, 800, 3000), playerColor, streaming, arrowPalette);
+                clamp(value, 800, 3000), playerColor, streaming, arrowPalette, reviewFilter);
     }
 
     /**
@@ -432,7 +470,7 @@ public final class ChessySettings {
     public ChessySettings withPlayerColor(int value) {
         return new ChessySettings(enabled, overlay, autoRun, depth, threads, hash, arrowColor,
                 arrowScale, humanize, preset, humanTime, arrows, engineType, elo,
-                clampPlayer(value), streaming, arrowPalette);
+                clampPlayer(value), streaming, arrowPalette, reviewFilter);
     }
 
     /**
@@ -441,7 +479,7 @@ public final class ChessySettings {
     public ChessySettings withStreaming(boolean value) {
         return new ChessySettings(enabled, overlay, autoRun, depth, threads, hash, arrowColor,
                 arrowScale, humanize, preset, humanTime, arrows, engineType, elo, playerColor,
-                value, arrowPalette);
+                value, arrowPalette, reviewFilter);
     }
 
     /**
@@ -450,7 +488,7 @@ public final class ChessySettings {
     public ChessySettings withArrows(int value) {
         return new ChessySettings(enabled, overlay, autoRun, depth, threads, hash, arrowColor,
                 arrowScale, humanize, preset, humanTime, clamp(value, MIN_ARROWS, MAX_ARROWS),
-                engineType, elo, playerColor, streaming, arrowPalette);
+                engineType, elo, playerColor, streaming, arrowPalette, reviewFilter);
     }
 
     /**
@@ -459,7 +497,16 @@ public final class ChessySettings {
     public ChessySettings withArrowPalette(int value) {
         return new ChessySettings(enabled, overlay, autoRun, depth, threads, hash, arrowColor,
                 arrowScale, humanize, preset, humanTime, arrows, engineType, elo, playerColor,
-                streaming, clampPalette(value));
+                streaming, clampPalette(value), reviewFilter);
+    }
+
+    /**
+     * Return a copy of these settings with a different move-review icon filter.
+     */
+    public ChessySettings withReviewFilter(int value) {
+        return new ChessySettings(enabled, overlay, autoRun, depth, threads, hash, arrowColor,
+                arrowScale, humanize, preset, humanTime, arrows, engineType, elo, playerColor,
+                streaming, arrowPalette, clampReviewFilter(value));
     }
 
     /**
@@ -479,7 +526,7 @@ public final class ChessySettings {
                 + " humanize=" + humanize + " preset=" + preset + " humanTime=" + humanTime
                 + " arrows=" + arrows + " engine=" + engineName() + " elo=" + elo
                 + " player=" + playerName() + " streaming=" + streaming
-                + " palette=" + arrowPalette;
+                + " palette=" + arrowPalette + " review=" + reviewFilter;
     }
 
     private static int clampEngine(int value) {
@@ -491,6 +538,10 @@ public final class ChessySettings {
 
     private static int clampPalette(int value) {
         return value < 0 || value >= ARROW_PALETTE_COUNT ? ARROW_PALETTE_CLASSIC : value;
+    }
+
+    private static int clampReviewFilter(int value) {
+        return value < 0 || value >= REVIEW_FILTER_COUNT ? REVIEW_ALL : value;
     }
 
     private static int clampPlayer(int value) {

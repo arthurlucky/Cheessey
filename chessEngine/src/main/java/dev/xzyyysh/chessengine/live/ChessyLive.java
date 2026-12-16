@@ -64,6 +64,12 @@ public final class ChessyLive {
     private static volatile int lastDepth;
     private static volatile boolean lastPlayerTurn;
     private static volatile boolean analyzing;
+    private static volatile ChessyEngine.Analysis lastAnalysis;
+    private static volatile String lastAnalysisFen;
+    private static volatile ChessyReview lastReview;
+    private static volatile String pendingReviewBeforeFen;
+    private static volatile String pendingReviewAfterFen;
+    private static volatile ChessyEngine.Analysis pendingReviewBefore;
     private static volatile boolean disabledStopped;
     private static final Object PENDING = new Object();
 
@@ -95,9 +101,29 @@ public final class ChessyLive {
         return target != null;
     }
 
+    /**
+     * Re-submit the current arrows/review after a UI-only setting (review filter, arrow count)
+     * changes. Repainting an existing view is not enough when the view was cleared while review
+     * icons were filtered out.
+     */
+    public static void repaint() {
+        Activity activity = target;
+        if (activity == null) {
+            return;
+        }
+        ChessySettings settings = ChessySettings.active();
+        if (!settings.enabled() || !settings.overlay()) {
+            ChessyOverlay.clear(activity);
+            return;
+        }
+        List<ChessyArrow> arrows = lastAnalysis != null ? arrows(lastAnalysis) : lastArrows;
+        ChessyOverlay.update(activity, settings.arrows() > 0 ? arrows : null, lastReview,
+                turnOf(lastFen));
+    }
+
     public static Status status() {
         return new Status(lastFen, lastBest, lastLine, lastError, lastCp, lastMate,
-                lastDepth, lastPlayerTurn, analyzing);
+                lastDepth, lastPlayerTurn, analyzing, lastReview);
     }
 
     public static final class Status {
@@ -110,9 +136,10 @@ public final class ChessyLive {
         private final int depth;
         private final boolean playerTurn;
         private final boolean analyzing;
+        private final ChessyReview review;
 
         private Status(String fen, String best, String line, String error, int cp, int mate,
-                       int depth, boolean playerTurn, boolean analyzing) {
+                       int depth, boolean playerTurn, boolean analyzing, ChessyReview review) {
             this.fen = fen;
             this.best = best;
             this.line = line;
@@ -122,6 +149,7 @@ public final class ChessyLive {
             this.depth = depth;
             this.playerTurn = playerTurn;
             this.analyzing = analyzing;
+            this.review = review;
         }
 
         public String fen() {
@@ -158,6 +186,10 @@ public final class ChessyLive {
 
         public boolean analyzing() {
             return analyzing;
+        }
+
+        public ChessyReview review() {
+            return review;
         }
     }
 
@@ -364,6 +396,54 @@ public final class ChessyLive {
         pendingFen = null;
         submittedFen = null;
         analyzing = false;
+        lastAnalysis = null;
+        lastAnalysisFen = null;
+        lastReview = null;
+        pendingReviewBefore = null;
+        pendingReviewBeforeFen = null;
+        pendingReviewAfterFen = null;
+    }
+
+    private static void applyReview(String fen, ChessyEngine.Analysis after) {
+        String targetFen = pendingReviewAfterFen;
+        ChessyEngine.Analysis before = pendingReviewBefore;
+        String beforeFen = pendingReviewBeforeFen;
+        if (targetFen == null || beforeFen == null) {
+            return;
+        }
+        if (!targetFen.equals(fen)) {
+            return;
+        }
+        pendingReviewAfterFen = null;
+        pendingReviewBefore = null;
+        pendingReviewBeforeFen = null;
+        ChessyReview review = ChessyReviewer.classify(beforeFen, fen, before, after);
+        lastReview = review;
+        if (review != null) {
+            CheesseyInit.i("live review " + review.describe() + " fen=" + fen);
+        } else {
+            CheesseyInit.i("live review none for " + beforeFen + " -> " + fen);
+        }
+    }
+
+    /**
+     * Capture the just-finished position before the board advances. Classification happens when
+     * the engine returns the evaluation for the current position, so the icon matches the move
+     * that was actually played rather than the next suggestion.
+     */
+    private static void queueReview(String before, String after) {
+        pendingReviewBefore = null;
+        pendingReviewBeforeFen = null;
+        pendingReviewAfterFen = null;
+        if (before == null || after == null || before.equals(after)) {
+            return;
+        }
+        ChessyEngine.Analysis analysis = lastAnalysis;
+        String analyzed = lastAnalysisFen;
+        pendingReviewBefore = analyzed != null && analyzed.equals(before) ? analysis : null;
+        pendingReviewBeforeFen = before;
+        pendingReviewAfterFen = after;
+        CheesseyInit.i("live review queued " + before + " -> " + after);
     }
 
     private static char turnOf(String fen) {
@@ -531,6 +611,7 @@ public final class ChessyLive {
                 lastCp = 0;
                 lastMate = 0;
                 lastError = "Engine error: " + throwable.getMessage();
+                applyReview(fen, null);
                 continue;
             }
             // no fallback to the game's cee on purpose: if our local stockfish dies we want the error
@@ -553,6 +634,7 @@ public final class ChessyLive {
                 continue;
             }
             analyzing = false;
+            applyReview(fen, analysis.ok ? analysis : null);
             lastDepth = settings.depth();
             lastPlayerTurn = ChessyOverlay.ourTurn(activity, turnOf(fen));
             if (analysis.ok) {
@@ -562,22 +644,23 @@ public final class ChessyLive {
                 lastLine = analysis.line;
                 lastArrows = arrows(analysis);
                 lastFen = fen;
+                lastAnalysis = analysis;
+                lastAnalysisFen = fen;
             } else {
                 lastBest = null;
                 lastLine = null;
+                lastArrows = null;
                 lastCp = 0;
                 lastMate = 0;
                 lastError = analysis.error;
             }
             CheesseyInit.i("live best=" + analysis.describe() + " ms=" + elapsed + " fen=" + fen);
             ChessySettings latest = ChessySettings.active();
-            if (analysis.ok && latest.enabled()) {
-                if (latest.overlay()) {
-                    ChessyOverlay.update(target, lastArrows, turnOf(fen));
-                } else {
-                    ChessyOverlay.clear(target);
-                }
-            } else if (!latest.enabled() || ChessyUci.GAME_OVER.equals(analysis.error)) {
+            if (latest.enabled() && latest.overlay()
+                    && (analysis.ok || lastReview != null)) {
+                ChessyOverlay.update(target, analysis.ok ? lastArrows : null, lastReview,
+                        turnOf(fen));
+            } else {
                 ChessyOverlay.clear(target);
             }
         }
@@ -599,6 +682,13 @@ public final class ChessyLive {
         boolean finished = finished(snapshot.game);
         String live = finished ? null : preferred(snapshot);
         if (live != null && !live.equals(lastFen)) {
+            if (lastFen != null) {
+                queueReview(lastFen, live);
+            }
+            lastReview = null;
+            lastArrows = null;
+            lastAnalysis = null;
+            lastAnalysisFen = null;
             ChessyOverlay.clear(target);
         }
         if (finished || snapshot.fens.isEmpty()) {
@@ -616,6 +706,12 @@ public final class ChessyLive {
             pendingFen = null;
             submittedFen = null;
             analyzing = false;
+            lastAnalysis = null;
+            lastAnalysisFen = null;
+            lastReview = null;
+            pendingReviewBefore = null;
+            pendingReviewBeforeFen = null;
+            pendingReviewAfterFen = null;
             stopEngine("disabled");
             ChessyOverlay.clear(target);
         } else {

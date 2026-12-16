@@ -13,7 +13,15 @@
     <string name="chessy_gui_palette_fire">Fire</string>
     <string name="chessy_gui_palette_ice">Ice</string>
     <string name="chessy_gui_palette_mono">Mono</string>
-    <string name="chessy_gui_review_hint">Percent + review: ★ best · ✓ good · ?! inaccuracy · ? mistake · ?? blunder</string>
+    <string name="chessy_gui_move_review">Move review icons</string>
+    <string name="chessy_gui_review_all">All tags</string>
+    <string name="chessy_gui_review_mistakes">Mistakes only</string>
+    <string name="chessy_gui_review_good">Good moves</string>
+    <string name="chessy_gui_review_book">Book moves</string>
+    <string name="chessy_gui_review_off">Off</string>
+    <string name="chessy_gui_review_label">Review: %1$s</string>
+    <string name="chessy_gui_review_empty">Review: —</string>
+    <string name="chessy_gui_review_hint_all">Board badge: !! brilliant · ! great · ★ best · ✓ excellent · ✔ good · B book · ?! inaccuracy · ? mistake · X miss · ?? blunder · → forced</string>
     <string name="chessy_gui_humanize">Humanized mode</string>
     <string name="chessy_gui_preset_prev">&lt;</string>
     <string name="chessy_gui_preset_next">&gt;</string>

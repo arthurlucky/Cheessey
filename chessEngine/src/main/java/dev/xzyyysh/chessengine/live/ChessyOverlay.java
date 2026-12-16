@@ -40,18 +40,29 @@ public final class ChessyOverlay {
     }
 
     public static void update(Activity activity, List<ChessyArrow> moves, char turn) {
+        update(activity, moves, null, turn);
+    }
+
+    /**
+     * Paint suggestion arrows and the move-review badge for the move that just landed. The badge
+     * is independent of the arrow count, so a user can run review icons with zero arrows.
+     */
+    public static void update(Activity activity, List<ChessyArrow> moves, ChessyReview review,
+                              char turn) {
         if (activity == null) {
             return;
         }
-        if (moves == null || moves.isEmpty()) {
+        ChessySettings settings = ChessySettings.active();
+        boolean visibleReview = review != null && review.visible(settings.reviewFilter());
+        if ((moves == null || moves.isEmpty()) && !visibleReview) {
             clear(activity);
             return;
         }
-        if (!ChessySettings.active().enabled()) {
+        if (!settings.enabled()) {
             clear(activity);
             return;
         }
-        MAIN.post(() -> draw(activity, moves, turn, 0));
+        MAIN.post(() -> draw(activity, moves, review, turn, 0));
     }
 
     /** Repaint existing arrows after a colour-palette change. */
@@ -79,7 +90,7 @@ public final class ChessyOverlay {
             if (content instanceof ViewGroup) {
                 View view = ((ViewGroup) content).findViewWithTag(TAG);
                 if (view instanceof Arrow) {
-                    ((Arrow) view).setMoves(null, null);
+                    ((Arrow) view).setMoves(null, null, null);
                 }
             }
         });
@@ -177,13 +188,14 @@ public final class ChessyOverlay {
         return null;
     }
 
-    private static void draw(Activity activity, List<ChessyArrow> moves, char turn, int attempt) {
+    private static void draw(Activity activity, List<ChessyArrow> moves, ChessyReview review,
+                             char turn, int attempt) {
         try {
             View board = board(activity.getWindow().getDecorView());
             View root = content(activity);
             if (!(root instanceof ViewGroup) || board == null) {
                 if (attempt < 20 && !activity.isFinishing()) {
-                    MAIN.postDelayed(() -> draw(activity, moves, turn, attempt + 1), 250L);
+                    MAIN.postDelayed(() -> draw(activity, moves, review, turn, attempt + 1), 250L);
                 }
                 return;
             }
@@ -206,7 +218,7 @@ public final class ChessyOverlay {
             CheesseyInit.d("overlay ours=" + ours + " player=" + ChessySettings.active().playerName()
                     + " flip=" + flip + " puzzle=" + puzzle
                     + " board=" + board.getWidth() + "x" + board.getHeight());
-            view.setMoves(board, ours ? moves : null);
+            view.setMoves(board, ours ? moves : null, review);
         } catch (Throwable throwable) {
             CheesseyInit.e("overlay failed", throwable);
         }
@@ -269,11 +281,16 @@ public final class ChessyOverlay {
         private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint labelBackground = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint labelBadge = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint reviewTint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint reviewBadge = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint reviewBorder = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint reviewText = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
         private final Path head = new Path();
         private boolean logged;
         private View board;
         private List<ChessyArrow> moves;
+        private ChessyReview review;
 
         private Arrow(Activity activity) {
             super(activity);
@@ -288,9 +305,10 @@ public final class ChessyOverlay {
             shaft.setColor(ChessySettings.active().arrowColor());
         }
 
-        private void setMoves(View board, List<ChessyArrow> moves) {
+        private void setMoves(View board, List<ChessyArrow> moves, ChessyReview review) {
             this.board = board;
             this.moves = moves;
+            this.review = review;
             invalidate();
         }
 
@@ -300,8 +318,10 @@ public final class ChessyOverlay {
                 postInvalidateDelayed(250L);
                 return;
             }
-            if (board == null || moves == null || moves.isEmpty() || !board.isShown()
-                    || board.getWidth() <= 0 || board.getHeight() <= 0) {
+            ChessySettings settings = ChessySettings.active();
+            boolean hasReview = review != null && review.visible(settings.reviewFilter());
+            if (board == null || ((moves == null || moves.isEmpty()) && !hasReview)
+                    || !board.isShown() || board.getWidth() <= 0 || board.getHeight() <= 0) {
                 postInvalidateDelayed(250L);
                 return;
             }
@@ -325,11 +345,10 @@ public final class ChessyOverlay {
             }
             float cell = size / 8f;
             boolean flip = flipped(board);
-            ChessySettings settings = ChessySettings.active();
             int checkpoint = canvas.save();
             canvas.clipRect(left, top, left + size, top + size);
             float factor = settings.arrowFactor();
-            int total = moves.size();
+            int total = moves == null ? 0 : moves.size();
             for (int index = 0; index < total; index++) {
                 ChessyArrow suggestion = moves.get(index);
                 String move = suggestion == null ? null : suggestion.move;
@@ -345,7 +364,53 @@ public final class ChessyOverlay {
                         column(move.charAt(2), flip), row(move.charAt(3), flip),
                         suggestion.percent, suggestion.quality, color, index);
             }
+            if (hasReview) {
+                drawReview(canvas, left, top, cell, flip, review);
+            }
             canvas.restoreToCount(checkpoint);
+        }
+
+        /**
+         * Draw the ChessHv3-style classification icon on the destination square/piece. The badge
+         * sits near the bottom-right corner of the square so it reads as attached to the piece
+         * without hiding it.
+         */
+        private void drawReview(Canvas canvas, float left, float top, float cell, boolean flip,
+                                ChessyReview mark) {
+            if (mark == null || mark.to == null || mark.to.length() < 2) {
+                return;
+            }
+            int color = ChessyReview.color(mark.classification);
+            int toColumn = column(mark.to.charAt(0), flip);
+            int toRow = row(mark.to.charAt(1), flip);
+            float squareLeft = left + toColumn * cell;
+            float squareTop = top + toRow * cell;
+            reviewTint.setColor((color & 0x00FFFFFF) | 0x33000000);
+            float inset = Math.max(1f, cell * 0.035f);
+            canvas.drawRoundRect(squareLeft + inset, squareTop + inset,
+                    squareLeft + cell - inset, squareTop + cell - inset,
+                    cell * 0.14f, cell * 0.14f, reviewTint);
+
+            float centerX = squareLeft + cell * 0.78f;
+            float centerY = squareTop + cell * 0.78f;
+            float radius = cell * 0.20f;
+            reviewBadge.setColor(0x66000000);
+            canvas.drawCircle(centerX, centerY + cell * 0.018f, radius + cell * 0.025f,
+                    reviewBadge);
+            reviewBadge.setColor(color);
+            canvas.drawCircle(centerX, centerY, radius, reviewBadge);
+            reviewBorder.setStyle(Paint.Style.STROKE);
+            reviewBorder.setStrokeWidth(Math.max(1f, cell * 0.022f));
+            reviewBorder.setColor(0xCCFFFFFF);
+            canvas.drawCircle(centerX, centerY, radius, reviewBorder);
+
+            String icon = ChessyReview.icon(mark.classification);
+            reviewText.setColor(contrast(color));
+            reviewText.setFakeBoldText(true);
+            reviewText.setTextAlign(Paint.Align.CENTER);
+            reviewText.setTextSize(radius * (icon.length() > 1 ? 1.05f : 1.30f));
+            canvas.drawText(icon, centerX,
+                    centerY - (reviewText.ascent() + reviewText.descent()) * 0.5f, reviewText);
         }
 
         private void drawArrow(Canvas canvas, float left, float top, float cell, float factor,

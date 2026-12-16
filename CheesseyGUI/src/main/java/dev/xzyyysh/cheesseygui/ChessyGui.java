@@ -71,6 +71,7 @@ import dev.xzyyysh.chessengine.MaiaModelInitializer;
 import dev.xzyyysh.chessengine.engine.ChessyHuman;
 import dev.xzyyysh.chessengine.engine.ChessyUci;
 import dev.xzyyysh.chessengine.live.ChessyLive;
+import dev.xzyyysh.chessengine.live.ChessyReview;
 import dev.xzyyysh.chessengine.live.ChessyOverlay;
 import dev.xzyyysh.chessengine.runtime.ChessyContext;
 import dev.xzyyysh.chessengine.storage.CheesseyPaths;
@@ -288,13 +289,8 @@ public final class ChessyGui {
                     arrowCount.setProgress(count);
                 }
                 updateArrowCount(arrowCountValue, count);
-                if (!checked) {
-                    // Clear immediately so stale arrows disappear even when auto-analysis is off.
-                    Activity screen = attached == null ? null : attached.get();
-                    if (screen != null) {
-                        ChessyOverlay.clear(screen);
-                    }
-                }
+                // Repaint immediately so the badge can stay visible while arrows switch.
+                ChessyLive.repaint();
             } finally {
                 arrowGuard = false;
             }
@@ -331,12 +327,7 @@ public final class ChessyGui {
                     ChessySettings.active().withArrows(value)
                             .save(CheesseyPaths.of(host).getRoot());
                     updateArrowCount(arrowCountValue, value);
-                    if (value == 0) {
-                        Activity screen = attached == null ? null : attached.get();
-                        if (screen != null) {
-                            ChessyOverlay.clear(screen);
-                        }
-                    }
+                    ChessyLive.repaint();
                 }
             });
         }
@@ -435,11 +426,9 @@ public final class ChessyGui {
                     }
                     ChessySettings.active().withPlayerColor(color)
                             .save(CheesseyPaths.of(host).getRoot());
-                    Activity screen = attached == null ? null : attached.get();
-                    if (screen != null) {
-                        // The old suggestions belonged to the previous side; clear until re-analysis.
-                        ChessyOverlay.clear(screen);
-                    }
+                    // The old suggestions belonged to the previous side; repaint the review badge
+                    // while the next analysis is pending.
+                    ChessyLive.repaint();
                     refresh();
                 }
 
@@ -469,6 +458,32 @@ public final class ChessyGui {
                     if (screen != null) {
                         ChessyOverlay.refresh(screen);
                     }
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                }
+            });
+        }
+
+        Spinner reviewSpinner = panel.findViewById(R.id.chessy_gui_review_spinner);
+        if (reviewSpinner != null) {
+            ArrayAdapter<CharSequence> reviewAdapter = ArrayAdapter.createFromResource(
+                    panel.getContext(), R.array.chessy_gui_review_entries,
+                    R.layout.chessy_gui_spinner_item);
+            reviewAdapter.setDropDownViewResource(R.layout.chessy_gui_spinner_dropdown_item);
+            reviewSpinner.setAdapter(reviewAdapter);
+            reviewSpinner.setSelection(ChessySettings.active().reviewFilter(), false);
+            reviewSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    if (position == ChessySettings.active().reviewFilter()) {
+                        return;
+                    }
+                    ChessySettings.active().withReviewFilter(position)
+                            .save(CheesseyPaths.of(host).getRoot());
+                    ChessyLive.repaint();
+                    refresh();
                 }
 
                 @Override
@@ -1521,6 +1536,11 @@ public final class ChessyGui {
                 && paletteSpinner.getSelectedItemPosition() != settings.arrowPalette()) {
             paletteSpinner.setSelection(settings.arrowPalette(), false);
         }
+        Spinner reviewSpinner = panel.findViewById(R.id.chessy_gui_review_spinner);
+        if (reviewSpinner != null
+                && reviewSpinner.getSelectedItemPosition() != settings.reviewFilter()) {
+            reviewSpinner.setSelection(settings.reviewFilter(), false);
+        }
         updateEngineVisibility(panel);
         refresh();
     }
@@ -1595,6 +1615,18 @@ public final class ChessyGui {
         }
         line.setText(text(host, R.string.chessy_gui_best,
                 !inGame || !status.playerTurn() || status.best() == null ? "-" : status.best()));
+        TextView review = menu.findViewById(R.id.chessy_gui_review);
+        if (review != null) {
+            ChessyReview mark = status.review();
+            if (mark == null) {
+                review.setText(R.string.chessy_gui_review_empty);
+                review.setTextColor(themeColor(host, R.attr.chessy_muted, 0xFF8C8C8C));
+            } else {
+                review.setText(text(host, R.string.chessy_gui_review_label,
+                        ChessyReview.label(mark.classification) + " " + mark.move));
+                review.setTextColor(ChessyReview.color(mark.classification));
+            }
+        }
         String stat = text(host, R.string.chessy_gui_depth_stat,
                 inGame && status.depth() > 0 ? status.depth() : settings.depth(), settings.threads(),
                 settings.hash());

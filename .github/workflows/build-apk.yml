@@ -63,7 +63,9 @@ jobs:
           - Engines: Native, Stockfish, Maia 3 (neural, humanlike)
           - Maia 3 now generates its own legal moves (no Stockfish dependency)
           - 1-5 suggestion arrows with selectable Classic / Neon / Fire / Ice / Mono palettes
-          - Win-chance percentage on every arrow plus a compact game-review badge
+          - Win-chance percentage on every arrow plus a ChessHv3-style move-review badge on the piece that just moved
+          - Move review classes: brilliant, great, best, excellent, good, book, inaccuracy, mistake, miss, blunder, forced
+          - Move review filter (All tags / Mistakes only / Good moves / Book moves / Off) with review badges independent of the arrow count
           - Streaming keeps arrows on screen but excludes the overlay from recordings; guest FLAG_SECURE is cleared
           - Refreshed overlay panel with sections, cards and a colour legend
           - ONNX Runtime 1.22 (16 KB page-size / Android 15+)

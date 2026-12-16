@@ -17,6 +17,13 @@
         <item>White</item>
         <item>Black</item>
     </string-array>
+    <string-array name="chessy_gui_review_entries">
+        <item>@string/chessy_gui_review_all</item>
+        <item>@string/chessy_gui_review_mistakes</item>
+        <item>@string/chessy_gui_review_good</item>
+        <item>@string/chessy_gui_review_book</item>
+        <item>@string/chessy_gui_review_off</item>
+    </string-array>
     <string-array name="chessy_gui_arrow_palette_entries">
         <item>@string/chessy_gui_palette_classic</item>
         <item>@string/chessy_gui_palette_neon</item>
